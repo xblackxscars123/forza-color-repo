@@ -7,6 +7,32 @@ const PROTECTED_DATA = ['/cars.json', '/tuneforge-cars-full.json', '/discord-man
 // ─── Known bot / scraper User-Agent patterns ────────────────────────────────
 const BOT_UA = /curl|wget|python-requests|httpx|scrapy|bot|spider|crawl|go-http|java\//i
 
+// ─── Trusted crawler IP ranges (bypass bot UA block) ────────────────────────
+// SEMrush SiteAuditBot: 85.208.98.128/25
+const ALLOWED_CRAWLER_CIDRS = ['85.208.98.128/25']
+
+function ipToInt(ip) {
+  const parts = ip.split('.').map(Number)
+  if (parts.length !== 4 || parts.some(o => Number.isNaN(o) || o < 0 || o > 255)) return null
+  return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0
+}
+
+function isIpInCidr(ip, cidr) {
+  const ipInt = ipToInt(ip)
+  if (ipInt === null) return false
+  const [range, bitsStr] = cidr.split('/')
+  const bits = Number(bitsStr)
+  if (!range || Number.isNaN(bits) || bits < 0 || bits > 32) return false
+  const rangeInt = ipToInt(range)
+  if (rangeInt === null) return false
+  const mask = bits === 0 ? 0 : (~0 << (32 - bits)) >>> 0
+  return (ipInt & mask) === (rangeInt & mask)
+}
+
+function isAllowedCrawlerIp(ip) {
+  return ALLOWED_CRAWLER_CIDRS.some(cidr => isIpInCidr(ip, cidr))
+}
+
 // ─── JWT Configuration ───────────────────────────────────────────────────────
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-key-for-dev'
 
@@ -39,7 +65,7 @@ export async function proxy(request) {
   const fetchMode = request.headers.get('sec-fetch-mode')
 
   // ── Block bots / scrapers on ALL routes ─────────────────────────────────────
-  if (ua && BOT_UA.test(ua)) {
+  if (ua && BOT_UA.test(ua) && !isAllowedCrawlerIp(ip)) {
     const isApi = pathname.startsWith('/api/')
     return new NextResponse(isApi ? JSON.stringify({ error: 'Forbidden' }) : null, {
       status: 403,

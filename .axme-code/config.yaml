@@ -1,0 +1,24 @@
+# AXME Code configuration
+
+# Default model for agent sessions (architect, engineer, reviewer, tester)
+model: claude-sonnet-4-6
+
+# Model for the session auditor (runs at session end to extract memories,
+# decisions, safety rules, and handoff from the session transcript)
+auditor_model: claude-sonnet-4-6
+
+# Run reviewer agent after engineer (true/false)
+review_enabled: true
+
+# Applied preset bundles
+presets:
+  - essential-safety
+  - ai-agent-guardrails
+
+# Context-loading mode at session start.
+#   full   — every memory and decision body loaded (default; best for KBs <=100 entries)
+#   search — only catalog loaded, bodies fetched via axme_get_memory / axme_get_decision /
+#            axme_search_kb. Recommended for KBs >100 entries. Requires embeddings runtime,
+#            installed by: axme-code config set context.mode search
+context:
+  mode: full
