@@ -8,15 +8,39 @@ import { TGALoader } from 'three-stdlib'
 import { CarColor } from '@/types'
 import { hsbToHex } from '@/lib/utils/colorUtils'
 import { getMaterialModel, isDualTonePaint } from '@/lib/utils/materialModels'
-import { blendDualToneFH6, getBlendedHSB, ColorLayer } from '@/lib/utils/colorBlending'
+import { blendDualToneFH6, ColorLayer } from '@/lib/utils/colorBlending'
 
+// ─── TGA Texture Support for GLTFLoader ──────────────────────────────────────
+// Register a custom LoadingManager that routes .tga files to TGALoader.
+// drei's useGLTF creates a GLTFLoader that uses the default manager, so we
+// register the handler on DefaultLoadingManager once at module load.
 if (typeof window !== 'undefined') {
-  THREE.DefaultLoadingManager.addHandler(/\.tga$/i, new TGALoader())
+  const tgaLoader = new TGALoader()
+  THREE.DefaultLoadingManager.addHandler(/\.tga$/i, tgaLoader)
+
+  // Also patch TextureLoader.prototype.load as a fallback so that any
+  // TextureLoader created without a manager still handles TGA URIs.
+  const origTextureLoad = THREE.TextureLoader.prototype.load
+  // eslint-disable-next-line @typescript-eslint/no-this-alias
+  THREE.TextureLoader.prototype.load = function (this: THREE.TextureLoader, url: string, ...args: any[]) {
+    if (typeof url === 'string' && url.toLowerCase().endsWith('.tga')) {
+      return tgaLoader.load(url, ...(args as [any, any, any])) as unknown as THREE.Texture
+    }
+    return origTextureLoad.call(this, url, ...(args as [any, any, any]))
+  } as unknown as typeof THREE.TextureLoader.prototype.load
+}
+
+// hook retained for compatibility; no extra patching needed because the
+// global manager and TextureLoader shim are already active above.
+function useGLTFWithTGA(path: string) {
+  return useGLTF(path)
 }
 
 interface WebGLPaintPreviewProps {
   color: CarColor
 }
+
+// ─── Error Boundaries ────────────────────────────────────────────────────────
 
 class HDRIErrorBoundary extends React.Component<{children: React.ReactNode}, {hasError: boolean}> {
   constructor(props: {children: React.ReactNode}) {
@@ -29,6 +53,33 @@ class HDRIErrorBoundary extends React.Component<{children: React.ReactNode}, {ha
   }
   render() {
     if (this.state.hasError) return <Environment files="/hdri/studio_small_03_1k.hdr" />
+    return this.props.children
+  }
+}
+
+class ModelErrorBoundary extends React.Component<
+  {children: React.ReactNode, fallback?: React.ReactNode},
+  {hasError: boolean, error: Error | null}
+> {
+  constructor(props: {children: React.ReactNode, fallback?: React.ReactNode}) {
+    super(props)
+    this.state = { hasError: false, error: null }
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error }
+  }
+  componentDidCatch(error: Error) {
+    console.warn('[3D] Model failed to load:', error.message)
+  }
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback || (
+        <mesh>
+          <boxGeometry args={[1.5, 0.4, 3.5]} />
+          <meshStandardMaterial color="#555" />
+        </mesh>
+      )
+    }
     return this.props.children
   }
 }
@@ -69,15 +120,6 @@ const MODEL_CONFIGS: Record<string, ModelConfig> = {
     glassMeshes: new Set<string>(),
     bodyMaterials: new Set(['paint', 'coat']),
     glassMaterials: new Set(['glass']),
-  },
-  nissan: {
-    id: 'nissan',
-    name: 'Nissan Sentra (2019)',
-    path: '/models/2019_nissan_sentra_nismo.glb',
-    bodyMeshes: new Set<string>(),
-    glassMeshes: new Set<string>(),
-    bodyMaterials: new Set(['material_4', 'material_5']),
-    glassMaterials: new Set(['material_3']),
   },
 }
 
@@ -164,7 +206,7 @@ function buildPaintMaterial(
 }
 
 function CarModel({ color, config }: { color: CarColor; config: ModelConfig }) {
-  const { scene } = useGLTF(config.path)
+  const { scene } = useGLTFWithTGA(config.path)
   const paintMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null)
 
   const c1 = color.color1 || { h: 0, s: 0, b: 0 }
@@ -240,21 +282,31 @@ function CarModel({ color, config }: { color: CarColor; config: ModelConfig }) {
     paint.metalness = newPaint.metalness
     paint.clearcoat = newPaint.clearcoat
     paint.clearcoatRoughness = newPaint.clearcoatRoughness
-    paint.specularColor.copy(newPaint.specularColor)
-    paint.specularIntensity = newPaint.specularIntensity
-    paint.sheen = newPaint.sheen
+
+    // Reset then set specular to avoid stale dual-tone values when switching
+    // to a single-tone color that does not set these explicitly
+    paint.specularColor = new THREE.Color(0x000000)
+    paint.specularIntensity = 0
+    paint.sheen = 0
+    paint.sheenColor = new THREE.Color(0x000000)
+    paint.sheenRoughness = 0.5
+
+    if (newPaint.specularColor) paint.specularColor.copy(newPaint.specularColor)
+    if (newPaint.specularIntensity) paint.specularIntensity = newPaint.specularIntensity
+    if (newPaint.sheen) paint.sheen = newPaint.sheen
     if (newPaint.sheenColor) paint.sheenColor.copy(newPaint.sheenColor)
-    paint.sheenRoughness = newPaint.sheenRoughness
+    if (newPaint.sheenRoughness) paint.sheenRoughness = newPaint.sheenRoughness
+
     paint.needsUpdate = true
   }, [c1.h, c1.s, c1.b, c2.h, c2.s, c2.b, color.colorType])
   return <primitive object={cloned} />
 }
 
-function LancerEvoFallback() {
+function FallbackModel() {
   return (
     <mesh>
       <boxGeometry args={[1.5, 0.4, 3.5]} />
-      <meshStandardMaterial color="#333" />
+      <meshStandardMaterial color="#444" />
     </mesh>
   )
 }
@@ -268,8 +320,10 @@ function CarWrapper({ color, modelConfig }: { color: CarColor; modelConfig: Mode
 
   return (
     <group ref={carGroupRef}>
-      <Suspense fallback={<LancerEvoFallback />}>
-        <CarModel color={color} config={modelConfig} />
+      <Suspense fallback={<FallbackModel />}>
+        <ModelErrorBoundary fallback={<FallbackModel />}>
+          <CarModel color={color} config={modelConfig} />
+        </ModelErrorBoundary>
       </Suspense>
     </group>
   )
@@ -419,4 +473,6 @@ export default function WebGLPaintPreview({ color }: WebGLPaintPreviewProps) {
   )
 }
 
+// Preload models so they are ready when the viewer mounts
 useGLTF.preload('/models/lancer-evo/lancer-evo.glb')
+useGLTF.preload('/models/free-1975-porsche-911-930-turbo/free_1975_porsche_911_930_turbo.glb')
