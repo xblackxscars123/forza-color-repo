@@ -4,8 +4,59 @@ import { jwtVerify } from 'jose'
 // ─── Protected data files ────────────────────────────────────────────────────
 const PROTECTED_DATA = ['/cars.json', '/tuneforge-cars-full.json', '/discord-manifest.json']
 
-// ─── Known bot / scraper User-Agent patterns ────────────────────────────────
-const BOT_UA = /curl|wget|python-requests|httpx|scrapy|bot|spider|crawl|go-http|java\//i
+// ─── Legitimate crawlers — ALWAYS allow, never block ────────────────────────
+// These are search engines, AI engines, and social preview bots.
+// Their traffic is valuable and must never be 403'd.
+const GOOD_CRAWLERS = [
+  'googlebot',
+  'googlebot-image',
+  'googlebot-video',
+  'google-inspectiontool',
+  'bingbot',
+  'msnbot',
+  'slurp',           // Yahoo
+  'duckduckbot',
+  'baiduspider',
+  'yandexbot',
+  'sogou',
+  'exabot',
+  'applebot',
+  'facebot',
+  'facebookexternalhit',
+  'twitterbot',
+  'linkedinbot',
+  'discordbot',
+  'slackbot',
+  'telegrambot',
+  'whatsapp',
+  'gptbot',          // OpenAI ChatGPT search
+  'chatgpt-user',    // ChatGPT browsing
+  'claude-web',      // Anthropic Claude
+  'anthropic-ai',    // Anthropic general
+  'perplexitybot',   // Perplexity AI
+  'bytespider',      // TikTok / ByteDance
+  'ahrefsbot',       // Ahrefs SEO
+  'semrushbot',      // SEMrush SEO
+  'mj12bot',         // Majestic SEO
+  'rogerbot',        // Moz
+  'dotbot',          // OpenSiteExplorer
+  'ia_archiver',     // Wayback Machine
+  'seznambot',
+  '360spider',
+  'petalbot',        // Huawei
+  'amazonbot',
+  'deusu',
+]
+
+function isGoodCrawler(ua) {
+  const lower = ua.toLowerCase()
+  return GOOD_CRAWLERS.some(bot => lower.includes(bot))
+}
+
+// ─── Bad scraper / abuse patterns — block these ──────────────────────────────
+// Deliberately does NOT include 'bot', 'spider', or 'crawl' to avoid
+// accidentally blocking legitimate search engine crawlers.
+const BAD_SCRAPER_UA = /curl|wget|python-requests|httpx|scrapy|go-http|java\/|libwww-perl|lwp-|okhttp|java\.net/i
 
 // ─── Trusted crawler IP ranges (bypass bot UA block) ────────────────────────
 // SEMrush SiteAuditBot: 85.208.98.128/25
@@ -64,8 +115,17 @@ export async function proxy(request) {
   const fetchSite = request.headers.get('sec-fetch-site')
   const fetchMode = request.headers.get('sec-fetch-mode')
 
-  // ── Block bots / scrapers on ALL routes ─────────────────────────────────────
-  if (ua && BOT_UA.test(ua) && !isAllowedCrawlerIp(ip)) {
+  // ── Always pass legitimate search/AI crawlers through ──────────────────────
+  // This must come BEFORE any rate-limiting or bot-blocking checks.
+  if (ua && isGoodCrawler(ua)) {
+    const crawlerResponse = NextResponse.next()
+    crawlerResponse.headers.set('X-Robots-Tag', 'index, follow')
+    crawlerResponse.headers.set('X-Content-Type-Options', 'nosniff')
+    return crawlerResponse
+  }
+
+  // ── Block bad scrapers / abuse tools on ALL routes ───────────────────────────
+  if (ua && BAD_SCRAPER_UA.test(ua) && !isAllowedCrawlerIp(ip)) {
     const isApi = pathname.startsWith('/api/')
     return new NextResponse(isApi ? JSON.stringify({ error: 'Forbidden' }) : null, {
       status: 403,

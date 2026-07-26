@@ -45,10 +45,10 @@ export default function Contact() {
                <p className="text-sm text-blue-200">Email</p>
                <a href="mailto:jayswervez@proton.me" className="text-gray-400 hover:text-white transition-colors">jayswervez@proton.me</a>
              </div>
-             <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-               <p className="text-sm text-cyan-300">Discord</p>
-               <p className="text-gray-400">lilmera...</p>
-             </div>
+              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                <p className="text-sm text-cyan-300">Discord</p>
+                <a href="https://discord.com/users/lilmera" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors">lilmera</a>
+              </div>
            </div>
          </div>
       </div>
