@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { CarColor } from '@/types';
 
 export async function GET() {
   try {
@@ -12,7 +13,7 @@ export async function GET() {
     // Create backup before modifying
     fs.writeFileSync(backupPath, fileContents);
 
-    const data = JSON.parse(fileContents);
+    const data = JSON.parse(fileContents) as CarColor[];
 
     const dualColorTypes = [
       'Metal Flake',
