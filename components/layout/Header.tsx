@@ -50,7 +50,7 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
           <Button as="a" href="/garage" variant="primary" size="responsive" className="hover-lift">
             🏎️ Car Database
           </Button>
-          <Button as="a" href="https://mapgenie.io/" target="_blank" rel="noopener noreferrer" variant="primary" size="responsive" className="hover-lift">
+          <Button as="a" href="https://mapgenie.io/forza-horizon-6/maps/japan" target="_blank" rel="noreferrer" variant="primary" size="responsive" className="hover-lift">
             📍 Location Finder
           </Button>
           <Button as="a" href="/palettes" variant="primary" size="responsive" className="hover-lift">

@@ -37,7 +37,8 @@ export default function GamingSEO({ isDarkMode, deviceInfo }: GamingSEOProps) {
       }
     }
 
-    // Enhanced meta tags for Forza color sheet searches
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'
+
     const gamingMeta = [
       { name: 'theme-color', content: isDarkMode ? '#0f172a' : '#ffffff' },
       { name: 'mobile-web-app-capable', content: 'yes' },
@@ -45,15 +46,35 @@ export default function GamingSEO({ isDarkMode, deviceInfo }: GamingSEOProps) {
       { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: 'Forza Color Sheet Database' },
+      { property: 'og:url', content: appUrl },
+      { property: 'og:title', content: 'Forza Color Sheet Database - 40,000+ Racing Game Paint Codes' },
+      { property: 'og:description', content: 'The most accurate Forza color sheet database with HSB and hex values, community palettes, and real-time color matching.' },
+      { property: 'og:image', content: `${appUrl}/icon-512.png` },
+      { property: 'og:image:width', content: '512' },
+      { property: 'og:image:height', content: '512' },
+      { name: 'description', content: 'Forza Color Sheet Database provides accurate automotive paint colors for Forza Horizon 5 and Forza Motorsport. Search, copy HSB values, and share community palettes.' },
+      { name: 'keywords', content: 'forza color sheet, forza colors, forza paint codes, forza horizon 5 colors, forza motorsport colors, automotive paint database, HSB colors, racing game colors, color reference, paint matching' },
+      { name: 'author', content: 'Forza Color Universe Team' },
+      { name: 'robots', content: 'index, follow, max-image-preview:large' },
+      { name: 'googlebot', content: 'index, follow' },
+      { name: 'topic', content: 'gaming, automotive, racing, forza, paint, colors, database' },
+      { name: 'summary', content: 'Comprehensive Forza color sheet database with 40,000+ verified paint codes, community palettes, and color tools.' },
+      { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:site', content: '@ForzaColors' },
-      { name: 'application-name', content: 'Forza Color Sheet' },
-      // Enhanced gaming and automotive tags
+      { name: 'twitter:title', content: 'Forza Color Sheet Database' },
+      { name: 'twitter:description', content: '40,000+ verified Forza automotive paint colors with HSB values, community palettes, and color tools.' },
+      { name: 'application-name', content: 'Forza Color Sheet Database' },
+      { name: 'msapplication-TileImage', content: `${appUrl}/icon-512.png` },
+      { name: 'msapplication-wide310x150logo', content: `${appUrl}/icon-512.png` },
+      { name: 'msapplication-square310x310logo', content: `${appUrl}/icon-512.png` },
       { name: 'gaming:platform', content: 'web' },
       { name: 'gaming:genre', content: 'racing,automotive,design,simulation' },
       { name: 'gaming:rating', content: 'everyone' },
       { name: 'automotive:category', content: 'paint,colors,customization' },
       { name: 'forza:game', content: 'horizon,motorsport,all' },
       { name: 'content:type', content: 'color-database,reference-sheet' },
+      { name: 'ai:description', content: 'Forza Color Sheet Database is a comprehensive automotive paint color reference for Forza racing games. It includes HSB and hex values for over 40,000 real-world OEM paint colors verified against Paintlib.' },
+      { name: 'ai:category', content: 'Reference, Database, Gaming Tools' },
     ]
 
     gamingMeta.forEach(meta => {
@@ -70,21 +91,20 @@ export default function GamingSEO({ isDarkMode, deviceInfo }: GamingSEOProps) {
     })
   }, [isDarkMode, deviceInfo])
 
-  // Gaming-specific structured data injection
   useEffect(() => {
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'
     const gamingStructuredData = {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'WebApplication',
-          '@id': 'https://forza-color-repo.vercel.app/#webapp',
+          '@id': `${appUrl}/#webapp`,
           name: 'Forza Color Sheet Database',
-          alternateName: ['Forza Colors', 'Forza Paint Database', 'Racing Game Color Sheet'],
+          alternateName: ['Forza Colors', 'Forza Paint Database', 'Racing Game Color Sheet', 'Forza Horizon Paint Codes', 'Forza Motorsport Paint Codes'],
           applicationCategory: 'UtilityApplication',
           operatingSystem: 'Web Browser',
-          url: 'https://forza-color-repo.vercel.app',
-          description:
-            'Complete Forza color sheet database with 40,000+ automotive paint colors from all Forza racing games',
+          url: appUrl,
+          description: 'Complete Forza color sheet database with 40,000+ automotive paint colors, community palettes, and color tools for Forza Horizon 5 and Forza Motorsport.',
           offers: {
             '@type': 'Offer',
             price: '0',
@@ -99,35 +119,33 @@ export default function GamingSEO({ isDarkMode, deviceInfo }: GamingSEOProps) {
             worstRating: '1',
           },
           featureList: [
-            'Complete Forza color sheet database',
-            '40,000+ official automotive paint colors',
-            'Forza Horizon 5 color reference',
-            'Forza Motorsport paint codes',
-            'HSB and hex color values',
+            '40,000+ verified automotive paint colors',
+            'Accurate HSB and hex color values',
+            'Community palettes with ratings',
             'Color search and filtering tools',
-            'Paint matching algorithms',
-            'Downloadable color charts',
-            'Mobile-optimized interface',
             'Real-time color preview',
+            'Downloadable color sheets',
+            'Mobile-optimized interface',
+            'Offline support',
           ],
-          keywords:
-            'forza color sheet, forza colors database, automotive paint colors, racing game colors, forza horizon colors, forza motorsport paint',
+          keywords: 'forza color sheet, forza colors database, forza horizon 5 colors, forza motorsport colors, automotive paint colors, racing game colors, HSB values, paint codes, color reference, paint matching',
           inLanguage: 'en-US',
           isAccessibleForFree: true,
         },
         {
           '@type': 'Dataset',
-          '@id': 'https://forza-color-repo.vercel.app/#dataset',
+          '@id': `${appUrl}/#dataset`,
           name: 'Forza Automotive Color Database',
-          description:
-            'Comprehensive dataset of 40,000+ automotive paint colors extracted from Forza racing games',
-          url: 'https://forza-color-repo.vercel.app',
+          description: 'Comprehensive dataset of 40,000+ automotive paint colors extracted and verified from Forza racing games, including HSB and hex values.',
+          url: appUrl,
           keywords: [
             'forza color sheet',
             'automotive colors',
             'paint database',
             'racing games',
             'color reference',
+            'HSB colors',
+            'paint codes'
           ],
           creator: {
             '@type': 'Organization',
@@ -139,9 +157,63 @@ export default function GamingSEO({ isDarkMode, deviceInfo }: GamingSEOProps) {
           distribution: {
             '@type': 'DataDownload',
             encodingFormat: 'application/json',
-            contentUrl: 'https://forza-color-repo.vercel.app/api/colors',
+            contentUrl: `${appUrl}/api/colors`,
           },
         },
+        {
+          '@type': 'FAQPage',
+          '@id': `${appUrl}/#faq`,
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'What is Forza Color Sheet Database?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Forza Color Sheet Database is a comprehensive reference tool for Forza racing games, providing accurate HSB and hex values for over 40,000 automotive paint colors.'
+              }
+            },
+            {
+              '@type': 'Question',
+              name: 'How do I use HSB values in Forza?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Enter the Hue, Saturation, and Brightness values directly into Forza\'s custom paint menu to replicate real-world automotive colors in-game.'
+              }
+            },
+            {
+              '@type': 'Question',
+              name: 'Are the color values accurate?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'All colors are verified against the Paintlib master repository using true Hex-to-HSB conversion algorithms for maximum accuracy in Forza Horizon 5 and Forza Motorsport.'
+              }
+            }
+          ]
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${appUrl}/#breadcrumb`,
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: appUrl
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Color Database',
+              item: `${appUrl}/forza-color-sheet`
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: 'Palettes',
+              item: `${appUrl}/palettes`
+            }
+          ]
+        }
       ],
     }
 

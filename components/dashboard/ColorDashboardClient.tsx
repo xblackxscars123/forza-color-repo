@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion'
-import nextDynamic from 'next/dynamic'
+import dynamic from 'next/dynamic'
 import { CarColor, DeviceInfo, ExtractedColor } from '@/types'
 import { ErrorBoundary } from '@/lib/utils/errorBoundary'
 import { cache } from '@/lib/utils/cache'
@@ -34,17 +34,17 @@ import KeyboardShortcuts from '@/components/system/KeyboardShortcuts'
 import OfflineIndicator from '@/components/system/OfflineIndicator'
 
 // Heavy components loaded only when needed (reduces initial JS bundle ~40%)
-const ImageColorExtractor = nextDynamic(() => import('@/components/color/ImageColorExtractor'), { ssr: false })
-const AdvancedTools = nextDynamic(() => import('@/components/color/AdvancedTools'), { ssr: false })
-const ColorComparison = nextDynamic(() => import('@/components/color/ColorComparison'), { ssr: false })
-const HSBPopup = nextDynamic(() => import('@/components/color/HSBPopup'), { ssr: false })
-const ColorRouletteHarmony = nextDynamic(() => import('@/components/color/ColorRouletteHarmony'), { ssr: false })
-const HarmonyVisualizer = nextDynamic(() => import('@/components/color/HarmonyVisualizer'), { ssr: false })
-const AdvancedColorMatcher = nextDynamic(() => import('@/components/color/AdvancedColorMatcher'), { ssr: false })
-const ColorGenerator = nextDynamic(() => import('@/components/color/ColorGenerator'), { ssr: false })
-const PerformanceMonitor = nextDynamic(() => import('@/components/system/PerformanceMonitor'), { ssr: false })
-const ColorAnalyticsDashboard = nextDynamic(() => import('@/components/color/ColorAnalyticsDashboard'), { ssr: false })
-const CommunityTrends = nextDynamic(() => import('@/components/seo/CommunityTrends'), { ssr: false })
+const ImageColorExtractor = dynamic(() => import('@/components/color/ImageColorExtractor'), { ssr: false })
+const AdvancedTools = dynamic(() => import('@/components/color/AdvancedTools'), { ssr: false })
+const ColorComparison = dynamic(() => import('@/components/color/ColorComparison'), { ssr: false })
+const HSBPopup = dynamic(() => import('@/components/color/HSBPopup'), { ssr: false })
+const ColorRouletteHarmony = dynamic(() => import('@/components/color/ColorRouletteHarmony'), { ssr: false })
+const HarmonyVisualizer = dynamic(() => import('@/components/color/HarmonyVisualizer'), { ssr: false })
+const AdvancedColorMatcher = dynamic(() => import('@/components/color/AdvancedColorMatcher'), { ssr: false })
+const ColorGenerator = dynamic(() => import('@/components/color/ColorGenerator'), { ssr: false })
+const PerformanceMonitor = dynamic(() => import('@/components/system/PerformanceMonitor'), { ssr: false })
+const ColorAnalyticsDashboard = dynamic(() => import('@/components/color/ColorAnalyticsDashboard'), { ssr: false })
+const CommunityTrends = dynamic(() => import('@/components/seo/CommunityTrends'), { ssr: false })
 
 export default function ColorDashboardClient() {
   const [colors, setColors] = useState<CarColor[]>([])
@@ -73,11 +73,30 @@ export default function ColorDashboardClient() {
   const [compareSelectedColors, setCompareSelectedColors] = useState<CarColor[]>([])
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false)
   const [showInsightsPanel, setShowInsightsPanel] = useState(false)
-  const deviceInfo: DeviceInfo = useDeviceDetection()
+   const deviceInfo: DeviceInfo = useDeviceDetection()
 
-  const { track } = useAnalytics()
-  usePerformance()
-  useOfflineStorage()
+   const { track } = useAnalytics()
+   usePerformance()
+   useOfflineStorage()
+
+   // Rotating Featured Colors — 200 random colors refreshed every 30 minutes
+   const [featuredColors, setFeaturedColors] = useState<CarColor[]>([])
+   const [featuredKey, setFeaturedKey] = useState(0)
+
+   useEffect(() => {
+     if (allColors.length === 0) return
+
+     const selectRandom = () => {
+       const count = Math.min(200, allColors.length)
+       const shuffled = [...allColors].sort(() => Math.random() - 0.5)
+       setFeaturedColors(shuffled.slice(0, count))
+       setFeaturedKey(prev => prev + 1)
+     }
+
+     selectRandom()
+     const interval = setInterval(selectRandom, 30 * 60 * 1000) // 30 minutes
+     return () => clearInterval(interval)
+   }, [allColors])
 
   // Track online/offline status
   useEffect(() => {
@@ -546,7 +565,40 @@ export default function ColorDashboardClient() {
           </ResponsiveLayout>
           </motion.div>
 
-          {/* Full-width Color Gallery — immediately after search */}
+          {/* Featured Colors Carousel — 200 random colors, refreshes every 30 min */}
+          {featuredColors.length > 0 && (
+            <motion.div
+              key={featuredKey}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className={`w-full mb-6 ${isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'}`}
+            >
+              <div className={`flex items-center gap-2 px-4 py-2 border-b ${isDarkMode ? 'border-gray-700/50' : 'border-gray-200'}`}>
+                <span className="text-xl">🌟</span>
+                <span className={`font-bold text-sm ${isDarkMode ? 'text-yellow-400' : 'text-yellow-600'}`}>
+                  FEATURED COLORS
+                </span>
+                <span className={`text-xs ml-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>
+                  {featuredColors.length} random colors • refreshes every 30 min
+                </span>
+              </div>
+              <div className="p-2">
+                <SimpleColorGrid
+                  colors={featuredColors}
+                  onColorSelect={handleColorSelect}
+                  onShowInfo={showColorHSB}
+                  favorites={favorites}
+                  onToggleFavorite={toggleFavorite}
+                  isDarkMode={isDarkMode}
+                  trendingIds={trendingIds}
+                  communityChoiceIds={communityChoiceIds}
+                />
+              </div>
+            </motion.div>
+          )}
+
+          {/* Full-width Color Gallery — main browseable list */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -557,7 +609,7 @@ export default function ColorDashboardClient() {
             <div className={`flex items-center gap-2 px-4 py-2 border-b ${isDarkMode ? 'border-gray-700/50' : 'border-gray-200'}`}>
               <span className="text-xl">🏆</span>
               <span className={`font-bold text-sm ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>
-                COLOR GALLERY
+                ALL COLORS
               </span>
               <div className="ml-auto flex items-center gap-2">
                 <div className="flex gap-1">
@@ -970,7 +1022,9 @@ export default function ColorDashboardClient() {
 
         <Footer isDarkMode={isDarkMode} />
 
-        <PerformanceMonitor isDarkMode={isDarkMode} deviceInfo={deviceInfo} />
+        <GamingErrorBoundary>
+          <PerformanceMonitor isDarkMode={isDarkMode} deviceInfo={deviceInfo} />
+        </GamingErrorBoundary>
 
         <ColorComparison
           colors={allColors}

@@ -218,11 +218,11 @@ export default function Help() {
               <p className="leading-relaxed mb-4">
                 Need additional help? We're here to assist you:
               </p>
-              <ul className="space-y-2">
-                <li>📧 Email: jayswervez@proton.me</li>
-                <li>🐙 GitHub: Report bugs and feature requests</li>
-                <li>💬 Discord: Community support and discussions</li>
-              </ul>
+               <ul className="space-y-2">
+                 <li>📧 Email: jayswervez@proton.me</li>
+                 <li>🐙 GitHub: Report bugs and feature requests</li>
+                 <li>💬 Discord: lilmera...</li>
+               </ul>
             </div>
           </div>
         </div>

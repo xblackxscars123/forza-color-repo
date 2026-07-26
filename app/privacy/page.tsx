@@ -85,7 +85,8 @@ export default function Privacy() {
             <h2 className="text-2xl font-semibold mb-4">Contact Us</h2>
             <p className="leading-relaxed">
               If you have any questions about this Privacy Policy, please contact us at
-              support@forza-colors.com or through our GitHub repository.
+              {' '}<a href="mailto:jayswervez@proton.me" className="underline">jayswervez@proton.me</a> or
+              through our GitHub repository.
             </p>
           </section>
         </div>
