@@ -1,12 +1,12 @@
-'use client'
-
-import React from 'react'
+import React, { useState } from 'react'
 import { CarColor } from '@/types'
 import DialogShell from '@/components/ui/DialogShell'
 import { getAdvancedMaterialStyle } from '@/lib/utils/colorUtils'
+import { isDualTonePaint } from '@/lib/utils/materialModels'
+import { formatHSBSubTick, getSubTickDetails } from '@/lib/utils/forzaSubTick'
 import Button from '@/components/ui/Button'
 import dynamic from 'next/dynamic'
-import { BadgeCheck } from 'lucide-react'
+import { BadgeCheck, Copy, Check, Sliders } from 'lucide-react'
 
 const WebGLPaintPreview = dynamic(() => import('@/components/color/WebGLPaintPreview'), { 
   ssr: false,
@@ -24,40 +24,31 @@ interface HSBPopupProps {
   isDarkMode: boolean
 }
 
-function hsbToRgbStr(h: number, s: number, b: number): string {
-  const c = b * s
-  const x = c * (1 - Math.abs(((h * 6) % 2) - 1))
-  const m = b - c
-  let r = 0, g = 0, bl = 0
-  if (h < 1 / 6)      { r = c; g = x; bl = 0 }
-  else if (h < 2 / 6) { r = x; g = c; bl = 0 }
-  else if (h < 3 / 6) { r = 0; g = c; bl = x }
-  else if (h < 4 / 6) { r = 0; g = x; bl = c }
-  else if (h < 5 / 6) { r = x; g = 0; bl = c }
-  else                { r = c; g = 0; bl = x }
-  return `rgb(${Math.round((r + m) * 255)}, ${Math.round((g + m) * 255)}, ${Math.round((bl + m) * 255)})`
-}
-
-const isDualToneFinish = (type?: string) => {
-  if (!type) return false;
-  const t = type.toLowerCase();
-  return t.includes('flake') || t.includes('pearl') || t.includes('two-tone') || t.includes('two tone') || t.includes('carbon') || t.includes('kevlar');
-}
-
 const HSBPopup: React.FC<HSBPopupProps> = ({ color, isOpen, onClose, isDarkMode }) => {
   const closeButtonRef = React.useRef<HTMLButtonElement | null>(null)
+  const [copied, setCopied] = useState(false)
 
   if (!isOpen || !color) return null
 
   const c1 = color.color1 || { h: 0, s: 0, b: 0 }
   const c2 = color.color2 || color.color1 || { h: 0, s: 0, b: 0 }
 
-  const hsb1 = { h: (c1.h || 0).toFixed(2), s: (c1.s || 0).toFixed(2), b: (c1.b || 0).toFixed(2) }
-  const hsb2 = { h: (c2.h || 0).toFixed(2), s: (c2.s || 0).toFixed(2), b: (c2.b || 0).toFixed(2) }
+  const sub1 = formatHSBSubTick(c1)
+  const sub2 = formatHSBSubTick(c2)
 
-  const isExplicitSingleTone = color.colorType && !isDualToneFinish(color.colorType);
-  const areColorsEqual = hsb1.h === hsb2.h && hsb1.s === hsb2.s && hsb1.b === hsb2.b;
-  const showSingle = isExplicitSingleTone || areColorsEqual;
+  const isDual = isDualTonePaint(color.colorType)
+
+  const handleCopyCode = () => {
+    let copyText = `Paint: ${color.colorName} (${color.make || 'Forza'})\nType: ${color.colorType || 'Normal'}\n`
+    if (isDual) {
+      copyText += `Base Coat (X): H:${sub1.h} S:${sub1.s} B:${sub1.b}\nFlake/Highlight (Y): H:${sub2.h} S:${sub2.s} B:${sub2.b}`
+    } else {
+      copyText += `Color (X): H:${sub1.h} S:${sub1.s} B:${sub1.b}`
+    }
+    navigator.clipboard.writeText(copyText)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
 
   return (
     <DialogShell
@@ -66,17 +57,20 @@ const HSBPopup: React.FC<HSBPopupProps> = ({ color, isOpen, onClose, isDarkMode 
       titleId="hsb-popup-title"
       initialFocusRef={closeButtonRef}
       overlayClassName="fixed inset-0 z-[999999] overflow-y-auto bg-black/60 flex justify-center items-start sm:items-center p-4"
-      panelClassName={`p-4 rounded-lg max-w-sm w-full shadow-2xl border-2 max-h-[90vh] sm:max-h-[85vh] overflow-y-auto ${
+      panelClassName={`p-4 rounded-xl max-w-md w-full shadow-2xl border-2 max-h-[90vh] sm:max-h-[85vh] overflow-y-auto ${
         isDarkMode 
-          ? 'bg-[rgba(10,18,12,0.95)] border-[rgba(255,255,255,0.15)] text-white shadow-[0_0_50px_rgba(0,0,0,0.8)]' 
-          : 'bg-[rgba(245,241,230,0.95)] border-[rgba(0,0,0,0.15)] text-gray-900 shadow-[0_0_30px_rgba(0,0,0,0.2)]'
+          ? 'bg-[rgba(10,18,12,0.96)] border-[rgba(255,255,255,0.15)] text-white shadow-[0_0_50px_rgba(0,0,0,0.8)]' 
+          : 'bg-[rgba(245,241,230,0.96)] border-[rgba(0,0,0,0.15)] text-gray-900 shadow-[0_0_30px_rgba(0,0,0,0.2)]'
       }`}
     >
       <div style={{ zIndex: 1000000 }}>
         <div className="flex justify-between items-center mb-3">
-          <h3 id="hsb-popup-title" className="font-semibold">
-            HSB Color Data
-          </h3>
+          <div className="flex items-center gap-2">
+            <Sliders className="w-4 h-4 text-emerald-400" />
+            <h3 id="hsb-popup-title" className="font-bold text-sm uppercase tracking-wider">
+              Forza HSB Tuning Profile
+            </h3>
+          </div>
           <Button
             ref={closeButtonRef}
             onClick={onClose}
@@ -108,58 +102,106 @@ const HSBPopup: React.FC<HSBPopupProps> = ({ color, isOpen, onClose, isDarkMode 
                   </span>
                 )}
               </h3>
-              <div className="text-xs opacity-75">{color.make}</div>
+              <div className="text-xs opacity-75">{color.make || 'Forza OEM'}</div>
             </div>
             {color.colorType && (
-              <div className="text-[9px] text-gray-400 opacity-90 uppercase tracking-wider font-semibold bg-white/5 px-2 py-0.5 rounded border border-white/10 shrink-0">
-                {color.colorType}
+              <div className="text-[10px] font-mono text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/40 shrink-0 uppercase tracking-wider font-bold">
+                {color.colorType} {isDual && '• DUAL HSB'}
               </div>
             )}
           </div>
 
-          <div className="pt-2 border-t border-gray-700/30">
-            {showSingle ? (
-              <div className="flex items-center gap-3 bg-black/10 p-2 rounded-lg border border-white/5">
-                <div
-                  className="w-10 h-10 rounded border border-white/10 shrink-0 shadow-inner"
-                  style={getAdvancedMaterialStyle(c1, color.color2, color.colorType)}
-                />
-                <div>
-                  <div className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">HSB Values</div>
-                  <div className="text-sm font-mono font-bold tracking-tight">
-                    {hsb1.h} {hsb1.s} {hsb1.b}
+          <div className="pt-3 border-t border-gray-700/40 space-y-3">
+            {isDual ? (
+              <div className="space-y-2">
+                {/* Layer 1: Base Coat */}
+                <div className="bg-black/40 p-3 rounded-lg border border-white/10 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-bold text-emerald-400">
+                    <span>LAYER 1 // BASE COAT (PRESS X)</span>
+                    <span className="font-mono text-[11px] text-white bg-white/10 px-1.5 py-0.5 rounded">{sub1.formatted}</span>
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <div className="flex items-center gap-2 bg-black/10 p-2 rounded-lg border border-white/5">
-                  <div
-                    className="w-8 h-8 rounded border border-white/10 shrink-0 shadow-inner"
-                    style={getAdvancedMaterialStyle(c1, null, color.colorType)}
-                  />
-                  <div>
-                    <div className="text-[9px] text-gray-400 font-semibold uppercase tracking-wider">Color 1</div>
-                    <div className="text-xs font-mono font-bold tracking-tight">
-                      {hsb1.h} {hsb1.s} {hsb1.b}
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono pt-1">
+                    <div className="bg-black/30 p-1.5 rounded border border-white/5">
+                      <div className="text-[9px] text-gray-400 uppercase">Hue</div>
+                      <div className="font-bold text-white">{sub1.h}</div>
+                      <div className="text-[8px] text-gray-400 truncate">{sub1.hDetails.instruction}</div>
+                    </div>
+                    <div className="bg-black/30 p-1.5 rounded border border-white/5">
+                      <div className="text-[9px] text-gray-400 uppercase">Sat</div>
+                      <div className="font-bold text-white">{sub1.s}</div>
+                      <div className="text-[8px] text-gray-400 truncate">{sub1.sDetails.instruction}</div>
+                    </div>
+                    <div className="bg-black/30 p-1.5 rounded border border-white/5">
+                      <div className="text-[9px] text-gray-400 uppercase">Bright</div>
+                      <div className="font-bold text-white">{sub1.b}</div>
+                      <div className="text-[8px] text-gray-400 truncate">{sub1.bDetails.instruction}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 bg-black/10 p-2 rounded-lg border border-white/5">
-                  <div
-                    className="w-8 h-8 rounded border border-white/10 shrink-0 shadow-inner"
-                    style={getAdvancedMaterialStyle(c2, null, color.colorType)}
-                  />
-                  <div>
-                    <div className="text-[9px] text-gray-400 font-semibold uppercase tracking-wider">Color 2</div>
-                    <div className="text-xs font-mono font-bold tracking-tight">
-                      {hsb2.h} {hsb2.s} {hsb2.b}
+                {/* Layer 2: Flake / Highlight Coat */}
+                <div className="bg-black/40 p-3 rounded-lg border border-white/10 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-bold text-purple-400">
+                    <span>LAYER 2 // FLAKE / HIGHLIGHT (PRESS Y)</span>
+                    <span className="font-mono text-[11px] text-white bg-white/10 px-1.5 py-0.5 rounded">{sub2.formatted}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono pt-1">
+                    <div className="bg-black/30 p-1.5 rounded border border-white/5">
+                      <div className="text-[9px] text-gray-400 uppercase">Hue</div>
+                      <div className="font-bold text-white">{sub2.h}</div>
+                      <div className="text-[8px] text-gray-400 truncate">{sub2.hDetails.instruction}</div>
+                    </div>
+                    <div className="bg-black/30 p-1.5 rounded border border-white/5">
+                      <div className="text-[9px] text-gray-400 uppercase">Sat</div>
+                      <div className="font-bold text-white">{sub2.s}</div>
+                      <div className="text-[8px] text-gray-400 truncate">{sub2.sDetails.instruction}</div>
+                    </div>
+                    <div className="bg-black/30 p-1.5 rounded border border-white/5">
+                      <div className="text-[9px] text-gray-400 uppercase">Bright</div>
+                      <div className="font-bold text-white">{sub2.b}</div>
+                      <div className="text-[8px] text-gray-400 truncate">{sub2.bDetails.instruction}</div>
                     </div>
                   </div>
                 </div>
               </div>
+            ) : (
+              /* Single Coat Paint */
+              <div className="bg-black/40 p-3 rounded-lg border border-white/10 space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-bold text-blue-400">
+                  <span>PAINT HSB VALUES (PRESS X)</span>
+                  <span className="font-mono text-[11px] text-white bg-white/10 px-1.5 py-0.5 rounded">{sub1.formatted}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono pt-1">
+                  <div className="bg-black/30 p-1.5 rounded border border-white/5">
+                    <div className="text-[9px] text-gray-400 uppercase">Hue</div>
+                    <div className="font-bold text-white">{sub1.h}</div>
+                    <div className="text-[8px] text-gray-400 truncate">{sub1.hDetails.instruction}</div>
+                  </div>
+                  <div className="bg-black/30 p-1.5 rounded border border-white/5">
+                    <div className="text-[9px] text-gray-400 uppercase">Sat</div>
+                    <div className="font-bold text-white">{sub1.s}</div>
+                    <div className="text-[8px] text-gray-400 truncate">{sub1.sDetails.instruction}</div>
+                  </div>
+                  <div className="bg-black/30 p-1.5 rounded border border-white/5">
+                    <div className="text-[9px] text-gray-400 uppercase">Bright</div>
+                    <div className="font-bold text-white">{sub1.b}</div>
+                    <div className="text-[8px] text-gray-400 truncate">{sub1.bDetails.instruction}</div>
+                  </div>
+                </div>
+              </div>
             )}
+
+            {/* Action Bar */}
+            <div className="pt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs uppercase tracking-wider transition-colors shadow-lg shadow-emerald-950/40"
+              >
+                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copied ? 'Copied Dual HSB Code!' : 'Copy HSB Tuning Code'}
+              </button>
+            </div>
           </div>
 
           {/* Companion Mode Button (Mobile/Tablet Only) */}

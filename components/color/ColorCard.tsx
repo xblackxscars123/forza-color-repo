@@ -2,8 +2,10 @@
 
 import React, { useState, useCallback, useRef } from 'react'
 import { getAdvancedMaterialStyle } from '@/lib/utils/colorUtils'
+import { isDualTonePaint } from '@/lib/utils/materialModels'
+import { formatSubTick } from '@/lib/utils/forzaSubTick'
 import { CarColor } from '@/types'
-import { BadgeCheck } from 'lucide-react'
+import { BadgeCheck, Layers } from 'lucide-react'
 
 // Musical note emojis mapped to 8 hue segments
 const NOTE_EMOJIS = ['♩', '♪', '♫', '♬', '🎵', '🎶', '🎼', '🎹']
@@ -170,8 +172,26 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
         <div className="px-2 pb-2 pt-1 flex justify-between items-center w-full relative z-10">
           <div className="truncate mr-2">
             {color.colorType ? (
-              <div className="text-[10px] text-gray-400 opacity-90 uppercase tracking-wider font-semibold">
-                {color.colorType}
+              <div className="flex flex-col">
+                <div className="text-[10px] text-gray-400 opacity-90 uppercase tracking-wider font-semibold flex items-center gap-1">
+                  <span>{color.colorType}</span>
+                  {isDualTonePaint(color.colorType) && (
+                    <span className="text-[9px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-1 rounded border border-emerald-500/30" title="Dual HSB Paint (Base Coat + Flake/Highlight)">
+                      DUAL HSB
+                    </span>
+                  )}
+                </div>
+                <div className="text-[9px] font-mono opacity-70 truncate">
+                  {isDualTonePaint(color.colorType) && color.color2 ? (
+                    <span title={`Base: ${formatSubTick(color.color1.h)} ${formatSubTick(color.color1.s)} ${formatSubTick(color.color1.b)} | Flake: ${formatSubTick(color.color2.h)} ${formatSubTick(color.color2.s)} ${formatSubTick(color.color2.b)}`}>
+                      1: {formatSubTick(color.color1.h)} {formatSubTick(color.color1.s)} {formatSubTick(color.color1.b)} | 2: {formatSubTick(color.color2.h)} {formatSubTick(color.color2.s)} {formatSubTick(color.color2.b)}
+                    </span>
+                  ) : (
+                    <span>
+                      H:{formatSubTick(color.color1.h)} S:{formatSubTick(color.color1.s)} B:{formatSubTick(color.color1.b)}
+                    </span>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="text-[10px] opacity-0">―</div>
