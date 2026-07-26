@@ -25,7 +25,7 @@ export async function GET() {
 
     let fixedCount = 0;
 
-    data.forEach((color) => {
+    data.forEach((color: CarColor) => {
       if (dualColorTypes.includes(color.colorType)) {
         if (
           color.color1.h === color.color2.h &&
