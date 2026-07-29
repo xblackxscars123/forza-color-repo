@@ -6,6 +6,7 @@ import { CarColor } from '@/types'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { ArrowLeft, Moon, Sun, MonitorSmartphone, Share2 } from 'lucide-react'
 import { getAdvancedMaterialStyle } from '@/lib/utils/colorUtils'
+import { getSubTickDetails } from '@/lib/utils/forzaSubTick'
 
 interface CompanionViewProps {
   color: CarColor | null
@@ -60,10 +61,16 @@ export default function CompanionView({ color, error, onNext, onPrev }: Companio
 
   const copyToClipboard = () => {
     if (!color) return
-    const text = `${color.make} ${color.colorName}
-Type: ${color.colorType}
-Base: H: ${Math.round(color.color1.h * 100) / 100}, S: ${Math.round(color.color1.s * 100) / 100}, B: ${Math.round(color.color1.b * 100) / 100}
-${color.color2 ? `Flake: H: ${Math.round(color.color2.h * 100) / 100}, S: ${Math.round(color.color2.s * 100) / 100}, B: ${Math.round(color.color2.b * 100) / 100}` : ''}`
+    const h1 = getSubTickDetails(color.color1.h).subTickStr
+    const s1 = getSubTickDetails(color.color1.s).subTickStr
+    const b1 = getSubTickDetails(color.color1.b).subTickStr
+    let text = `${color.make} ${color.colorName}\nType: ${color.colorType}\nBase Coat (X): H: ${h1}, S: ${s1}, B: ${b1}`
+    if (color.color2) {
+      const h2 = getSubTickDetails(color.color2.h).subTickStr
+      const s2 = getSubTickDetails(color.color2.s).subTickStr
+      const b2 = getSubTickDetails(color.color2.b).subTickStr
+      text += `\nFlake/Highlight (Y): H: ${h2}, S: ${s2}, B: ${b2}`
+    }
     
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true)
@@ -88,6 +95,14 @@ ${color.color2 ? `Flake: H: ${Math.round(color.color2.h * 100) / 100}, S: ${Math
   }
 
   const isDualTone = color.color2 !== undefined && color.color2 !== null
+
+  const h1Details = getSubTickDetails(color.color1.h)
+  const s1Details = getSubTickDetails(color.color1.s)
+  const b1Details = getSubTickDetails(color.color1.b)
+
+  const h2Details = isDualTone && color.color2 ? getSubTickDetails(color.color2.h) : null
+  const s2Details = isDualTone && color.color2 ? getSubTickDetails(color.color2.s) : null
+  const b2Details = isDualTone && color.color2 ? getSubTickDetails(color.color2.b) : null
 
   return (
     <div 
@@ -193,28 +208,51 @@ ${color.color2 ? `Flake: H: ${Math.round(color.color2.h * 100) / 100}, S: ${Math
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div className="flex flex-col items-center">
                   <span className="text-gray-500 font-medium mb-1">H</span>
-                  <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter">
-                    {(Math.round(color.color1.h * 100) / 100).toFixed(2).replace(/^0+/, '')}
+                  <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter flex items-baseline">
+                    {h1Details.uiVal.toFixed(2).replace(/^0+/, '')}
+                    <span className={`text-xl sm:text-2xl ml-0.5 font-extrabold ${h1Details.tick === 'L' ? 'text-blue-400' : 'text-amber-400'}`} title={h1Details.tick === 'L' ? 'Left Notch' : 'Right Notch'}>
+                      {h1Details.tick}
+                    </span>
+                  </span>
+                  <span className="text-[10px] text-gray-500 mt-1 max-w-[100px] leading-tight text-center">
+                    {h1Details.tick === 'L' ? 'Exact slider' : '+1 Nudge Right'}
                   </span>
                 </div>
                 <div className="flex flex-col items-center">
                   <span className="text-gray-500 font-medium mb-1">S</span>
-                  <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter">
-                    {(Math.round(color.color1.s * 100) / 100).toFixed(2).replace(/^0+/, '')}
+                  <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter flex items-baseline">
+                    {s1Details.uiVal.toFixed(2).replace(/^0+/, '')}
+                    <span className={`text-xl sm:text-2xl ml-0.5 font-extrabold ${s1Details.tick === 'L' ? 'text-blue-400' : 'text-amber-400'}`} title={s1Details.tick === 'L' ? 'Left Notch' : 'Right Notch'}>
+                      {s1Details.tick}
+                    </span>
+                  </span>
+                  <span className="text-[10px] text-gray-500 mt-1 max-w-[100px] leading-tight text-center">
+                    {s1Details.tick === 'L' ? 'Exact slider' : '+1 Nudge Right'}
                   </span>
                 </div>
                 <div className="flex flex-col items-center">
                   <span className="text-gray-500 font-medium mb-1">B</span>
-                  <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter">
-                    {(Math.round(color.color1.b * 100) / 100).toFixed(2).replace(/^0+/, '')}
+                  <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter flex items-baseline">
+                    {b1Details.uiVal.toFixed(2).replace(/^0+/, '')}
+                    <span className={`text-xl sm:text-2xl ml-0.5 font-extrabold ${b1Details.tick === 'L' ? 'text-blue-400' : 'text-amber-400'}`} title={b1Details.tick === 'L' ? 'Left Notch' : 'Right Notch'}>
+                      {b1Details.tick}
+                    </span>
+                  </span>
+                  <span className="text-[10px] text-gray-500 mt-1 max-w-[100px] leading-tight text-center">
+                    {b1Details.tick === 'L' ? 'Exact slider' : '+1 Nudge Right'}
                   </span>
                 </div>
+              </div>
+
+              <div className="mt-5 pt-3 border-t border-gray-800 text-xs text-gray-400 font-mono space-y-1 text-center bg-black/20 p-2 rounded-xl">
+                <div>🎨 <span className="font-bold text-gray-300">Tuning Tip:</span> Adjust base coat with X.</div>
+                <div className="text-[11px] text-emerald-400">{h1Details.instruction}</div>
               </div>
             </div>
           </div>
 
           {/* Flake/Secondary Color Card */}
-          {isDualTone && color.color2 && (
+          {isDualTone && color.color2 && h2Details && s2Details && b2Details && (
             <div className="bg-gray-900 rounded-3xl overflow-hidden border border-gray-800 shadow-2xl relative mt-6">
               <div 
                 className="h-32 w-full"
@@ -230,22 +268,45 @@ ${color.color2 ? `Flake: H: ${Math.round(color.color2.h * 100) / 100}, S: ${Math
                 <div className="grid grid-cols-3 gap-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-gray-500 font-medium mb-1">H</span>
-                    <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter">
-                      {(Math.round(color.color2.h * 100) / 100).toFixed(2).replace(/^0+/, '')}
+                    <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter flex items-baseline">
+                      {h2Details.uiVal.toFixed(2).replace(/^0+/, '')}
+                      <span className={`text-xl sm:text-2xl ml-0.5 font-extrabold ${h2Details.tick === 'L' ? 'text-blue-400' : 'text-amber-400'}`} title={h2Details.tick === 'L' ? 'Left Notch' : 'Right Notch'}>
+                        {h2Details.tick}
+                      </span>
+                    </span>
+                    <span className="text-[10px] text-gray-500 mt-1 max-w-[100px] leading-tight text-center">
+                      {h2Details.tick === 'L' ? 'Exact slider' : '+1 Nudge Right'}
                     </span>
                   </div>
                   <div className="flex flex-col items-center">
                     <span className="text-gray-500 font-medium mb-1">S</span>
-                    <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter">
-                      {(Math.round(color.color2.s * 100) / 100).toFixed(2).replace(/^0+/, '')}
+                    <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter flex items-baseline">
+                      {s2Details.uiVal.toFixed(2).replace(/^0+/, '')}
+                      <span className={`text-xl sm:text-2xl ml-0.5 font-extrabold ${s2Details.tick === 'L' ? 'text-blue-400' : 'text-amber-400'}`} title={s2Details.tick === 'L' ? 'Left Notch' : 'Right Notch'}>
+                        {s2Details.tick}
+                      </span>
+                    </span>
+                    <span className="text-[10px] text-gray-500 mt-1 max-w-[100px] leading-tight text-center">
+                      {s2Details.tick === 'L' ? 'Exact slider' : '+1 Nudge Right'}
                     </span>
                   </div>
                   <div className="flex flex-col items-center">
                     <span className="text-gray-500 font-medium mb-1">B</span>
-                    <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter">
-                      {(Math.round(color.color2.b * 100) / 100).toFixed(2).replace(/^0+/, '')}
+                    <span className="text-5xl sm:text-6xl font-bold text-white tracking-tighter flex items-baseline">
+                      {b2Details.uiVal.toFixed(2).replace(/^0+/, '')}
+                      <span className={`text-xl sm:text-2xl ml-0.5 font-extrabold ${b2Details.tick === 'L' ? 'text-blue-400' : 'text-amber-400'}`} title={b2Details.tick === 'L' ? 'Left Notch' : 'Right Notch'}>
+                        {b2Details.tick}
+                      </span>
+                    </span>
+                    <span className="text-[10px] text-gray-500 mt-1 max-w-[100px] leading-tight text-center">
+                      {b2Details.tick === 'L' ? 'Exact slider' : '+1 Nudge Right'}
                     </span>
                   </div>
+                </div>
+
+                <div className="mt-5 pt-3 border-t border-gray-800 text-xs text-gray-400 font-mono space-y-1 text-center bg-black/20 p-2 rounded-xl">
+                  <div>🎨 <span className="font-bold text-gray-300">Tuning Tip:</span> Adjust highlight/flake with Y.</div>
+                  <div className="text-[11px] text-purple-400">{h2Details.instruction}</div>
                 </div>
               </div>
             </div>

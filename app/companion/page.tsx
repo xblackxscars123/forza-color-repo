@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 import CompanionClient from './CompanionClient'
 
 export const metadata: Metadata = {
-  title: 'Paint Booth Companion | Forza Color Universe',
+  title: 'Paint Booth Companion | Forza Color Repo',
   description: 'Fullscreen, high-contrast display for Forza paint values. Perfect for using your phone as a second screen while painting in-game.',
 }
 
@@ -14,3 +14,4 @@ export default function CompanionPage() {
     </Suspense>
   )
 }
+

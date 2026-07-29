@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
 
-    const title = searchParams.get('title') || 'Forza Color Universe'
+    const title = searchParams.get('title') || 'Forza Color Repo'
     const subtitle = searchParams.get('subtitle') || 'Official Paint Colors Database'
     const stats = searchParams.get('stats') || '10,000+ Colors'
 
@@ -212,3 +212,4 @@ export async function GET(request: NextRequest) {
     return new Response('Failed to generate image', { status: 500 })
   }
 }
+

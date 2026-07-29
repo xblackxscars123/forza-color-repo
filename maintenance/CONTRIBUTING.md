@@ -1,6 +1,6 @@
-# Contributing to Forza Color Universe
+# Contributing to Forza Color Repo
 
-Thank you for your interest in contributing to Forza Color Universe! This document provides guidelines and information for contributors.
+Thank you for your interest in contributing to Forza Color Repo! This document provides guidelines and information for contributors.
 
 ## 🚀 Getting Started
 
@@ -204,8 +204,9 @@ If you need help or have questions:
 
 ## 📄 License
 
-By contributing to Forza Color Universe, you agree that your contributions will be licensed under the MIT License.
+By contributing to Forza Color Repo, you agree that your contributions will be licensed under the MIT License.
 
 ---
 
-Thank you for contributing to Forza Color Universe! 🎨
+Thank you for contributing to Forza Color Repo! 🎨
+

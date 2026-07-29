@@ -88,7 +88,7 @@ exports.handler = async (event, context) => {
         },
       ],
       footer: {
-        text: 'Forza Color Universe',
+        text: 'Forza Color Repo',
         icon_url: 'https://forza-colors.netlify.app/icon.svg',
       },
       timestamp: new Date().toISOString(),
@@ -122,3 +122,4 @@ exports.handler = async (event, context) => {
     }
   }
 }
+

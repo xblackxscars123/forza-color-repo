@@ -1,7 +1,7 @@
 /**
  * Turso Database API Service
- * 
- * Production-ready database service layer for the Forza Color Universe platform.
+ *
+ * Production-ready database service layer for the Forza Color Repo platform.
  * Provides typed, safe access to all Turso-backed features:
  *   - Community tunes (CRUD + voting)
  *   - Favorites sync & analytics
@@ -395,11 +395,11 @@ class TursoService {
     const db = getDb()
 
     const result = await db.execute({
-      sql: `SELECT color_id, COUNT(*) as count 
-            FROM color_analytics 
+      sql: `SELECT color_id, COUNT(*) as count
+            FROM color_analytics
             WHERE action IN ('view', 'favorite')
-            GROUP BY color_id 
-            ORDER BY count DESC 
+            GROUP BY color_id
+            ORDER BY count DESC
             LIMIT ?`,
       args: [limit],
     })

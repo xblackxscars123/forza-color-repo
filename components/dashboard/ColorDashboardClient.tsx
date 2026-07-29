@@ -23,6 +23,7 @@ import { usePerformance } from '@/hooks/usePerformance'
 import { useOfflineStorage } from '@/hooks/useOfflineStorage'
 import { useDeviceDetection } from '@/hooks/useDeviceDetection'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
+import { orderColorsForDisplay } from '@/lib/utils/colorListOrder'
 
 import ProgressiveLoader from '@/components/system/ProgressiveLoader'
 import GamingErrorBoundary from '@/components/error/GamingErrorBoundary'
@@ -34,16 +35,26 @@ import KeyboardShortcuts from '@/components/system/KeyboardShortcuts'
 import OfflineIndicator from '@/components/system/OfflineIndicator'
 
 // Heavy components loaded only when needed (reduces initial JS bundle ~40%)
-const ImageColorExtractor = dynamic(() => import('@/components/color/ImageColorExtractor'), { ssr: false })
+const ImageColorExtractor = dynamic(() => import('@/components/color/ImageColorExtractor'), {
+  ssr: false,
+})
 const AdvancedTools = dynamic(() => import('@/components/color/AdvancedTools'), { ssr: false })
 const ColorComparison = dynamic(() => import('@/components/color/ColorComparison'), { ssr: false })
 const HSBPopup = dynamic(() => import('@/components/color/HSBPopup'), { ssr: false })
-const ColorRouletteHarmony = dynamic(() => import('@/components/color/ColorRouletteHarmony'), { ssr: false })
-const HarmonyVisualizer = dynamic(() => import('@/components/color/HarmonyVisualizer'), { ssr: false })
-const AdvancedColorMatcher = dynamic(() => import('@/components/color/AdvancedColorMatcher'), { ssr: false })
+const ColorRouletteHarmony = dynamic(() => import('@/components/color/ColorRouletteHarmony'), {
+  ssr: false,
+})
+const HarmonyVisualizer = dynamic(() => import('@/components/color/HarmonyVisualizer'), {
+  ssr: false,
+})
 const ColorGenerator = dynamic(() => import('@/components/color/ColorGenerator'), { ssr: false })
-const PerformanceMonitor = dynamic(() => import('@/components/system/PerformanceMonitor'), { ssr: false })
-const ColorAnalyticsDashboard = dynamic(() => import('@/components/color/ColorAnalyticsDashboard'), { ssr: false })
+const PerformanceMonitor = dynamic(() => import('@/components/system/PerformanceMonitor'), {
+  ssr: false,
+})
+const ColorAnalyticsDashboard = dynamic(
+  () => import('@/components/color/ColorAnalyticsDashboard'),
+  { ssr: false }
+)
 const CommunityTrends = dynamic(() => import('@/components/seo/CommunityTrends'), { ssr: false })
 
 export default function ColorDashboardClient() {
@@ -73,30 +84,28 @@ export default function ColorDashboardClient() {
   const [compareSelectedColors, setCompareSelectedColors] = useState<CarColor[]>([])
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false)
   const [showInsightsPanel, setShowInsightsPanel] = useState(false)
-   const deviceInfo: DeviceInfo = useDeviceDetection()
+  const deviceInfo: DeviceInfo = useDeviceDetection()
 
-   const { track } = useAnalytics()
-   usePerformance()
-   useOfflineStorage()
+  const { track } = useAnalytics()
+  usePerformance()
+  useOfflineStorage()
 
-   // Rotating Featured Colors — 200 random colors refreshed every 30 minutes
-   const [featuredColors, setFeaturedColors] = useState<CarColor[]>([])
-   const [featuredKey, setFeaturedKey] = useState(0)
+  // Rotating Featured Colors — 200 random colors refreshed every 30 minutes
+  const [featuredColors, setFeaturedColors] = useState<CarColor[]>([])
 
-   useEffect(() => {
-     if (allColors.length === 0) return
+  useEffect(() => {
+    if (allColors.length === 0) return
 
-     const selectRandom = () => {
-       const count = Math.min(200, allColors.length)
-       const shuffled = [...allColors].sort(() => Math.random() - 0.5)
-       setFeaturedColors(shuffled.slice(0, count))
-       setFeaturedKey(prev => prev + 1)
-     }
+    const selectRandom = () => {
+      const count = Math.min(200, allColors.length)
+      const shuffled = [...allColors].sort(() => Math.random() - 0.5)
+      setFeaturedColors(shuffled.slice(0, count))
+    }
 
-     selectRandom()
-     const interval = setInterval(selectRandom, 30 * 60 * 1000) // 30 minutes
-     return () => clearInterval(interval)
-   }, [allColors])
+    selectRandom()
+    const interval = setInterval(selectRandom, 30 * 60 * 1000) // 30 minutes
+    return () => clearInterval(interval)
+  }, [allColors])
 
   // Track online/offline status
   useEffect(() => {
@@ -130,50 +139,53 @@ export default function ColorDashboardClient() {
     [colors]
   )
 
+  const featuredColorIds = useMemo(
+    () =>
+      new Set(
+        featuredColors.map(color => `${color.make}-${color.colorName}-${color.year || 'unknown'}`)
+      ),
+    [featuredColors]
+  )
+
   // Filter colors with caching and sanitization
   const filteredColors = useMemo(() => {
-    const cacheKey = `filtered-${selectedMake}-${selectedColorType}-${searchQuery}-${showFavoritesOnly ? 'fav' : 'all'}-${trendScores.size}`
+    const cacheKey = `filtered-${selectedMake}-${selectedColorType}-${searchQuery}-${showFavoritesOnly ? 'fav' : 'all'}-${trendScores.size}-${featuredColors.length}-${allColors.length}`
     const cached = cache.get<CarColor[]>(cacheKey)
     if (cached && allColors.length > 0) {
       return cached
     }
 
-    let result: CarColor[]
+    const sanitizedQuery = sanitizeSearchQuery(searchQuery)
+    const searchLower = sanitizedQuery.toLowerCase()
 
-    if (!searchQuery && !selectedMake && !selectedColorType && !showFavoritesOnly) {
-      result = [...allColors].sort((a, b) => {
-        const idA = `${a.make}-${a.colorName}-${a.year || 'unknown'}`
-        const idB = `${b.make}-${b.colorName}-${b.year || 'unknown'}`
-        const scoreA = trendScores.get(idA) || 0
-        const scoreB = trendScores.get(idB) || 0
-        return scoreB - scoreA
-      }).slice(0, 250)
-    } else {
-      const sanitizedQuery = sanitizeSearchQuery(searchQuery)
-      const searchLower = sanitizedQuery.toLowerCase()
+    const result = allColors.filter(color => {
+      const matchesSearch =
+        !sanitizedQuery ||
+        color.colorName.toLowerCase().includes(searchLower) ||
+        color.make.toLowerCase().includes(searchLower) ||
+        (color.model && color.model.toLowerCase().includes(searchLower))
 
-      result = allColors.filter(color => {
-        const matchesSearch =
-          !sanitizedQuery ||
-          color.colorName.toLowerCase().includes(searchLower) ||
-          color.make.toLowerCase().includes(searchLower) ||
-          (color.model && color.model.toLowerCase().includes(searchLower))
+      const matchesMake = !selectedMake || color.make === selectedMake
+      const matchesType = !selectedColorType || color.colorType === selectedColorType
 
-        const matchesMake = !selectedMake || color.make === selectedMake
-        const matchesType = !selectedColorType || color.colorType === selectedColorType
+      const colorId = `${color.make}-${color.colorName}-${color.year || 'unknown'}`
+      const matchesFavorites = !showFavoritesOnly || favoritesSet.has(colorId)
 
-        const colorId = `${color.make}-${color.colorName}-${color.year || 'unknown'}`
-        const matchesFavorites = !showFavoritesOnly || favoritesSet.has(colorId)
+      return matchesSearch && matchesMake && matchesType && matchesFavorites
+    })
 
-        return matchesSearch && matchesMake && matchesType && matchesFavorites
-      })
-    }
-
-    if (allColors.length > 0) {
-      cache.set(cacheKey, result, 2 * 60 * 1000) // Cache for 2 minutes
-    }
-    return result
-  }, [allColors, searchQuery, selectedMake, selectedColorType, favoritesSet, showFavoritesOnly, trendScores])
+    return orderColorsForDisplay(result, featuredColorIds, trendScores)
+  }, [
+    allColors,
+    featuredColorIds,
+    featuredColors.length,
+    favoritesSet,
+    searchQuery,
+    selectedMake,
+    selectedColorType,
+    showFavoritesOnly,
+    trendScores,
+  ])
 
   useEffect(() => {
     const loadColors = async () => {
@@ -189,28 +201,27 @@ export default function ColorDashboardClient() {
           return
         }
 
-        const { getColorData } = await import('@/lib/services/colorDataLazy')
-        const rawColors = await getColorData()
+        // Progressive loading: load first 5000 immediately for fast interaction
+        setLoadingProgress(10)
+        const { loadCarColorsProgressive } = await import('@/lib/services/colorDataStreaming')
+        const { initial, all } = await loadCarColorsProgressive(5000)
 
-        // Validate data
-        if (!Array.isArray(rawColors)) {
-          throw new Error('Invalid color data format')
+        setLoadingProgress(60)
+        setColors(initial)
+        setAllColors(initial)
+
+        // Load remaining colors in background without blocking UI
+        if (all.length > initial.length) {
+          // Yield to main thread before background load
+          await new Promise(resolve => setTimeout(resolve, 50))
+
+          setColors(all)
+          setAllColors(all)
+          cache.set('color-data', all, 10 * 60 * 1000) // Cache only the full dataset
+        } else {
+          cache.set('color-data', initial, 10 * 60 * 1000)
         }
 
-        // Strip entries with no HSB color data or out-of-range values (scraper junk, bad data)
-        const originalColors = rawColors.filter((c: CarColor) => {
-          const c1 = c.color1 as { h?: unknown; s?: unknown; b?: unknown } | null
-          if (!c1 || typeof c1 !== 'object') return false
-          return (
-            typeof c1.h === 'number' && c1.h >= 0 && c1.h <= 1 &&
-            typeof c1.s === 'number' && c1.s >= 0 && c1.s <= 1 &&
-            typeof c1.b === 'number' && c1.b >= 0 && c1.b <= 1
-          )
-        })
-
-        setColors(originalColors)
-        setAllColors(originalColors)
-        cache.set('color-data', originalColors, 10 * 60 * 1000) // Cache for 10 minutes
         setLoadingProgress(100)
         setLoading(false)
         setIsInitialLoad(false)
@@ -291,14 +302,14 @@ export default function ColorDashboardClient() {
   useEffect(() => {
     const fetchTrends = async () => {
       try {
-        const res = await fetch('/api/analytics/community-trends')
+        const res = await fetch('/api/analytics/community-trends/')
         const data = await res.json()
         if (data.trends) {
           const trending = new Set<string>()
           const communityChoice = new Set<string>()
           const scores = new Map<string, number>()
 
-          data.trends.forEach((t: { color_id: string, score: number }) => {
+          data.trends.forEach((t: { color_id: string; score: number }) => {
             scores.set(t.color_id, t.score)
             if (t.score > 50) communityChoice.add(t.color_id)
             else trending.add(t.color_id)
@@ -335,26 +346,36 @@ export default function ColorDashboardClient() {
   }, [favorites])
 
   // Toggle favorite function
-  const toggleFavorite = useCallback((colorId: string) => {
-    setFavorites(prev => {
-      if (prev.includes(colorId)) {
-        return prev.filter(id => id !== colorId)
-      } else {
-        // Track the favorite action
-        const color = allColors.find(c => `${c.make}-${c.colorName}-${c.year || 'unknown'}` === colorId)
-        if (color) {
-          track({ action: 'favorite', colorName: color.colorName, make: color.make, year: color.year })
+  const toggleFavorite = useCallback(
+    (colorId: string) => {
+      setFavorites(prev => {
+        if (prev.includes(colorId)) {
+          return prev.filter(id => id !== colorId)
+        } else {
+          // Track the favorite action
+          const color = allColors.find(
+            c => `${c.make}-${c.colorName}-${c.year || 'unknown'}` === colorId
+          )
+          if (color) {
+            track({
+              action: 'favorite',
+              colorName: color.colorName,
+              make: color.make,
+              year: color.year,
+            })
+          }
+          return [...prev, colorId]
         }
-        return [...prev, colorId]
-      }
-    })
-  }, [allColors, track])
+      })
+    },
+    [allColors, track]
+  )
 
   // Handle color selection with history tracking
   const handleColorSelect = useCallback(
     (color: CarColor) => {
       const colorId = `${color.make}-${color.colorName}-${color.year || 'unknown'}`
-      
+
       // Track view action
       track({ action: 'view', colorName: color.colorName, make: color.make, year: color.year })
 
@@ -371,9 +392,7 @@ export default function ColorDashboardClient() {
     if (colorHistory.length === 0 || allColors.length === 0) return []
     return colorHistory
       .map(id => {
-        const match = allColors.find(
-          c => `${c.make}-${c.colorName}-${c.year || 'unknown'}` === id
-        )
+        const match = allColors.find(c => `${c.make}-${c.colorName}-${c.year || 'unknown'}` === id)
         return match || null
       })
       .filter(Boolean)
@@ -381,16 +400,19 @@ export default function ColorDashboardClient() {
   }, [colorHistory, allColors])
 
   // Show color HSB/details (used by child components)
-  const showColorHSB = useCallback((color: CarColor) => {
-    handleColorSelect(color)
-    setSelectedHSBColor(color)
-  }, [handleColorSelect])
+  const showColorHSB = useCallback(
+    (color: CarColor) => {
+      handleColorSelect(color)
+      setSelectedHSBColor(color)
+    },
+    [handleColorSelect]
+  )
 
   if (isInitialLoad) {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center relative overflow-hidden text-white">
-        {/* Subtle green ambient glow */}
-        <div className="absolute inset-0 bg-gradient-radial from-green-900/20 via-transparent to-transparent" />
+      <div className="min-h-screen bg-[#0A0E17] flex items-center justify-center relative overflow-hidden text-white">
+        {/* Subtle cyan ambient glow — softened, no harsh green */}
+        <div className="absolute inset-0 bg-gradient-radial from-cyan-900/15 via-transparent to-transparent" />
 
         <div className="relative z-10 flex flex-col items-center gap-6 text-center px-4">
           {/* Burning joint + smoke */}
@@ -400,17 +422,23 @@ export default function ColorDashboardClient() {
               className="absolute text-white/60 text-xl select-none animate-smoke"
               style={{ top: -8, left: '48%', animationDelay: '0s' }}
               aria-hidden
-            >○</span>
+            >
+              ○
+            </span>
             <span
               className="absolute text-white/40 text-sm select-none animate-smoke-2"
               style={{ top: -4, left: '44%', animationDelay: '0.7s' }}
               aria-hidden
-            >○</span>
+            >
+              ○
+            </span>
             <span
               className="absolute text-white/30 text-xs select-none animate-smoke"
               style={{ top: -2, left: '52%', animationDelay: '1.4s' }}
               aria-hidden
-            >○</span>
+            >
+              ○
+            </span>
 
             {/* The joint */}
             <svg width="24" height="72" viewBox="0 0 24 72" aria-hidden className="mt-4">
@@ -425,7 +453,7 @@ export default function ColorDashboardClient() {
             </svg>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-wide text-green-300">
+          <h1 className="text-2xl font-bold tracking-wide text-[#38BDF8]">
             🌿 Loading Paint Codes…
           </h1>
 
@@ -458,10 +486,7 @@ export default function ColorDashboardClient() {
     <>
       <GamingErrorBoundary>
         <GamingSEO isDarkMode={isDarkMode} deviceInfo={deviceInfo} />
-        <ForzaColorSheetSEO
-          colorCount={allColors.length}
-          manufacturerCount={makes.length}
-        />
+        <ForzaColorSheetSEO colorCount={allColors.length} manufacturerCount={makes.length} />
         <MobileGamingOptimizer deviceInfo={deviceInfo} />
       </GamingErrorBoundary>
       <TokyoBackground isDarkMode={isDarkMode} getSecureAssetUrl={getSecureAssetUrl} />
@@ -476,548 +501,548 @@ export default function ColorDashboardClient() {
           isDarkMode ? 'text-white' : 'text-gray-900'
         }`}
       >
-        <Header
-          isDarkMode={isDarkMode}
-          onToggleTheme={() => setIsDarkMode(!isDarkMode)}
-        />
+        <Header isDarkMode={isDarkMode} onToggleTheme={() => setIsDarkMode(!isDarkMode)} />
 
         <OfflineIndicator isOnline={isOnline} />
 
         <main id="main-content" tabIndex={-1} className="outline-none">
-        {/* Error Display */}
-        {error && (
-          <StatusAlert
-            title="Unable to load colors"
-            message={error}
-            variant="error"
-            isDarkMode={isDarkMode}
-            onDismiss={() => setError(null)}
-            onRetry={() => window.location.reload()}
-          />
-        )}
-
-        <ErrorBoundary
-          onError={error => {
-            setError(error.message)
-          }}
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-          <ResponsiveLayout>
-            {/* Hero — value proposition for new visitors */}
-            <p className={`mb-3 text-sm ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-              {allColors.length > 0 ? (
-                <>
-                  <span className="font-bold" style={{color: 'var(--bamboo-stalk)'}}>
-                    {allColors.length.toLocaleString()} Forza paint codes
-                  </span>
-                  {' '}across {makes.length} manufacturers — search, copy HSB values, apply in-game.
-                </>
-              ) : (
-                <>The ultimate{' '}
-                  <span className="font-bold" style={{color: 'var(--bamboo-stalk)'}}>Forza paint color database</span>
-                  {' '}— search, copy HSB values, apply in-game.
-                </>
-              )}
-            </p>
-
-            {/* Updates Banner */}
-            <div className={`mb-6 p-3 rounded-xl border ${isDarkMode ? 'border-green-500/30 bg-green-900/20' : 'border-green-400 bg-green-50'}`}>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xl">✨</span>
-                <span className="font-bold text-sm text-green-500">NEW 40K DATABASE UPDATE</span>
-              </div>
-              <ul className={`text-sm list-disc list-inside ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                <li><strong className={isDarkMode ? 'text-white' : 'text-black'}>Massive Expansion:</strong> Added 13,406 brand new real-world OEM paints!</li>
-                <li><strong className={isDarkMode ? 'text-white' : 'text-black'}>Improved Accuracy:</strong> Over 2,900 existing paint colors have been strictly verified and mathematically corrected using true Hex-to-HSB conversion algorithms.</li>
-                <li><strong className={isDarkMode ? 'text-white' : 'text-black'}>Offline Validation:</strong> Verified against the Paintlib master repository, including new colors added for 53 different manufacturers!</li>
-              </ul>
-            </div>
-
-            {/* Search Controls — primary action */}
-            <OptimizedSearchControls
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              selectedMake={selectedMake}
-              onMakeChange={setSelectedMake}
-              selectedColorType={selectedColorType}
-              onColorTypeChange={setSelectedColorType}
-              makes={makes}
-              colorTypes={colorTypes.filter((t): t is string => typeof t === 'string')}
+          {/* Error Display */}
+          {error && (
+            <StatusAlert
+              title="Unable to load colors"
+              message={error}
+              variant="error"
               isDarkMode={isDarkMode}
-              showManufacturerBorders={showManufacturerBorders}
-              onToggleManufacturerBorders={() =>
-                setShowManufacturerBorders(!showManufacturerBorders)
-              }
-              favoritesCount={favorites.length}
-              showFavoritesOnly={showFavoritesOnly}
-              onToggleShowFavoritesOnly={() => setShowFavoritesOnly(prev => !prev)}
+              onDismiss={() => setError(null)}
+              onRetry={() => window.location.reload()}
             />
-
-            <CommunityTrends
-              allColors={allColors}
-              isDarkMode={isDarkMode}
-              onColorSelect={showColorHSB}
-            />
-          </ResponsiveLayout>
-          </motion.div>
-
-          {/* Featured Colors Carousel — 200 random colors, refreshes every 30 min */}
-          {featuredColors.length > 0 && (
-            <motion.div
-              key={featuredKey}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className={`w-full mb-6 ${isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'}`}
-            >
-              <div className={`flex items-center gap-2 px-4 py-2 border-b ${isDarkMode ? 'border-gray-700/50' : 'border-gray-200'}`}>
-                <span className="text-xl">🌟</span>
-                <span className={`font-bold text-sm ${isDarkMode ? 'text-yellow-400' : 'text-yellow-600'}`}>
-                  FEATURED COLORS
-                </span>
-                <span className={`text-xs ml-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>
-                  {featuredColors.length} random colors • refreshes every 30 min
-                </span>
-              </div>
-              <div className="p-2">
-                <SimpleColorGrid
-                  colors={featuredColors}
-                  onColorSelect={handleColorSelect}
-                  onShowInfo={showColorHSB}
-                  favorites={favorites}
-                  onToggleFavorite={toggleFavorite}
-                  isDarkMode={isDarkMode}
-                  trendingIds={trendingIds}
-                  communityChoiceIds={communityChoiceIds}
-                />
-              </div>
-            </motion.div>
           )}
 
-          {/* Full-width Color Gallery — main browseable list */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className={`w-full ${isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'}`}
+          <ErrorBoundary
+            onError={error => {
+              setError(error.message)
+            }}
           >
-            {/* Gallery header bar */}
-            <div className={`flex items-center gap-2 px-4 py-2 border-b ${isDarkMode ? 'border-gray-700/50' : 'border-gray-200'}`}>
-              <span className="text-xl">🏆</span>
-              <span className={`font-bold text-sm ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>
-                ALL COLORS
-              </span>
-              <div className="ml-auto flex items-center gap-2">
-                <div className="flex gap-1">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
-                  <div className="w-2 h-2 bg-red-400 rounded-full"></div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <ResponsiveLayout>
+                {/* Hero — utility-first value proposition */}
+                <div className="mb-6">
+                  <h2 className="text-2xl md:text-3xl font-heading font-bold tracking-tight mb-2">
+                    <span className="text-[color:var(--bamboo-stalk)]">
+                      {allColors.length > 0
+                        ? `${allColors.length.toLocaleString()}+ OEM Paint Codes & In-Game HSB Values`
+                        : 'OEM Paint Codes & In-Game HSB Values'}
+                    </span>
+                  </h2>
+                  <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Search by manufacturer, hex code, or paint finish. Click any swatch to copy HSB
+                    slider coordinates for FH5 & Motorsport.
+                    {makes.length > 0 && (
+                      <span className="block mt-1">
+                        <span className="font-semibold">{makes.length}</span> manufacturers indexed
+                        —{' '}
+                        <span className="font-semibold">
+                          {allColors.length.toLocaleString()}
+                        </span>{' '}
+                        total swatches.
+                      </span>
+                    )}
+                  </p>
                 </div>
-                <span className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>
-                  {filteredColors.length} colors
-                </span>
-              </div>
-            </div>
 
-            {filteredColors.length > 1000 ? (
-              <VirtualColorGrid
-                colors={filteredColors}
-                onColorSelect={handleColorSelect}
-                onShowInfo={showColorHSB}
-                favorites={favorites}
-                onToggleFavorite={toggleFavorite}
-                isDarkMode={isDarkMode}
-              />
-            ) : (
-              <div className="p-1">
-                <SimpleColorGrid
+                {/* Community Feedback / Bug Report Call to Action */}
+                <div
+                  className={`mb-6 p-4 rounded-xl border transition-all ${isDarkMode ? 'border-red-500/30 bg-red-950/10 hover:border-red-500/50' : 'border-red-400 bg-red-50 hover:border-red-500'}`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">🐛</span>
+                        <span className="font-extrabold text-sm uppercase tracking-wider text-red-500">
+                          Found a Bug or Inaccurate Color?
+                        </span>
+                      </div>
+                      <p className={`text-xs ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                        Help us perfect the database! Report any bugs, request missing
+                        manufacturers, or report inaccurate HSB values on our community thread.
+                      </p>
+                    </div>
+                    <a
+                      href="https://www.reddit.com/r/ForzaHorizon6/comments/1u4j856/comment/ozkgtuy/?screen_view_count=2&ext-referrer=EXTERNAL"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-lg transition-colors shrink-0 shadow-lg shadow-red-950/30"
+                    >
+                      <span>Post Bug / Feedback</span>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Search Controls — primary action */}
+                <OptimizedSearchControls
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  selectedMake={selectedMake}
+                  onMakeChange={setSelectedMake}
+                  selectedColorType={selectedColorType}
+                  onColorTypeChange={setSelectedColorType}
+                  makes={makes}
+                  colorTypes={colorTypes.filter((t): t is string => typeof t === 'string')}
+                  isDarkMode={isDarkMode}
+                  showManufacturerBorders={showManufacturerBorders}
+                  onToggleManufacturerBorders={() =>
+                    setShowManufacturerBorders(!showManufacturerBorders)
+                  }
+                  favoritesCount={favorites.length}
+                  showFavoritesOnly={showFavoritesOnly}
+                  onToggleShowFavoritesOnly={() => setShowFavoritesOnly(prev => !prev)}
+                />
+
+                <CommunityTrends
+                  allColors={allColors}
+                  isDarkMode={isDarkMode}
+                  onColorSelect={showColorHSB}
+                />
+              </ResponsiveLayout>
+            </motion.div>
+
+            {/* Full-width Color Gallery — main browseable list */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
+              className={`w-full ${isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'}`}
+            >
+              {/* Gallery header bar */}
+              <div
+                className={`flex items-center gap-2 px-4 py-2 border-b ${isDarkMode ? 'border-gray-700/50' : 'border-gray-200'}`}
+              >
+                <span className="text-xl">🏆</span>
+                <span
+                  className={`font-bold text-sm ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}
+                >
+                  ALL COLORS
+                </span>
+                <div className="ml-auto flex items-center gap-2">
+                  <div className="flex gap-1">
+                    <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                    <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                    <div className="w-2 h-2 bg-red-400 rounded-full"></div>
+                  </div>
+                  <span className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>
+                    {filteredColors.length} colors
+                  </span>
+                </div>
+              </div>
+
+              {filteredColors.length > 1000 ? (
+                <VirtualColorGrid
                   colors={filteredColors}
                   onColorSelect={handleColorSelect}
                   onShowInfo={showColorHSB}
                   favorites={favorites}
                   onToggleFavorite={toggleFavorite}
                   isDarkMode={isDarkMode}
-                  trendingIds={trendingIds}
-                  communityChoiceIds={communityChoiceIds}
                 />
-              </div>
-            )}
-          </motion.div>
-
-          {/* Tools — below gallery for engaged / returning users */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.5 }}
-          >
-          <ResponsiveLayout>
-            {/* Garage Stats */}
-            <div
-              className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
-                isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-2xl">🏁</span>
-                <span className="font-bold" style={{color: "var(--bamboo-stalk)"}}>
-                  FORZA GARAGE
-                </span>
-              </div>
-              <div className="text-sm opacity-90">
-                {allColors.length} colors • {makes.length} manufacturers • {favorites.length}{' '}
-                favorites
-              </div>
-            </div>
-
-            {/* Recently Viewed */}
-            {recentColors.length > 0 && (
-              <div
-                className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
-                  isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
-                }`}
-              >
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-2xl">🕐</span>
-                  <span className="font-bold" style={{color: "var(--bamboo-stalk)"}}>
-                    RECENTLY VIEWED
-                  </span>
+              ) : (
+                <div className="p-1">
+                  <SimpleColorGrid
+                    colors={filteredColors}
+                    onColorSelect={handleColorSelect}
+                    onShowInfo={showColorHSB}
+                    favorites={favorites}
+                    onToggleFavorite={toggleFavorite}
+                    isDarkMode={isDarkMode}
+                    trendingIds={trendingIds}
+                    communityChoiceIds={communityChoiceIds}
+                  />
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {recentColors.map((color) => {
-                    if (!color) return null
-                    const colorId = `${color.make}-${color.colorName}-${color.year || 'unknown'}`
-                    return (
-                      <button
-                        key={colorId}
-                        onClick={() => showColorHSB(color)}
-                        className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-colors ${
-                          isDarkMode
-                            ? 'border-gray-700 hover:border-green-500/50 bg-gray-800/50'
-                            : 'border-gray-300 hover:border-green-400 bg-gray-100'
-                        }`}
-                      >
-                        <span
-                          className="w-4 h-4 rounded-full border border-gray-600 shrink-0"
-                          style={{
-                            background: `hsl(${color.color1.h * 360}, ${color.color1.s * 100}%, ${color.color1.b * 100}%)`,
-                          }}
-                        />
-                        <span className="text-xs truncate max-w-[120px] flex items-center">
-                          {color.colorName}
-                          {color.original_hex && (
-                            <span title={`Validated against Paintlib (${color.original_hex})`} className="ml-1 shrink-0 inline-flex items-center align-text-bottom">
-                              <BadgeCheck className="w-3.5 h-3.5 text-green-500" />
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
+              )}
+            </motion.div>
 
-            {/* Tuning Tools */}
-            <div
-              className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
-                isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
-              }`}
+            {/* Tools — below gallery for engaged / returning users */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
             >
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-2xl">🔧</span>
-                <span className="font-bold" style={{color: "var(--bamboo-stalk)"}}>
-                  TUNING TOOLS
-                </span>
-              </div>
-              <GamingErrorBoundary>
+              <ResponsiveLayout>
+                {/* Garage Stats */}
                 <div
-                  className={`grid gap-3 ${
-                    deviceInfo.isMobile
-                      ? 'grid-cols-1'
-                      : deviceInfo.isTablet
-                        ? 'grid-cols-2'
-                        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                  className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
+                    isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
                   }`}
                 >
-                  <div
-                    className={`p-3 rounded-lg border ${isDarkMode ? 'bamboo-surface-dark border-gray-700' : 'bamboo-surface border-gray-300'}`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-lg">📸</span>
-                      <span
-                        className="text-sm font-semibold"
-                        style={{color: "var(--bamboo-stalk)"}}
-                      >
-                        PAINT SCANNER
-                      </span>
-                    </div>
-                    <ImageColorExtractor
-                      colors={allColors}
-                      onColorsExtracted={setExtractedColors}
-                      onColorsFound={() => {}}
-                      onColorSelect={showColorHSB}
-                      isDarkMode={isDarkMode}
-                    />
-                    <div className="mt-2 text-xs text-center">
-                      <a href="/image-match" className="hover:underline" style={{color: "var(--bamboo-stalk)"}}>
-                        Try standalone image‑to‑paint tool
-                      </a>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`p-3 rounded-lg border ${isDarkMode ? 'bamboo-surface-dark border-gray-700' : 'bamboo-surface border-gray-300'}`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-lg">🎰</span>
-                      <span
-                        className="text-sm font-semibold"
-                        style={{color: "var(--bamboo-stalk)"}}
-                      >
-                        COLOR ROULETTE
-                      </span>
-                    </div>
-                    <ColorRouletteHarmony
-                      colors={allColors}
-                      isDarkMode={isDarkMode}
-                      onColorSelect={showColorHSB}
-                      onHarmonyGenerated={(colors: CarColor[], mode: string) => {
-                        setHarmonyColors(colors)
-                        setHarmonyMode(mode)
-                      }}
-                    />
-                  </div>
-
-                  <div
-                    className={`p-3 rounded-lg border ${isDarkMode ? 'bamboo-surface-dark border-gray-700' : 'bamboo-surface border-gray-300'}`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-lg">🎨</span>
-                      <span
-                        className="text-sm font-semibold"
-                        style={{color: "var(--bamboo-stalk)"}}
-                      >
-                        HARMONY DISPLAY
-                      </span>
-                    </div>
-                    <HarmonyVisualizer
-                      currentHarmony={harmonyColors}
-                      harmonyMode={harmonyMode}
-                      isDarkMode={isDarkMode}
-                      onColorSelect={showColorHSB}
-                    />
-                  </div>
-                </div>
-              </GamingErrorBoundary>
-            </div>
-
-            {/* Advanced Color Matching */}
-            <div
-              className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
-                isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
-              }`}
-            >
-              <GamingErrorBoundary>
-                <AdvancedColorMatcher
-                  colors={allColors}
-                  isDarkMode={isDarkMode}
-                  onColorSelect={showColorHSB}
-                />
-              </GamingErrorBoundary>
-            </div>
-
-            {/* Paint Booth */}
-            <div
-              className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
-                isDarkMode
-                  ? 'bg-gradient-to-r from-green-900/50 to-teal-900/50'
-                  : 'bg-gradient-to-r from-green-100 to-teal-100'
-              } border-2 ${isDarkMode ? 'border-green-500/30' : 'border-green-400/40'}`}
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-2xl">🎨</span>
-                <span className={`font-bold ${isDarkMode ? 'text-green-400' : 'text-green-600'}`}>
-                  PAINT BOOTH
-                </span>
-              </div>
-              <GamingErrorBoundary>
-                <ColorGenerator
-                  colors={colors}
-                  isDarkMode={isDarkMode}
-                  onColorsGenerated={handleColorsGenerated}
-                  isMobile={deviceInfo.isMobile}
-                />
-              </GamingErrorBoundary>
-            </div>
-
-            {/* Advanced Tools + Analytics (collapsible) */}
-            {allColors.length > 0 && (
-              <div
-                className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
-                  isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-3 mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl">🛠️</span>
-                    <span
-                      className="font-bold"
-                      style={{color: "var(--bamboo-stalk)"}}
-                    >
-                      ADVANCED TOOLS & ANALYTICS
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-2xl">🏁</span>
+                    <span className="font-bold" style={{ color: 'var(--bamboo-stalk)' }}>
+                      FORZA GARAGE
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowInsightsPanel(prev => !prev)}
-                    className="bamboo-button-ghost px-3 py-2 rounded-lg text-sm font-semibold"
-                    aria-expanded={showInsightsPanel}
-                    aria-controls="insights-panel"
-                  >
-                    {showInsightsPanel ? 'Hide' : 'Show'}
-                  </button>
+                  <div className="text-sm opacity-90">
+                    {allColors.length} colors • {makes.length} manufacturers • {favorites.length}{' '}
+                    favorites
+                  </div>
                 </div>
 
-                {!showInsightsPanel && (
-                  <div className="text-sm opacity-80">
-                    Hidden by default to keep the homepage cleaner.
+                {/* Recently Viewed */}
+                {recentColors.length > 0 && (
+                  <div
+                    className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
+                      isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-2xl">🕐</span>
+                      <span className="font-bold" style={{ color: 'var(--bamboo-stalk)' }}>
+                        RECENTLY VIEWED
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {recentColors.map(color => {
+                        if (!color) return null
+                        const colorId = `${color.make}-${color.colorName}-${color.year || 'unknown'}`
+                        return (
+                          <button
+                            key={colorId}
+                            onClick={() => showColorHSB(color)}
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-colors ${
+                              isDarkMode
+                                ? 'border-gray-700 hover:border-green-500/50 bg-gray-800/50'
+                                : 'border-gray-300 hover:border-green-400 bg-gray-100'
+                            }`}
+                          >
+                            <span
+                              className="w-4 h-4 rounded-full border border-gray-600 shrink-0"
+                              style={{
+                                background: `hsl(${color.color1.h * 360}, ${color.color1.s * 100}%, ${color.color1.b * 100}%)`,
+                              }}
+                            />
+                            <span className="text-xs truncate max-w-[120px] flex items-center">
+                              {color.colorName}
+                              {color.original_hex && (
+                                <span
+                                  title={`Validated against Paintlib (${color.original_hex})`}
+                                  className="ml-1 shrink-0 inline-flex items-center align-text-bottom"
+                                >
+                                  <BadgeCheck className="w-3.5 h-3.5 text-green-500" />
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
                 )}
 
-                {showInsightsPanel && (
-                  <div id="insights-panel" className="mt-4">
-                    <div className="mb-6">
-                      <GamingErrorBoundary>
-                        <AdvancedTools
+                {/* Tuning Tools */}
+                <div
+                  className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
+                    isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-2xl">🔧</span>
+                    <span className="font-bold" style={{ color: 'var(--bamboo-stalk)' }}>
+                      TUNING TOOLS
+                    </span>
+                  </div>
+                  <GamingErrorBoundary>
+                    <div
+                      className={`grid gap-3 ${
+                        deviceInfo.isMobile
+                          ? 'grid-cols-1'
+                          : deviceInfo.isTablet
+                            ? 'grid-cols-2'
+                            : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                      }`}
+                    >
+                      <div
+                        className={`p-3 rounded-lg border ${isDarkMode ? 'bamboo-surface-dark border-gray-700' : 'bamboo-surface border-gray-300'}`}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-lg">📸</span>
+                          <span
+                            className="text-sm font-semibold"
+                            style={{ color: 'var(--bamboo-stalk)' }}
+                          >
+                            PAINT SCANNER
+                          </span>
+                        </div>
+                        <ImageColorExtractor
+                          colors={allColors}
+                          onColorsExtracted={setExtractedColors}
+                          onColorsFound={() => {}}
+                          onColorSelect={showColorHSB}
+                          isDarkMode={isDarkMode}
+                        />
+                        <div className="mt-2 text-xs text-center">
+                          <a
+                            href="/image-match"
+                            className="hover:underline"
+                            style={{ color: 'var(--bamboo-stalk)' }}
+                          >
+                            Try standalone image‑to‑paint tool
+                          </a>
+                        </div>
+                      </div>
+
+                      <div
+                        className={`p-3 rounded-lg border ${isDarkMode ? 'bamboo-surface-dark border-gray-700' : 'bamboo-surface border-gray-300'}`}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-lg">🎰</span>
+                          <span
+                            className="text-sm font-semibold"
+                            style={{ color: 'var(--bamboo-stalk)' }}
+                          >
+                            COLOR ROULETTE
+                          </span>
+                        </div>
+                        <ColorRouletteHarmony
                           colors={allColors}
                           isDarkMode={isDarkMode}
-                          isMobile={deviceInfo.isMobile}
+                          onColorSelect={showColorHSB}
+                          onHarmonyGenerated={(colors: CarColor[], mode: string) => {
+                            setHarmonyColors(colors)
+                            setHarmonyMode(mode)
+                          }}
+                        />
+                      </div>
+
+                      <div
+                        className={`p-3 rounded-lg border ${isDarkMode ? 'bamboo-surface-dark border-gray-700' : 'bamboo-surface border-gray-300'}`}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-lg">🎨</span>
+                          <span
+                            className="text-sm font-semibold"
+                            style={{ color: 'var(--bamboo-stalk)' }}
+                          >
+                            HARMONY DISPLAY
+                          </span>
+                        </div>
+                        <HarmonyVisualizer
+                          currentHarmony={harmonyColors}
+                          harmonyMode={harmonyMode}
+                          isDarkMode={isDarkMode}
                           onColorSelect={showColorHSB}
                         />
-                      </GamingErrorBoundary>
+                      </div>
                     </div>
+                  </GamingErrorBoundary>
+                </div>
 
-                    <div>
-                      <ColorAnalyticsDashboard colors={allColors} isDarkMode={isDarkMode} />
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Results Display */}
-            {(extractedColors.length > 0 || harmonyColors.length > 0) && (
-              <div
-                className={`mb-4 rounded-lg backdrop-blur-sm shadow-lg animate-slide-up ${
-                  isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
-                } ${deviceInfo.isMobile ? 'p-2' : 'p-3'}`}
-              >
-                {extractedColors.length > 0 && (
-                  <div className={deviceInfo.isMobile ? 'mb-2' : 'mb-3'}>
-                    <h3
-                      className={`font-semibold mb-2 text-readable ${isDarkMode ? 'text-white' : 'text-gray-900'} ${
-                        deviceInfo.isMobile ? 'text-sm' : 'text-sm'
-                      }`}
+                {/* Paint Booth */}
+                <div
+                  className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
+                    isDarkMode
+                      ? 'bg-gradient-to-r from-green-900/50 to-teal-900/50'
+                      : 'bg-gradient-to-r from-green-100 to-teal-100'
+                  } border-2 ${isDarkMode ? 'border-green-500/30' : 'border-green-400/40'}`}
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-2xl">🎨</span>
+                    <span
+                      className={`font-bold ${isDarkMode ? 'text-green-400' : 'text-green-600'}`}
                     >
-                      🎨 Extracted Colors
-                    </h3>
-                    <div className="flex flex-wrap gap-1">
-                      {extractedColors.slice(0, deviceInfo.isMobile ? 6 : 8).map((color, index) => (
-                        <button
-                          key={index}
-                          onClick={e => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            const rgbToHsb = (r: number, g: number, b: number) => {
-                              r /= 255
-                              g /= 255
-                              b /= 255
-                              const max = Math.max(r, g, b),
-                                min = Math.min(r, g, b)
-                              const diff = max - min
-                              const brightness = max
-                              const saturation = max === 0 ? 0 : diff / max
-                              let hue = 0
-                              if (diff !== 0) {
-                                switch (max) {
-                                  case r:
-                                    hue = (g - b) / diff + (g < b ? 6 : 0)
-                                    break
-                                  case g:
-                                    hue = (b - r) / diff + 2
-                                    break
-                                  case b:
-                                    hue = (r - g) / diff + 4
-                                    break
-                                }
-                                hue /= 6
-                              }
-                              return { h: hue, s: saturation, b: brightness }
-                            }
-                            const hsb = rgbToHsb(color.rgb[0], color.rgb[1], color.rgb[2])
-                            const fakeColor: CarColor = {
-                              colorName: `Extracted Color ${index + 1}`,
-                              make: 'Image Extract',
-                              model: '',
-                              year: null,
-                              colorType: 'Extracted',
-                              color1: hsb,
-                              color2: hsb,
-                            }
-                            showColorHSB(fakeColor)
-                          }}
-                          className={`rounded border border-gray-300 hover:border-blue-500 transition-colors cursor-pointer gpu-accelerated ${
-                            deviceInfo.isMobile ? 'w-6 h-6' : 'w-8 h-8'
-                          }`}
-                          style={{
-                            backgroundColor: `rgb(${color.rgb[0]}, ${color.rgb[1]}, ${color.rgb[2]})`,
-                          }}
-                        />
-                      ))}
+                      PAINT BOOTH
+                    </span>
+                  </div>
+                  <GamingErrorBoundary>
+                    <ColorGenerator
+                      colors={colors}
+                      isDarkMode={isDarkMode}
+                      onColorsGenerated={handleColorsGenerated}
+                      isMobile={deviceInfo.isMobile}
+                    />
+                  </GamingErrorBoundary>
+                </div>
+
+                {/* Advanced Tools + Analytics (collapsible) */}
+                {allColors.length > 0 && (
+                  <div
+                    className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
+                      isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3 mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xl">🛠️</span>
+                        <span className="font-bold" style={{ color: 'var(--bamboo-stalk)' }}>
+                          ADVANCED TOOLS & ANALYTICS
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowInsightsPanel(prev => !prev)}
+                        className="bamboo-button-ghost px-3 py-2 rounded-lg text-sm font-semibold"
+                        aria-expanded={showInsightsPanel}
+                        aria-controls="insights-panel"
+                      >
+                        {showInsightsPanel ? 'Hide' : 'Show'}
+                      </button>
                     </div>
+
+                    {!showInsightsPanel && (
+                      <div className="text-sm opacity-80">
+                        Hidden by default to keep the homepage cleaner.
+                      </div>
+                    )}
+
+                    {showInsightsPanel && (
+                      <div id="insights-panel" className="mt-4">
+                        <div className="mb-6">
+                          <GamingErrorBoundary>
+                            <AdvancedTools
+                              colors={allColors}
+                              isDarkMode={isDarkMode}
+                              isMobile={deviceInfo.isMobile}
+                              onColorSelect={showColorHSB}
+                            />
+                          </GamingErrorBoundary>
+                        </div>
+
+                        <div>
+                          <ColorAnalyticsDashboard colors={allColors} isDarkMode={isDarkMode} />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
-                {harmonyColors.length > 0 && (
-                  <div>
-                    <h3
-                      className={`font-semibold mb-2 text-readable ${isDarkMode ? 'text-white' : 'text-gray-900'} ${
-                        deviceInfo.isMobile ? 'text-sm' : 'text-sm'
-                      }`}
-                    >
-                      🎰 Harmony Colors
-                    </h3>
-                    <div className="flex flex-wrap gap-1">
-                      {harmonyColors.slice(0, deviceInfo.isMobile ? 4 : 6).map((color, index) => (
-                        <button
-                          key={index}
-                          onClick={e => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            showColorHSB(color)
-                          }}
-                          className={`rounded border border-gray-300 hover:border-blue-500 transition-colors gpu-accelerated focus-visible ${
-                            deviceInfo.isMobile ? 'w-6 h-6' : 'w-8 h-8'
+                {/* Results Display */}
+                {(extractedColors.length > 0 || harmonyColors.length > 0) && (
+                  <div
+                    className={`mb-4 rounded-lg backdrop-blur-sm shadow-lg animate-slide-up ${
+                      isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
+                    } ${deviceInfo.isMobile ? 'p-2' : 'p-3'}`}
+                  >
+                    {extractedColors.length > 0 && (
+                      <div className={deviceInfo.isMobile ? 'mb-2' : 'mb-3'}>
+                        <h3
+                          className={`font-semibold mb-2 text-readable ${isDarkMode ? 'text-white' : 'text-gray-900'} ${
+                            deviceInfo.isMobile ? 'text-sm' : 'text-sm'
                           }`}
-                          style={{
-                            background: `hsl(${color.color1.h * 360}, ${color.color1.s * 100}%, ${color.color1.b * 100}%)`,
-                          }}
-                          aria-label={`Select ${color.colorName} from ${color.make}`}
-                        />
-                      ))}
-                    </div>
+                        >
+                          🎨 Extracted Colors
+                        </h3>
+                        <div className="flex flex-wrap gap-1">
+                          {extractedColors
+                            .slice(0, deviceInfo.isMobile ? 6 : 8)
+                            .map((color, index) => (
+                              <button
+                                key={index}
+                                onClick={e => {
+                                  e.preventDefault()
+                                  e.stopPropagation()
+                                  const rgbToHsb = (r: number, g: number, b: number) => {
+                                    r /= 255
+                                    g /= 255
+                                    b /= 255
+                                    const max = Math.max(r, g, b),
+                                      min = Math.min(r, g, b)
+                                    const diff = max - min
+                                    const brightness = max
+                                    const saturation = max === 0 ? 0 : diff / max
+                                    let hue = 0
+                                    if (diff !== 0) {
+                                      switch (max) {
+                                        case r:
+                                          hue = (g - b) / diff + (g < b ? 6 : 0)
+                                          break
+                                        case g:
+                                          hue = (b - r) / diff + 2
+                                          break
+                                        case b:
+                                          hue = (r - g) / diff + 4
+                                          break
+                                      }
+                                      hue /= 6
+                                    }
+                                    return { h: hue, s: saturation, b: brightness }
+                                  }
+                                  const hsb = rgbToHsb(color.rgb[0], color.rgb[1], color.rgb[2])
+                                  const fakeColor: CarColor = {
+                                    colorName: `Extracted Color ${index + 1}`,
+                                    make: 'Image Extract',
+                                    model: '',
+                                    year: null,
+                                    colorType: 'Extracted',
+                                    color1: hsb,
+                                    color2: hsb,
+                                  }
+                                  showColorHSB(fakeColor)
+                                }}
+                                className={`rounded border border-gray-300 hover:border-blue-500 transition-colors cursor-pointer gpu-accelerated ${
+                                  deviceInfo.isMobile ? 'w-6 h-6' : 'w-8 h-8'
+                                }`}
+                                style={{
+                                  backgroundColor: `rgb(${color.rgb[0]}, ${color.rgb[1]}, ${color.rgb[2]})`,
+                                }}
+                              />
+                            ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {harmonyColors.length > 0 && (
+                      <div>
+                        <h3
+                          className={`font-semibold mb-2 text-readable ${isDarkMode ? 'text-white' : 'text-gray-900'} ${
+                            deviceInfo.isMobile ? 'text-sm' : 'text-sm'
+                          }`}
+                        >
+                          🎰 Harmony Colors
+                        </h3>
+                        <div className="flex flex-wrap gap-1">
+                          {harmonyColors
+                            .slice(0, deviceInfo.isMobile ? 4 : 6)
+                            .map((color, index) => (
+                              <button
+                                key={index}
+                                onClick={e => {
+                                  e.preventDefault()
+                                  e.stopPropagation()
+                                  showColorHSB(color)
+                                }}
+                                className={`rounded border border-gray-300 hover:border-blue-500 transition-colors gpu-accelerated focus-visible ${
+                                  deviceInfo.isMobile ? 'w-6 h-6' : 'w-8 h-8'
+                                }`}
+                                style={{
+                                  background: `hsl(${color.color1.h * 360}, ${color.color1.s * 100}%, ${color.color1.b * 100}%)`,
+                                }}
+                                aria-label={`Select ${color.colorName} from ${color.make}`}
+                              />
+                            ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
-            )}
-
-          </ResponsiveLayout>
-          </motion.div>
-        </ErrorBoundary>
+              </ResponsiveLayout>
+            </motion.div>
+          </ErrorBoundary>
         </main>
 
         <Footer isDarkMode={isDarkMode} />

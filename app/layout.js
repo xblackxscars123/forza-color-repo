@@ -1,58 +1,40 @@
-import { Outfit } from 'next/font/google'
+import { Space_Grotesk, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import './wrench-scrollbar.css'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
 import AccessibilityController from '@/components/system/AccessibilityController'
 
-const outfit = Outfit({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
+  variable: '--font-heading',
   display: 'swap',
-  variable: '--font-outfit',
+})
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
 })
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'),
   title: {
-    default:
-      'Forza Color Sheet 2019-2024 - Official Paint Colors Database | Forza Horizon 5 & Motorsport',
-    template: '%s | Forza Color Sheet',
+    default: 'Forza Paint Repo | OEM Car Paint & HSB Database',
+    template: '%s | Forza Paint Repo',
   },
   description:
-    'Official Forza Color Sheet with 40,000+ paint colors from Forza Horizon 5, Forza Motorsport 2019-2024. Complete Forza color database, paint codes, and livery creator tools for all Forza games.',
+    'Search 10,000+ exact OEM car paint codes, hex values, and HSB slider settings for Forza Horizon 5 and Forza Motorsport.',
   keywords: [
-    'Forza Color Sheet',
-    'forza color sheet 2019',
-    'Forza color sheet 2020',
-    'Forza color sheet 2021',
-    'Forza color sheet 2022',
-    'Forza color sheet 2023',
-    'Forza color sheet 2024',
-    'official Forza color sheet',
-    'Forza paint color sheet',
-    'Forza Horizon color sheet',
-    'Forza Motorsport color sheet',
-    'Forza colors database',
-    'Forza paint codes sheet',
-    'Forza color list',
-    'Forza paint colors list',
-    'Forza Horizon 5 color sheet',
-    'FH5 color sheet',
-    'Forza Motorsport color codes',
-    'complete Forza color sheet',
-    'all Forza colors',
-    'Forza paint database',
-    'Forza Horizon 5 official colors',
-    'Forza paint color reference',
+    'Forza paint repo',
+    'OEM car paint database',
+    'Forza Horizon 5 paint codes',
+    'Forza Motorsport HSB values',
+    'car paint hex codes',
+    'Forza color database',
+    'FH5 paint shop HSB',
+    'OEM paint codes Forza',
     'Forza livery colors',
-    'Forza car paint colors',
-    'Forza custom paint colors',
-    'Forza color picker tool',
-    'Forza community colors',
-    'racing game paint jobs',
-    'car game customization',
-    'Forza tuning colors',
-    'FH5 drift car colors',
-    'Forza drag racing paints',
+    'car paint reference',
   ],
   authors: [{ name: 'ResinRonin', url: 'https://github.com/ResinRonin' }],
   creator: 'ResinRonin',
@@ -69,28 +51,32 @@ export const metadata = {
       'max-snippet': -1,
     },
   },
+  icons: {
+    icon: '/favicon.svg',
+    apple: '/icon-192.png',
+  },
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app',
-    title: 'Forza Color Sheet 2019-2024 - Official Paint Colors Database',
+    title: 'Forza Paint Repo',
     description:
-      'Complete Forza Color Sheet with 40,000+ official paint colors from 228 manufacturers. The ultimate Forza color database and paint codes reference.',
-    siteName: 'Forza Color Sheet',
+      'Exact OEM car paint HSB values for Forza Horizon 5 & Motorsport.',
+    siteName: 'Forza Paint Repo',
     images: [
       {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Forza Color Universe - FH5 Paint Colors & Livery Creator',
+        alt: 'Forza Paint Repo — OEM Car Paint HSB Database',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Forza Color Sheet 2019-2024 - Official Paint Colors Database',
+    title: 'Forza Paint Repo',
     description:
-      'Complete Forza Color Sheet with 40,000+ official paint colors from Forza games 2019-2024. The definitive Forza color reference.',
+      'Exact OEM car paint HSB values for Forza Horizon 5 & Motorsport.',
     creator: '@ResinRonin',
     images: ['/og-image.png'],
   },
@@ -98,9 +84,9 @@ export const metadata = {
     canonical: process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app',
   },
   other: {
-    'application-name': 'Forza Color Sheet',
-    'apple-mobile-web-app-title': 'Forza Color Sheet',
-    'msapplication-TileColor': '#0f172a',
+    'application-name': 'Forza Paint Repo',
+    'apple-mobile-web-app-title': 'Forza Paint Repo',
+    'msapplication-TileColor': '#0A0E17',
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'black-translucent',
@@ -110,19 +96,20 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0f172a',
+  themeColor: '#0A0E17',
 }
 
 import { Analytics } from '@vercel/analytics/react'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 
 export default function RootLayout({ children }) {
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Forza Color Sheet',
-    alternateName: 'Official Forza Color Sheet 2019-2024',
+    name: 'Forza Paint Repo',
+    alternateName: 'OEM Car Paint & HSB Database',
     description:
-      'Complete Forza Color Sheet database with 40,000+ official paint colors from Forza Horizon 5 and Forza Motorsport 2019-2024',
+      'Search 10,000+ exact OEM car paint codes, hex values, and HSB slider settings for Forza Horizon 5 and Forza Motorsport.',
     url: process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app',
     applicationCategory: ['GameApplication', 'UtilitiesApplication'],
     operatingSystem: 'Web Browser',
@@ -138,15 +125,14 @@ export default function RootLayout({ children }) {
       name: 'ResinRonin',
     },
     featureList: [
-      'Complete Forza Color Sheet 2019-2024',
-      '40,000+ official Forza paint colors',
-      'Forza Horizon 5 color database',
-      'Forza Motorsport color sheet',
-      'Official Forza paint codes',
-      'Forza color reference tool',
-      'Advanced Forza color search',
-      'HSB color values for all Forza games',
-      'Mobile-optimized Forza color sheet',
+      'OEM car paint database',
+      '10,000+ exact paint codes',
+      'Forza Horizon 5 paint reference',
+      'Forza Motorsport paint database',
+      'HSB slider values',
+      'Hex code lookup',
+      'Search by manufacturer',
+      'Mobile-optimized color reference',
     ],
     about: {
       '@type': 'VideoGame',
@@ -156,26 +142,90 @@ export default function RootLayout({ children }) {
   }
 
   return (
-    <html lang="en" className={`${outfit.className} ${outfit.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${jakarta.variable}`}
+      suppressHydrationWarning
+    >
       <head>
-        <meta name="theme-color" content="#0f172a" />
+        <meta name="theme-color" content="#0A0E17" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         <meta
           name="google-site-verification"
           content="vG2Z9j6nstH8oDSGfxfICIrbefBCUu0cIttuSxMIiOk"
         />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/icon.png" type="image/png" />
-        <link rel="icon" href="/favicon.png" sizes="64x64" type="image/png" />
-        <link rel="shortcut icon" href="/favicon.png" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icon-192.png" />
+
+        {/* Resource hints for faster external resource loading */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="preconnect" href="https://vercel.live" />
+
+        {/* Preload critical data asset */}
+        <link rel="preload" href="/carColors.json" as="fetch" crossOrigin="anonymous" />
+
+        {/* Preload OG image for social share preview */}
+        <link rel="preload" href="/og-image.png" as="image" fetchPriority="high" />
+
+        {/* Preload hero background image */}
+        <link rel="preload" href="/hero-bg.png" as="image" fetchPriority="high" />
+
+        {/* Preconnect for Vercel deployment */}
+        <link rel="preconnect" href="https://forza-color-repo.vercel.app" />
+        <link rel="dns-prefetch" href="https://forza-color-repo.vercel.app" />
+
+        {/* Preconnect for analytics & speed insights */}
+        <link rel="preconnect" href="https://vitals.vercel-insights.com" />
+        <link rel="dns-prefetch" href="https://vitals.vercel-insights.com" />
+
+        {/* Preconnect for Vercel Blob storage */}
+        <link rel="preconnect" href="https://blob.vercel-storage.com" />
+        <link rel="dns-prefetch" href="https://blob.vercel-storage.com" />
+
+        {/* Preconnect for Sentry */}
+        <link rel="preconnect" href="https://o4507529507438592.ingest.us.sentry.io" />
+        <link rel="dns-prefetch" href="https://o4507529507438592.ingest.us.sentry.io" />
+
+        {/* Preconnect for Google APIs */}
+        <link rel="preconnect" href="https://www.googleapis.com" />
+        <link rel="dns-prefetch" href="https://www.googleapis.com" />
+
+        {/* Preconnect for Google Auth */}
+        <link rel="preconnect" href="https://accounts.google.com" />
+        <link rel="dns-prefetch" href="https://accounts.google.com" />
+
+        {/* Preconnect for AI SDK */}
+        <link rel="preconnect" href="https://api.openai.com" />
+        <link rel="dns-prefetch" href="https://api.openai.com" />
+
+        {/* Preconnect for Google Generative AI */}
+        <link rel="preconnect" href="https://generativelanguage.googleapis.com" />
+        <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com" />
+
+        {/* Preconnect for Turso/libSQL */}
+        <link rel="preconnect" href="https://forza-color-repo.turso.io" />
+        <link rel="dns-prefetch" href="https://forza-color-repo.turso.io" />
+
+        {/* Preconnect for Vercel OG */}
+        <link rel="preconnect" href="https://og-image.vercel.app" />
+        <link rel="dns-prefetch" href="https://og-image.vercel.app" />
+
+        {/* Preconnect for NextAuth */}
+        <link rel="preconnect" href="https://authjs.dev" />
+        <link rel="dns-prefetch" href="https://authjs.dev" />
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
+        {/* Defer non-critical scripts to not block initial render */}
         <script
+          type="module"
           dangerouslySetInnerHTML={{
             __html: `
+              // Defer service worker registration to not block initial render
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
                   const isDev =
@@ -214,19 +264,20 @@ export default function RootLayout({ children }) {
                       window.__SW_REGISTERED__ = false
                     })
                   }
-                })
+                }, { once: true })
               }
             `,
           }}
         />
       </head>
-      <body className={`${outfit.className} antialiased`} suppressHydrationWarning>
+      <body className={`font-sans antialiased`} suppressHydrationWarning>
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
         <ErrorBoundary>{children}</ErrorBoundary>
         <AccessibilityController />
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )

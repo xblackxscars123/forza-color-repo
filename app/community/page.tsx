@@ -1,8 +1,5 @@
 'use client'
 
-
-
-
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
@@ -38,12 +35,12 @@ const PAGE_SIZE = 6
 
 import ClientOnly from '@/components/system/ClientOnly'
 
-
-
 export default function CommunityPage() {
-  return <ClientOnly>
-        <CommunityPageInner />
-      </ClientOnly>
+  return (
+    <ClientOnly>
+      <CommunityPageInner />
+    </ClientOnly>
+  )
 }
 
 function CommunityPageInner() {
@@ -67,30 +64,35 @@ function CommunityPageInner() {
   const [trendsError, setTrendsError] = useState<string | null>(null)
 
   // Chat
-  const [input, setInput] = useState('');
-  
+  const [input, setInput] = useState('')
+
   const { messages, sendMessage, status } = useChat({
     messages: [
       {
         id: 'welcome-msg',
         role: 'assistant',
-        parts: [{ type: 'text', text: 'Welcome to The Pit Stop! 🏁 I am TuneBot, your AI racing engineer. Need help fixing understeer, setting up a drift build, or finding the perfect color match? Let me know what you are driving!' }],
+        parts: [
+          {
+            type: 'text',
+            text: 'Welcome to The Pit Stop! 🏁 I am TuneBot, your AI racing engineer. Need help fixing understeer, setting up a drift build, or finding the perfect color match? Let me know what you are driving!',
+          },
+        ],
       } as import('@ai-sdk/react').UIMessage,
     ],
-  });
+  })
 
-  const isLoading = status === 'submitted' || status === 'streaming';
-  const handleInputChange = (e: any) => setInput(e.target.value);
+  const isLoading = status === 'submitted' || status === 'streaming'
+  const handleInputChange = (e: any) => setInput(e.target.value)
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    e.preventDefault()
+    if (!input.trim() || isLoading) return
     sendMessage({
       id: Date.now().toString(),
       role: 'user',
       parts: [{ type: 'text', text: input }],
-    } as import('@ai-sdk/react').UIMessage);
-    setInput('');
-  };
+    } as import('@ai-sdk/react').UIMessage)
+    setInput('')
+  }
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -117,7 +119,7 @@ function CommunityPageInner() {
     setTrendsError(null)
 
     try {
-      const res = await fetch('/api/analytics/community-trends')
+      const res = await fetch('/api/analytics/community-trends/')
       const data = await res.json()
       if (!res.ok) {
         throw new Error(data?.error ? String(data.error) : `HTTP ${res.status}`)
@@ -231,7 +233,11 @@ function CommunityPageInner() {
         />
       </div>
 
-      <main id="main-content" tabIndex={-1} className="outline-none flex-1 max-w-7xl w-full mx-auto p-4 flex flex-col md:flex-row gap-6 mt-6 relative z-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="outline-none flex-1 max-w-7xl w-full mx-auto p-4 flex flex-col md:flex-row gap-6 mt-6 relative z-10"
+      >
         {/* Left Sidebar - Navigation */}
         <aside className="w-full md:w-72 flex-shrink-0">
           <motion.div
@@ -334,7 +340,9 @@ function CommunityPageInner() {
                           <div
                             key={t.color_id ?? idx}
                             className={`flex items-center justify-between gap-4 p-3 md:p-2 rounded-lg transition-colors shrink-0 min-w-[240px] md:min-w-0 border md:border-transparent md:bg-transparent hover:bg-white/5 ${
-                              isDarkMode ? 'border-white/10 bg-white/5' : 'border-gray-200 bg-white/50'
+                              isDarkMode
+                                ? 'border-white/10 bg-white/5'
+                                : 'border-gray-200 bg-white/50'
                             }`}
                           >
                             <span className="text-[11px] opacity-70 truncate flex items-center gap-2">
@@ -429,7 +437,7 @@ function CommunityPageInner() {
                           id: Date.now().toString(),
                           role: 'user',
                           parts: [{ type: 'text', text: prompt }],
-                        } as import('@ai-sdk/react').UIMessage);
+                        } as import('@ai-sdk/react').UIMessage)
                       }}
                       className={`text-[10px] font-bold uppercase tracking-wider whitespace-nowrap px-4 py-2 rounded-full border transition-all hover:bg-blue-500/10 hover:border-blue-500/30 ${
                         isDarkMode
@@ -464,7 +472,10 @@ function CommunityPageInner() {
                           }`}
                         >
                           <div className="text-sm whitespace-pre-wrap leading-relaxed font-medium">
-                            {m.parts?.filter((p: any) => p.type === 'text').map((p: any) => p.text).join('\n')}
+                            {m.parts
+                              ?.filter((p: any) => p.type === 'text')
+                              .map((p: any) => p.text)
+                              .join('\n')}
                           </div>
                         </div>
                         <div className="text-[9px] mt-2 opacity-30 font-bold uppercase tracking-tighter">

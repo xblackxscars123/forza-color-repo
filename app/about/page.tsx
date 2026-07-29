@@ -60,7 +60,7 @@ export default function About() {
               onClick={handleTitleClick}
               title={blazeCount > 0 ? `${4 - blazeCount} more…` : undefined}
             >
-              🏁 About Forza Color Universe
+              🏁 About Forza Color Repo
               {/* subtle leaf hint that only appears after first click */}
               {blazeCount > 0 && (
                 <span className="ml-2 text-green-500 text-2xl align-middle animate-leaf-sway inline-block" aria-hidden>
@@ -120,7 +120,7 @@ export default function About() {
                 🎯 <span>Our Mission</span>
               </h2>
               <p className="text-lg leading-relaxed">
-                Forza Color Universe is the most comprehensive digital catalog of automotive paint
+                Forza Color Repo is the most comprehensive digital catalog of automotive paint
                 colors extracted from the Forza racing game series. We preserve and make accessible
                 over 10,000 official automotive colors for enthusiasts, designers, and developers
                 worldwide.
@@ -301,3 +301,4 @@ export default function About() {
     </div>
   )
 }
+

@@ -8,8 +8,8 @@ interface ForzaColorSheetSEOProps {
 }
 
 /**
- * Specialized SEO component targeting "forza color sheet" searches
- * Optimizes for automotive paint color database queries
+ * Specialized SEO component targeting "forza color sheet" searches for legacy SEO traffic
+ * Optimizes Forza Color Repo for automotive paint color database queries
  */
 export default function ForzaColorSheetSEO({
   colorCount = 10000,
@@ -17,11 +17,11 @@ export default function ForzaColorSheetSEO({
 }: ForzaColorSheetSEOProps) {
   useEffect(() => {
     // Dynamic title updates based on content
-    const dynamicTitle = `Forza Color Sheet - ${colorCount.toLocaleString()}+ Paint Colors from ${manufacturerCount}+ Manufacturers`
+    const dynamicTitle = `Forza Color Repo - ${colorCount.toLocaleString()}+ Paint Colors from ${manufacturerCount}+ Manufacturers`
     document.title = dynamicTitle
 
     // Enhanced meta descriptions for color sheet searches
-    const metaDescription = `Complete Forza color sheet database with ${colorCount.toLocaleString()}+ automotive paint colors. Search Forza Horizon 5, Forza Motorsport colors with HSB values, hex codes, and paint matching tools. Free downloadable color charts.`
+    const metaDescription = `Complete Forza Color Repo with ${colorCount.toLocaleString()}+ automotive paint colors. Search Forza Horizon 5, Forza Motorsport colors with HSB values, hex codes, and paint matching tools. Free downloadable color charts.`
 
     let descMeta = document.querySelector('meta[name="description"]')
     if (!descMeta) {
@@ -63,13 +63,13 @@ export default function ForzaColorSheetSEO({
       { property: 'og:description', content: metaDescription },
       {
         property: 'og:image',
-        content: 'https://forza-color-repo.vercel.app/forza-color-sheet-preview.jpg',
+        content: 'https://forza-color-repo.vercel.app/og-image.png',
       },
-      { property: 'og:image:alt', content: 'Forza Color Sheet Database Preview' },
+      { property: 'og:image:alt', content: 'Forza Color Repo Preview' },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
       { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: 'Forza Color Sheet Database' },
+      { property: 'og:site_name', content: 'Forza Color Repo' },
     ]
 
     ogTags.forEach(tag => {
@@ -89,7 +89,7 @@ export default function ForzaColorSheetSEO({
       { name: 'twitter:description', content: metaDescription },
       {
         name: 'twitter:image',
-        content: 'https://forza-color-repo.vercel.app/forza-color-sheet-preview.jpg',
+        content: 'https://forza-color-repo.vercel.app/og-image.png',
       },
     ]
 
@@ -112,7 +112,7 @@ export default function ForzaColorSheetSEO({
         {
           '@type': 'WebSite',
           '@id': 'https://forza-color-repo.vercel.app/#website',
-          name: 'Forza Color Sheet Database',
+          name: 'Forza Color Repo',
           url: 'https://forza-color-repo.vercel.app',
           description: 'Complete database of automotive paint colors from Forza racing games',
           potentialAction: {
@@ -128,7 +128,7 @@ export default function ForzaColorSheetSEO({
         {
           '@type': 'Dataset',
           '@id': 'https://forza-color-repo.vercel.app/#colordata',
-          name: 'Forza Automotive Paint Color Database',
+          name: 'Forza Automotive Color Repo Dataset',
           description: `Comprehensive collection of ${colorCount.toLocaleString()} automotive paint colors extracted from Forza racing games including Forza Horizon 5, Forza Motorsport 8, and previous titles`,
           url: 'https://forza-color-repo.vercel.app',
           keywords: [
@@ -144,12 +144,12 @@ export default function ForzaColorSheetSEO({
           ],
           creator: {
             '@type': 'Organization',
-            name: 'Forza Color Universe Team',
+            name: 'Forza Color Repo Team',
             url: 'https://forza-color-repo.vercel.app',
           },
           publisher: {
             '@type': 'Organization',
-            name: 'Forza Color Universe',
+            name: 'Forza Color Repo',
           },
           license: 'https://creativecommons.org/licenses/by/4.0/',
           distribution: {
@@ -170,14 +170,14 @@ export default function ForzaColorSheetSEO({
         {
           '@type': 'WebApplication',
           '@id': 'https://forza-color-repo.vercel.app/#webapp',
-          name: 'Forza Color Sheet Tool',
+          name: 'Forza Color Repo',
           applicationCategory: 'UtilityApplication',
           operatingSystem: 'Web Browser',
           url: 'https://forza-color-repo.vercel.app',
           description:
-            'Interactive Forza color sheet with advanced search, filtering, and color matching capabilities',
+            'Interactive Forza Color Repo with advanced search, filtering, and color matching capabilities',
           featureList: [
-            'Complete Forza color sheet database',
+            'Complete Forza Color Repo database',
             `${colorCount.toLocaleString()}+ automotive paint colors`,
             'Forza Horizon 5 color reference',
             'Forza Motorsport paint codes',
@@ -217,10 +217,10 @@ export default function ForzaColorSheetSEO({
           mainEntity: [
             {
               '@type': 'Question',
-              name: 'What is a Forza color sheet?',
+              name: 'What is Forza Color Repo?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'A Forza color sheet is a comprehensive database of automotive paint colors extracted from Forza racing games, including HSB values, hex codes, and manufacturer information for over 10,000 colors.',
+                text: 'Forza Color Repo is a comprehensive database of automotive paint colors extracted from Forza racing games, including HSB values, hex codes, and manufacturer information for over 10,000 colors.',
               },
             },
             {
@@ -233,7 +233,7 @@ export default function ForzaColorSheetSEO({
             },
             {
               '@type': 'Question',
-              name: 'Can I download the Forza color sheet?',
+              name: 'Can I download Forza Color Repo data?',
               acceptedAnswer: {
                 '@type': 'Answer',
                 text: 'Yes, you can export and download color data in various formats including JSON, CSV, and printable color charts directly from the application.',
@@ -276,7 +276,7 @@ export default function ForzaColorSheetSEO({
         {
           '@type': 'ListItem',
           position: 2,
-          name: 'Forza Color Sheet',
+          name: 'Forza Color Repo',
           item: 'https://forza-color-repo.vercel.app',
         },
       ],

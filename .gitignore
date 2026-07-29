@@ -61,6 +61,7 @@ aggressive_output.txt
 .qodo/
 .roo/
 .ai-code-review/
+.kilocode/
 
 # OS
 .DS_Store

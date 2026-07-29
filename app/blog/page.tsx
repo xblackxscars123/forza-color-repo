@@ -11,7 +11,7 @@ export default function Blog() {
       <div className="max-w-4xl mx-auto px-4 py-16">
         <div className="mb-8">
           <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text">
-            🎨 Forza Color Universe Insights
+            🎨 Forza Color Repo Insights
           </h1>
           <p className="text-lg text-gray-300">
             Deep dives into automotive color data, trends, and discoveries from our 10,000+ color
@@ -106,7 +106,7 @@ export default function Blog() {
               <span className="text-sm text-gray-400">January 2024</span>
             </div>
             <h2 className="text-2xl font-bold mb-4 text-[color:var(--bamboo-stalk)]">
-              Hidden Features: Power User Tips for Forza Color Universe
+              Hidden Features: Power User Tips for Forza Color Repo
             </h2>
             <div className="space-y-4 text-gray-300">
               <p>Our app includes several advanced features that many users haven't discovered:</p>
@@ -157,7 +157,7 @@ export default function Blog() {
             </h2>
             <div className="space-y-4 text-gray-300">
               <p>
-                Forza Color Universe exists thanks to the incredible work of the{' '}
+                Forza Color Repo exists thanks to the incredible work of the{' '}
                 <strong>GTPlanet community</strong>, particularly:
               </p>
               <ul className="list-disc list-inside ml-4 space-y-1">
@@ -196,3 +196,4 @@ export default function Blog() {
     </div>
   )
 }
+

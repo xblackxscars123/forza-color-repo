@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Setup script for Forza Color Universe Python Services
+Setup script for Forza Color Repo Python Services
 """
 
 import subprocess
@@ -125,7 +125,7 @@ def create_startup_scripts():
     
     # Windows batch file
     batch_content = f"""@echo off
-echo Starting Forza Color Universe Python API...
+echo Starting Forza Color Repo Python API...
 cd /d "{base_dir}"
 python -m uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
 pause
@@ -139,7 +139,7 @@ pause
     
     # Shell script for Unix systems
     shell_content = f"""#!/bin/bash
-echo "Starting Forza Color Universe Python API..."
+echo "Starting Forza Color Repo Python API..."
 cd "{base_dir}"
 python -m uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
 """
@@ -190,7 +190,7 @@ def create_config_file():
 
 def main():
     """Main setup function"""
-    print("--- Setting up Forza Color Universe Python Services ---")
+    print("--- Setting up Forza Color Repo Python Services ---")
     print("=" * 50)
     
     # Check Python version

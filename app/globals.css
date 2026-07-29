@@ -22,13 +22,32 @@
 html {
   color: var(--bamboo-ink);
   max-width: 100vw;
+  min-height: 100%;
   overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 body {
   color: var(--bamboo-ink);
   max-width: 100vw;
+  min-height: 100%;
   overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Font utility classes */
+.font-heading {
+  font-family: var(--font-heading), system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 .skip-link {
@@ -52,16 +71,44 @@ body {
   outline-offset: 2px;
 }
 
+/* ============================================================
+   DARK MODE — Refined Dark Neon
+   ============================================================
+   Canvas: deep slate (#0A0E17) — no pure #000000
+   Cards / surfaces: slightly lighter (#1A1D27)
+   Borders: subtle white at 8% opacity, neon on hover
+   Glows: 15-20% opacity with large blur (no harsh 100% drop-shadow)
+   Body text: off-white (#F8FAFC) for headings, muted gray (#94A3B8) for body
+   Accents: slightly desaturated (cyan #38BDF8, violet #A855F7)
+   ============================================================ */
 .dark {
-  --bamboo-ink: #e7f3ea;
-  --bamboo-paper: rgba(12, 22, 15, 0.88);
-  --bamboo-paper-2: rgba(12, 22, 15, 0.7);
-  --bamboo-stalk: #8fd35b;
-  --bamboo-stalk-2: #6fc342;
-  --bamboo-moss: #47a35a;
-  --bamboo-bark: rgba(205, 187, 151, 0.28);
-  --bamboo-border: rgba(143, 211, 91, 0.55);
-  --bamboo-shadow: rgba(0, 0, 0, 0.35);
+  /* Deep slate canvas — no pure #000000, eliminates halation */
+  --bamboo-canvas: #0A0E17;
+  --bamboo-card: #1A1D27;
+
+  /* Text: off-white headings, muted gray body */
+  --bamboo-ink: #F8FAFC;
+  --bamboo-ink-secondary: #94A3B8;
+
+  /* Surfaces */
+  --bamboo-paper: rgba(10, 14, 23, 0.92);
+  --bamboo-paper-2: rgba(26, 29, 39, 0.7);
+
+  /* Slightly desaturated neon accents — no pure #00FFFF / #FF00FF */
+  --bamboo-stalk: #38BDF8;
+  --bamboo-stalk-2: #0EA5E9;
+  --bamboo-moss: #A855F7;
+
+  /* Borders: subtle by default, neon on hover via components */
+  --bamboo-bark: rgba(148, 163, 184, 0.15);
+  --bamboo-border: rgba(255, 255, 255, 0.08);
+  --bamboo-shadow: rgba(0, 0, 0, 0.5);
+}
+
+/* Dark mode body background — applied by layout */
+.dark body,
+.dark html {
+  background-color: #0A0E17;
 }
 
 /* Component-specific styles */
@@ -75,15 +122,19 @@ body {
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     border: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.1),
+      inset 0 1px 1px rgba(255, 255, 255, 0.8);
   }
 
   .bamboo-surface-dark {
-    background: linear-gradient(135deg, rgba(10, 18, 12, 0.45) 0%, rgba(20, 30, 22, 0.25) 100%);
+    background: linear-gradient(135deg, rgba(10, 14, 23, 0.75) 0%, rgba(20, 24, 34, 0.5) 100%);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.5),
+      inset 0 1px 1px rgba(255, 255, 255, 0.04);
   }
 
   .bamboo-button {
@@ -91,7 +142,9 @@ body {
     background: linear-gradient(135deg, var(--bamboo-stalk) 0%, var(--bamboo-stalk-2) 100%);
     color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    box-shadow:
+      0 10px 22px rgba(0, 0, 0, 0.25),
+      inset 0 1px 1px rgba(255, 255, 255, 0.3);
   }
 
   .bamboo-button:hover {
@@ -111,9 +164,9 @@ body {
 
   .bamboo-button-ghost {
     @apply inline-flex items-center justify-center font-semibold rounded-lg transition-all;
-    background: rgba(205, 187, 151, 0.18);
+    background: rgba(148, 163, 184, 0.08);
     color: var(--bamboo-ink);
-    border: 1px solid rgba(205, 187, 151, 0.35);
+    border: 1px solid rgba(148, 163, 184, 0.2);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
@@ -132,8 +185,8 @@ body {
   }
 
   .dark .bamboo-input {
-    background: rgba(12, 22, 15, 0.72);
-    border: 1px solid rgba(143, 211, 91, 0.25);
+    background: rgba(26, 29, 39, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.2);
     color: var(--bamboo-ink);
   }
 
@@ -143,7 +196,8 @@ body {
   }
 
   .dark .bamboo-input:focus {
-    border-color: rgba(143, 211, 91, 0.72);
+    border-color: rgba(56, 189, 248, 0.5);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
   }
 
   .color-card-gradient {
@@ -174,7 +228,9 @@ body {
 /* Utility classes */
 @layer utilities {
   .font-emoji {
-    font-family: "Twemoji Mozilla", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+    font-family:
+      'Twemoji Mozilla', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+      'Noto Color Emoji', sans-serif;
   }
 
   .text-balance {
@@ -284,7 +340,16 @@ body {
   }
 }
 
-/* Tokyo Neon Animations */
+/* ============================================================
+   NEON EFFECTS — Softened Ambient Glow
+   ============================================================
+   No pure #00FFFF / #FF00FF or 100% opacity harsh glows.
+   Uses 15-20% opacity with large blur radii for ambient backlight.
+   Reserved exclusively for small accents (buttons, badges, icons).
+   Never for body text or multi-line paragraphs.
+   ============================================================ */
+
+/* Base neon-glow on animation keyframes — used only for small accent nodes */
 @keyframes neon-glow {
   0%,
   100% {
@@ -344,6 +409,7 @@ body {
   }
 }
 
+/* Only use on small accent elements — NEVER on body text or multi-line paragraphs */
 .neon-text {
   animation: neon-glow 2s ease-in-out infinite alternate;
 }
@@ -445,7 +511,30 @@ body {
   }
 }
 
-/* Mobile touch optimizations */
+/* ============================================================
+   TOUCH & MOBILE OPTIMIZATIONS
+   ============================================================ */
+
+/* Touch-device flag class — set by MobileGamingOptimizer runtime */
+.touch-device {
+  --touch-target-min: 48px;
+}
+
+/* All interactive elements get minimum touch target */
+@media (pointer: coarse) {
+  button,
+  .btn-primary,
+  .btn-secondary,
+  .bamboo-button,
+  .bamboo-button-ghost,
+  [role="button"],
+  a:not(.skip-link) {
+    min-height: var(--touch-target-min, 48px);
+    min-width: var(--touch-target-min, 48px);
+  }
+}
+
+/* General mobile touch optimizations */
 @media (max-width: 768px) {
   /* Improve touch targets */
   button,
@@ -511,7 +600,7 @@ body {
   -ms-user-select: none;
 }
 
-/* Active states for mobile */
+/* Active states for touch-only devices (no hover) */
 @media (hover: none) and (pointer: coarse) {
   .hover\:scale-105:active {
     transform: scale(0.95);
@@ -524,11 +613,49 @@ body {
   .hover\:bg-purple-700:active {
     background-color: rgb(126 34 206);
   }
+
+  /* Subtle press feedback for cards on touch */
+  .touch-device .color-card:active,
+  .touch-device [class*="bamboo-surface"]:active {
+    transform: scale(0.97);
+    transition: transform 0.08s ease;
+  }
+
+  /* Disable hover states on touch devices — they cause sticky-hover */
+  .touch-device *:hover {
+    /* only keep hover if it has a transition — prevents sticky-hover */
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Smoother scrolling on touch devices */
+.touch-device {
+  -webkit-overflow-scrolling: touch;
+  overflow-scrolling: touch;
+}
+
+/* Reduced motion for touch to save GPU */
+@media (hover: none) and (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .touch-device .animate-pulse,
+  .touch-device .animate-bounce,
+  .touch-device .animate-spin,
+  .touch-device .animate-float,
+  .touch-device .animate-window-flicker,
+  .touch-device .animate-window-pulse,
+  .touch-device .animate-window-twinkle,
+  .touch-device .animate-window-shimmer,
+  .touch-device .animate-atmospheric-flow {
+    animation: none !important;
+  }
+
+  .touch-device .glow-effect {
+    filter: none !important;
+  }
 }
 
 /* Progress bar components */
 .progress-track {
-  background: rgba(205, 187, 151, 0.25);
+  background: rgba(148, 163, 184, 0.15);
 }
 
 .progress-fill {
@@ -538,7 +665,7 @@ body {
 
 /* Gear ratio bar components */
 .gear-bar-track {
-  background: rgba(205, 187, 151, 0.15);
+  background: rgba(148, 163, 184, 0.1);
 }
 
 .gear-bar-fill {
@@ -560,7 +687,7 @@ body {
 }
 
 .dark .text-contrast-muted {
-  color: rgba(231, 243, 234, 0.65);
+  color: rgba(248, 250, 252, 0.55);
 }
 
 /* Ensure proper contrast on colored backgrounds */
@@ -579,7 +706,7 @@ body {
 }
 
 .dark .placeholder-contrast-muted::placeholder {
-  color: rgba(231, 243, 234, 0.5);
+  color: rgba(248, 250, 252, 0.4);
 }
 
 /* Custom High Contrast theme when user manually toggles it or via media query */
@@ -594,7 +721,7 @@ body {
   --bamboo-bark: #ffffff !important;
   --bamboo-border: #000000 !important;
   --bamboo-shadow: none !important;
-  
+
   color: #000000 !important;
   background-color: #ffffff !important;
 }
@@ -611,7 +738,7 @@ body {
   --bamboo-bark: #000000 !important;
   --bamboo-border: #ffffff !important;
   --bamboo-shadow: none !important;
-  
+
   color: #ffffff !important;
   background-color: #000000 !important;
 }
@@ -654,4 +781,3 @@ body {
   outline: 3px solid var(--bamboo-border) !important;
   outline-offset: 3px !important;
 }
-

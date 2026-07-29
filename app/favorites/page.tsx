@@ -182,7 +182,7 @@ function FavoritesContent() {
       <header className="border-b border-gray-200 bg-white px-4 py-4 dark:border-gray-700 dark:bg-gray-800">
         <div className="container mx-auto flex items-center justify-between">
           <a href="/" className="text-xl font-bold text-blue-600 dark:text-blue-400">
-            Forza Color Universe
+            Forza Color Repo
           </a>
           <div className="flex items-center gap-4">
             <button
@@ -377,7 +377,7 @@ function FavoritesContent() {
 
       <footer className="border-t border-gray-200 bg-white px-4 py-6 dark:border-gray-700 dark:bg-gray-800">
         <div className="container mx-auto text-center text-sm text-gray-600 dark:text-gray-400">
-          <p>© 2025 Forza Color Universe. Not affiliated with Microsoft or Turn 10 Studios.</p>
+          <p>© 2025 Forza Color Repo. Not affiliated with Microsoft or Turn 10 Studios.</p>
         </div>
       </footer>
     </div>
@@ -401,3 +401,4 @@ export default function FavoritesPage() {
         <FavoritesPageInner />
       </ClientOnly>;
 }
+

@@ -6,7 +6,7 @@ test.describe('Home Page - Critical User Flows', () => {
   });
 
   test('page loads successfully', async ({ page }) => {
-    await expect(page).toHaveTitle(/Forza Color Universe/);
+    await expect(page).toHaveTitle(/Forza Color Repo/);
     await expect(page.locator('h1')).toContainText('Forza-Color-Repo');
   });
 
@@ -97,3 +97,4 @@ test.describe('Home Page - Critical User Flows', () => {
     await expect(grid).toHaveClass(/grid-cols-2/);
   });
 });
+

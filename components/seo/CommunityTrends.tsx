@@ -16,14 +16,18 @@ interface CommunityTrendsProps {
   onColorSelect: (_color: CarColor) => void
 }
 
-const CommunityTrends: React.FC<CommunityTrendsProps> = ({ allColors, isDarkMode, onColorSelect }) => {
+const CommunityTrends: React.FC<CommunityTrendsProps> = ({
+  allColors,
+  isDarkMode,
+  onColorSelect,
+}) => {
   const [trends, setTrends] = useState<TrendItem[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchTrends = async () => {
       try {
-        const res = await fetch('/api/analytics/community-trends')
+        const res = await fetch('/api/analytics/community-trends/')
         const data = await res.json()
         if (data.trends) {
           setTrends(data.trends)
@@ -43,7 +47,9 @@ const CommunityTrends: React.FC<CommunityTrendsProps> = ({ allColors, isDarkMode
 
   return (
     <div className={`p-4 rounded-xl ${isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'}`}>
-      <style dangerouslySetInnerHTML={{__html: `
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         .trends-scrollbar {
           scrollbar-width: thin;
           scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.05);
@@ -63,20 +69,27 @@ const CommunityTrends: React.FC<CommunityTrendsProps> = ({ allColors, isDarkMode
         .trends-scrollbar::-webkit-scrollbar-thumb:hover {
           background: rgba(255, 255, 255, 0.3);
         }
-      `}} />
+      `,
+        }}
+      />
       <div className="flex items-center gap-2 mb-4">
         <span className="text-2xl">🔥</span>
-        <h2 className="font-bold uppercase tracking-widest text-sm" style={{ color: 'var(--bamboo-stalk)' }}>
+        <h2
+          className="font-bold uppercase tracking-widest text-sm"
+          style={{ color: 'var(--bamboo-stalk)' }}
+        >
           COMMUNITY TRENDS
         </h2>
       </div>
 
-      <div 
+      <div
         className="flex gap-4 overflow-x-scroll pb-4 pt-2 snap-x snap-mandatory scroll-smooth trends-scrollbar"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
-        {trends.map((trend) => {
-          const color = allColors.find(c => `${c.make}-${c.colorName}-${c.year || 'unknown'}` === trend.color_id)
+        {trends.map(trend => {
+          const color = allColors.find(
+            c => `${c.make}-${c.colorName}-${c.year || 'unknown'}` === trend.color_id
+          )
           if (!color) return null
 
           return (
@@ -85,7 +98,7 @@ const CommunityTrends: React.FC<CommunityTrendsProps> = ({ allColors, isDarkMode
               onClick={() => onColorSelect(color)}
               className="flex-shrink-0 w-32 group snap-start"
             >
-              <div 
+              <div
                 className="w-full h-16 rounded-lg mb-2 shadow-lg group-hover:scale-105 transition-transform"
                 style={getAdvancedMaterialStyle(color.color1, color.color2, color.colorType)}
               />
@@ -93,7 +106,7 @@ const CommunityTrends: React.FC<CommunityTrendsProps> = ({ allColors, isDarkMode
               <div className="flex justify-between items-center mt-1">
                 <span className="text-[9px] opacity-60 uppercase">{color.make}</span>
                 <span className="text-[9px] bg-red-500/20 text-red-400 px-1 rounded">
-                   {trend.score > 20 ? 'POPULAR' : 'TRENDING'}
+                  {trend.score > 20 ? 'POPULAR' : 'TRENDING'}
                 </span>
               </div>
             </button>

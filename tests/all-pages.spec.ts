@@ -7,7 +7,7 @@ const publicPages: { path: string; titlePattern: RegExp; description: string }[]
   { path: "/blog/", titlePattern: /Blog/i, description: "Blog page" },
   { path: "/community/", titlePattern: /Community/i, description: "Community page" },
   { path: "/contact/", titlePattern: /Contact/i, description: "Contact page" },
-  { path: "/forza-color-sheet/", titlePattern: /Forza/i, description: "Forza Color Sheet" },
+  { path: "/forza-color-sheet/", titlePattern: /Forza/i, description: "Forza Color Repo SEO redirect" },
   { path: "/garage/", titlePattern: /Garage/i, description: "Garage page" },
   { path: "/help/", titlePattern: /Help/i, description: "Help page" },
   { path: "/how-to-use/", titlePattern: /How to use/i, description: "How to use page" },

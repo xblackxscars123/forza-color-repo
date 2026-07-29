@@ -17,7 +17,7 @@ export async function GET() {
       'Special'
     ];
 
-    let issues: Array<{ make: string; colorName: string; type: string; color1: unknown; color2: unknown; reason: string }> = [];
+    const issues: Array<{ make: string; colorName: string; type: string; color1: unknown; color2: unknown; reason: string }> = [];
 
     data.forEach((color: CarColor) => {
       if (color.colorType && dualColorTypes.includes(color.colorType)) {

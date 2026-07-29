@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback, useMemo } from 'react'
 import { CarColor } from '@/types'
+import { formatHSBSubTick } from '@/lib/utils/forzaSubTick'
 
 interface AdvancedToolsProps {
   colors: CarColor[]
@@ -310,9 +311,8 @@ const AdvancedTools: React.FC<AdvancedToolsProps> = ({
                     <div className="text-xs opacity-90">
                       <div className="font-medium truncate">{color.colorName}</div>
                       <div>{color.make}</div>
-                      <div>
-                        H:{(color.color1.h * 360).toFixed(0)}° S:{(color.color1.s * 100).toFixed(0)}
-                        % B:{(color.color1.b * 100).toFixed(0)}%
+                      <div className="font-mono text-[10px] mt-1 text-emerald-400 font-bold bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                        {formatHSBSubTick(color.color1).formatted}
                       </div>
                     </div>
                   </div>

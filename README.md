@@ -1,4 +1,4 @@
-# 🏎️ Forza Color Universe
+# 🏎️ Forza Color Repo
 
 A comprehensive automotive paint color database, tuning platform, and telemetry dashboard for the Forza Horizon and Motorsport series.
 
@@ -52,3 +52,4 @@ Check the `AUDIT_REPORT.md` for a list of exposed credentials and rotate them im
 
 ### 4. Consolidate Libs
 Move logic from `src/lib/` and the root `lib/` into `app/lib/` to follow a consistent structure.
+

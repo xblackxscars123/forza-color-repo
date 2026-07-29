@@ -1,5 +1,5 @@
 {
-  "name": "Forza Color Universe",
+  "name": "Forza Color Repo",
   "short_name": "ForzaColors",
   "description": "40,000+ Official Forza Paint Colors Database",
   "start_url": "/",
@@ -40,3 +40,4 @@
     }
   ]
 }
+

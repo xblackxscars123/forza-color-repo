@@ -111,7 +111,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
 
     return (
       <div
-        className={`group rounded-lg overflow-hidden flex flex-col hover:shadow-xl ${
+        className={`group rounded-lg overflow-hidden flex flex-col hover:shadow-xl active:scale-[0.98] transition-transform duration-100 ${
           isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
         }`}
         style={{

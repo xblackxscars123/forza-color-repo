@@ -35,10 +35,10 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
         >
           <span className="text-xl">{isDarkMode ? '☀️' : '🌙'}</span>
         </Button>
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tight animate-fade-in-up px-6 py-4 rounded-lg inline-block bamboo-surface-dark">
-          <span className="text-[color:var(--bamboo-stalk)] neon-text">Forza-Color-Repo</span>
+        <h1 className="text-4xl md:text-6xl font-bold tracking-tight animate-fade-in-up px-6 py-4 rounded-lg inline-block bamboo-surface-dark font-heading">
+          <span className="text-[color:var(--bamboo-stalk)]">Forza Paint Repo</span>
         </h1>
-        <p className="mt-2 text-sm font-medium text-[#00ff00] drop-shadow-md max-w-full mx-auto px-4 break-words">
+        <p className={`mt-2 text-sm font-medium max-w-full mx-auto px-4 break-words ${isDarkMode ? 'text-[color:var(--bamboo-ink-secondary)]' : 'text-gray-600'}`}>
           Made with love by ResiRonin with credits to the legends at GTPLANET
         </p>
 
@@ -50,7 +50,7 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
           <Button as="a" href="/garage" variant="primary" size="responsive" className="hover-lift">
             🏎️ Car Database
           </Button>
-          <Button as="a" href="https://mapgenie.io/forza-horizon-6/maps/japan" target="_blank" rel="noreferrer" variant="primary" size="responsive" className="hover-lift">
+          <Button as="a" href="/location-finder" variant="primary" size="responsive" className="hover-lift">
             📍 Location Finder
           </Button>
           <Button as="a" href="/palettes" variant="primary" size="responsive" className="hover-lift">

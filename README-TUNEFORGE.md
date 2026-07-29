@@ -1,6 +1,6 @@
 # TuneForge — Forza Horizon 5 Tuning Calculator
 
-TuneForge is the physics-based FH5 tuning calculator built into the Forza Color Universe
+TuneForge is the physics-based FH5 tuning calculator built into the Forza Color Repo
 web app. It generates race-ready tunes from car data and user inputs, provides a
 problem-solving Fix-It guide, contextual AI advice, telemetry guidance, and an in-app
 FH5 tuning reference.
@@ -219,3 +219,4 @@ npx tsc --noEmit
 The calculator is plain JavaScript (no TypeScript compilation needed). The page is
 TypeScript strict-mode. After editing `tuning-calculator.js`, run `npm run build` to
 confirm no type errors surfaced through the import.
+

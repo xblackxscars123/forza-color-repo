@@ -12,7 +12,7 @@ const StructuredData: React.FC<StructuredDataProps> = ({ colors, type = 'website
     const baseData = {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'Forza Color Universe',
+      name: 'Forza Color Repo',
       description:
         'Comprehensive database of 40,000+ automotive paint colors from Forza racing games',
       url: 'https://forza-color-repo.vercel.app',
@@ -68,3 +68,4 @@ const StructuredData: React.FC<StructuredDataProps> = ({ colors, type = 'website
 }
 
 export default StructuredData
+

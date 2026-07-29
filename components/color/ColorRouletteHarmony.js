@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useCallback } from 'react'
 import SaveGeneratedPaletteModal from '@/components/palettes/SaveGeneratedPaletteModal'
+import { formatHSBSubTick } from '@/lib/utils/forzaSubTick'
 
 const HARMONY_MODES = {
   Monochromatic: { icon: '🎯', desc: 'Same hue, different saturation/brightness' },
@@ -331,8 +332,8 @@ const ColorRouletteHarmony = ({ colors, isDarkMode, onColorSelect, onHarmonyGene
               onChange={e => setCategory(e.target.value)}
               className={`w-full p-2 text-sm rounded border ${
                 isDarkMode
-                  ? 'bg-slate-700 border-slate-600 text-white'
-                  : 'bg-white border-gray-300 text-gray-900'
+                ? 'bg-slate-700 border-slate-600 text-white'
+                : 'bg-white border-gray-300 text-gray-900'
               }`}
             >
               {Object.keys(CATEGORIES).map(cat => (
@@ -396,7 +397,7 @@ const ColorRouletteHarmony = ({ colors, isDarkMode, onColorSelect, onHarmonyGene
                   style={{
                     background: `rgb(${Math.round(255 * color.color1.b * (1 - color.color1.s + color.color1.s * Math.cos((color.color1.h * 360 * Math.PI) / 180)))}, ${Math.round(255 * color.color1.b * (1 - color.color1.s + color.color1.s * Math.cos(((color.color1.h * 360 - 120) * Math.PI) / 180)))}, ${Math.round(255 * color.color1.b * (1 - color.color1.s + color.color1.s * Math.cos(((color.color1.h * 360 - 240) * Math.PI) / 180)))})`,
                   }}
-                  title={`${color.colorName} - ${color.make} (H:${(color.color1.h * 360).toFixed(0)} S:${(color.color1.s * 100).toFixed(0)} B:${(color.color1.b * 100).toFixed(0)})`}
+                  title={`${color.colorName} - ${color.make} (${formatHSBSubTick(color.color1).formatted})`}
                 />
               ))}
             </div>

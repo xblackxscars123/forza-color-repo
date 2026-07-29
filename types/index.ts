@@ -40,8 +40,13 @@ export interface DeviceInfo {
   isMobile: boolean
   isTablet: boolean
   isDesktop: boolean
+  isTouch: boolean
+  isLandscape: boolean
+  hasFinePointer: boolean
   screenWidth: number
   screenHeight: number
+  screenSize: 'sm' | 'md' | 'lg' | 'xl'
+  pixelRatio: number
 }
 
 export interface User {

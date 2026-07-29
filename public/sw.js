@@ -72,6 +72,11 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url)
 
+  // Skip cross-origin requests to avoid CORS/opaque response errors and console clutter
+  if (url.origin !== self.location.origin) {
+    return
+  }
+
   // Let browser handle navigation requests (page loads) normally — never intercept them
   // This prevents false offline pages and stale cache issues
   if (request.mode === 'navigate' || url.pathname === '/' || request.destination === 'document') {

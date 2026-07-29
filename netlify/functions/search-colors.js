@@ -50,9 +50,9 @@ exports.handler = async (event, context) => {
       query: q || '',
       filters: { make, type },
       meta: {
-        title: `Forza Color Sheet Search Results${q ? ` for "${q}"` : ''}`,
+        title: `Forza Color Repo Search Results${q ? ` for "${q}"` : ''}`,
         description: `Found ${results.length} Forza automotive paint colors${q ? ` matching "${q}"` : ''}. Complete color database with HSB values and paint codes.`,
-        keywords: `forza color sheet, ${q || 'automotive colors'}, paint database, racing game colors`,
+        keywords: `forza color repo, ${q || 'automotive colors'}, paint database, racing game colors`,
       },
     }
 

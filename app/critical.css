@@ -10,12 +10,12 @@
   --color-error: #ef4444;
 }
 
-/* Dark mode variables */
+/* Dark mode variables — refined dark neon */
 .dark {
-  --color-bg-primary: #0f172a;
-  --color-bg-secondary: #1e293b;
-  --color-text-primary: #f1f5f9;
-  --color-text-secondary: #cbd5e1;
+  --color-bg-primary: #0A0E17;
+  --color-bg-secondary: #1A1D27;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
 }
 
 /* Light mode variables */
@@ -79,7 +79,7 @@ body {
 }
 
 .critical-loading {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  background: linear-gradient(135deg, #0A0E17 0%, #1A1D27 100%);
   color: white;
   min-height: 100vh;
   display: flex;

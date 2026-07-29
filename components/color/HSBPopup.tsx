@@ -8,7 +8,7 @@ import Button from '@/components/ui/Button'
 import dynamic from 'next/dynamic'
 import { BadgeCheck, Copy, Check, Sliders } from 'lucide-react'
 
-const WebGLPaintPreview = dynamic(() => import('@/components/color/WebGLPaintPreview'), { 
+const WebGLPaintPreview = dynamic(() => import('@/components/color/WebGLPaintPreview'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-[20vh] min-h-[110px] max-h-[180px] flex items-center justify-center bg-gray-800 rounded-lg animate-pulse">
@@ -58,8 +58,8 @@ const HSBPopup: React.FC<HSBPopupProps> = ({ color, isOpen, onClose, isDarkMode 
       initialFocusRef={closeButtonRef}
       overlayClassName="fixed inset-0 z-[999999] overflow-y-auto bg-black/60 flex justify-center items-start sm:items-center p-4"
       panelClassName={`p-4 rounded-xl max-w-md w-full shadow-2xl border-2 max-h-[90vh] sm:max-h-[85vh] overflow-y-auto ${
-        isDarkMode 
-          ? 'bg-[rgba(10,18,12,0.96)] border-[rgba(255,255,255,0.15)] text-white shadow-[0_0_50px_rgba(0,0,0,0.8)]' 
+        isDarkMode
+          ? 'bg-[#12141F] border-[rgba(255,255,255,0.08)] text-[#F8FAFC] shadow-[0_0_60px_rgba(0,0,0,0.7)]'
           : 'bg-[rgba(245,241,230,0.96)] border-[rgba(0,0,0,0.15)] text-gray-900 shadow-[0_0_30px_rgba(0,0,0,0.2)]'
       }`}
     >

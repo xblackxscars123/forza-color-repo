@@ -7,7 +7,9 @@ import PaletteCard from '@/components/palettes/PaletteCard';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { indexedDBManager } from '@/lib/db/indexedDB';
 import { getColorData } from '@/lib/services/colorDataLazy';
-import { exportPresetsToFile, parseAndValidatePresets } from '@/lib/utils/presetUtility';
+import { exportPresetsToFile } from '@/lib/utils/presetUtility';
+import CreatePaletteModal from '@/components/palettes/CreatePaletteModal';
+import { Plus } from 'lucide-react';
 
 export default function PalettesPage() {
   const [palettes, setPalettes] = useState<any[]>([]);
@@ -17,8 +19,9 @@ export default function PalettesPage() {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [sort, setSort] = useState<'trending' | 'newest' | 'highest-rated'>('trending');
   const [isDarkMode, setIsDarkMode] = useState(true);
-  const [isImporting, setIsImporting] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [favoritesCount, setFavoritesCount] = useState(0);
+  const [favoriteColors, setFavoriteColors] = useState<any[]>([]);
   
   const toggleTheme = () => setIsDarkMode(!isDarkMode);
 
@@ -115,72 +118,35 @@ export default function PalettesPage() {
     }
   };
 
-  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const loadFavoriteColors = async () => {
+    try {
+      const favIds = await indexedDBManager.getFavorites();
+      const allColors = await getColorData();
+      const favColors = allColors
+        .filter(c => {
+          const id = `${c.make}-${c.colorName}-${c.year || 'unknown'}`;
+          return favIds.includes(id);
+        })
+        .map(c => ({
+          colorId: `${c.make}-${c.colorName}-${c.year || 'unknown'}`,
+          colorName: c.colorName,
+          make: c.make,
+          model: c.model,
+          colorType: c.colorType,
+          color1: c.color1,
+          color2: c.color2,
+          year: c.year ?? undefined
+        }));
+      setFavoriteColors(favColors);
+      setFavoritesCount(favColors.length);
+    } catch (err) {
+      console.error('Failed to load favorites:', err);
+    }
+  };
 
-    setIsImporting(true);
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const content = event.target?.result as string;
-        const { palettes: importedPalettes, favorites: importedFavorites } = parseAndValidatePresets(content);
-
-        let summary = 'Import summary:\n';
-        let importSuccess = false;
-
-        // 1. Handle Favorites
-        if (importedFavorites && importedFavorites.length > 0) {
-          const currentFavorites = await indexedDBManager.getFavorites();
-          const importedIds = importedFavorites.map(f => f.colorId);
-          const mergedFavorites = Array.from(new Set([...currentFavorites, ...importedIds]));
-          
-          await indexedDBManager.storeFavorites(mergedFavorites);
-          localStorage.setItem('forza-favorites', JSON.stringify(mergedFavorites));
-          setFavoritesCount(mergedFavorites.length);
-          
-          summary += `- Added ${importedFavorites.length} favorite colors to your favorites.\n`;
-          importSuccess = true;
-        }
-
-        // 2. Handle Palettes (publish them)
-        if (importedPalettes && importedPalettes.length > 0) {
-          let publishedCount = 0;
-          for (const p of importedPalettes) {
-            const res = await fetch('/api/palettes', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                name: p.name,
-                description: p.description,
-                tags: p.tags,
-                colors: p.colors,
-                authorId: sessionId
-              })
-            });
-            if (res.ok) {
-              publishedCount++;
-            }
-          }
-          summary += `- Successfully published ${publishedCount} / ${importedPalettes.length} palettes to the community.\n`;
-          importSuccess = true;
-        }
-
-        if (importSuccess) {
-          alert(`${summary}\nPresets imported successfully!`);
-          fetchPalettes();
-        } else {
-          alert('No valid presets found in this file.');
-        }
-      } catch (err) {
-        alert(err instanceof Error ? err.message : 'Failed to import presets.');
-      } finally {
-        setIsImporting(false);
-        // Clear input value to allow re-uploading same file
-        e.target.value = '';
-      }
-    };
-    reader.readAsText(file);
+  const handleCreatePalette = async () => {
+    await loadFavoriteColors();
+    setIsCreateModalOpen(true);
   };
 
   // Demo palettes to showcase community content
@@ -350,16 +316,13 @@ export default function PalettesPage() {
               >
                 ⭐ Export Favorites ({favoritesCount})
               </button>
-              <label className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 cursor-pointer transition-colors disabled:opacity-50">
-                {isImporting ? '⏳ Importing...' : '📥 Import Presets'}
-                <input
-                  type="file"
-                  accept=".json"
-                  onChange={handleImport}
-                  disabled={isImporting}
-                  className="hidden"
-                />
-              </label>
+              <button
+                onClick={handleCreatePalette}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Create Palette
+              </button>
             </div>
           </div>
 
@@ -413,6 +376,17 @@ export default function PalettesPage() {
             </div>
           )}
         </main>
+
+        <CreatePaletteModal
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          favorites={favoriteColors}
+          sessionId={sessionId}
+          onSuccess={() => {
+            fetchPalettes();
+            setIsCreateModalOpen(false);
+          }}
+        />
       </div>
     </ClientOnly>
   );

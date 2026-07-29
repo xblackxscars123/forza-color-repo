@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     const ip = request.headers.get('x-forwarded-for') || '127.0.0.1';
 
     // We use a mix of a server secret and the IP/device info to generate a unique key
-    const serverSecret = process.env.ENCRYPTION_SECRET || 'forza-color-universe-super-secret-key-2024';
+    const serverSecret = process.env.ENCRYPTION_SECRET || 'forza-color-repo-super-secret-key-2024';
 
     // Hash them together to create a 32-byte (256-bit) secure key
     const hash = crypto.createHash('sha256');

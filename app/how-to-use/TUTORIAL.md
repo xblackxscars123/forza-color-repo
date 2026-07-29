@@ -1,4 +1,4 @@
-# Interactive Tutorial - Getting Started with Forza Color Universe
+# Interactive Tutorial - Getting Started with Forza Color Repo
 
 ## Welcome! 🎨
 
@@ -77,3 +77,4 @@ Type in the search box:
 ---
 
 **Next Steps**: Try the Paint Scanner with your favorite car photo!
+

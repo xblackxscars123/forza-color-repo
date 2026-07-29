@@ -27,10 +27,11 @@ const nextConfig = {
   generateEtags: true,
 
   experimental: {
-    // optimizeCss disabled - causes pages-manifest.json ENOENT on Windows with Next.js 15
-    // optimizeCss: true,
+    // Enable CSS optimization for better performance
+    optimizeCss: true,
     // Reduce bundle size for commonly used packages
-    optimizePackageImports: ['react-icons', 'lucide-react', 'framer-motion'],
+    optimizePackageImports: ['react-icons', 'lucide-react', 'framer-motion', 'three'],
+    // Enable partial prerendering for faster initial loads
   },
   turbopack: {},
 
@@ -109,6 +110,11 @@ const nextConfig = {
 
   devIndicators: false,
 
+  // Enable compiler optimizations
+  compiler: {
+    removeConsole: process.env.NODE_ENV === 'production',
+  },
+
   webpack: (config, { dev, isServer }) => {
     if (isServer) {
       config.externals = [...(config.externals || []), '@libsql/client']
@@ -129,12 +135,35 @@ const nextConfig = {
         config.optimization.splitChunks = {
           chunks: 'all',
           cacheGroups: {
+            // Three.js / 3D graphics - separate chunk
+            three: {
+              name: 'three',
+              test: /[\\/]node_modules[\\/](three|@react-three)[\\/]/,
+              priority: 30,
+              reuseExistingChunk: true,
+            },
+            // Animation libraries
+            animation: {
+              name: 'animation',
+              test: /[\\/]node_modules[\\/](framer-motion|gsap|react-spring)[\\/]/,
+              priority: 25,
+              reuseExistingChunk: true,
+            },
+            // Gaming components
             gaming: {
               name: 'gaming',
               test: /[\\/]components[\\/](Color|Gaming|Mobile)/,
               priority: 20,
               reuseExistingChunk: true,
             },
+            // Heavy tools
+            tools: {
+              name: 'tools',
+              test: /[\\/]components[\\/](color|garage)[\\/]/,
+              priority: 15,
+              reuseExistingChunk: true,
+            },
+            // Vendor chunk for node_modules
             vendor: {
               name: 'vendor',
               test: /[\\/]node_modules[\\/]/,

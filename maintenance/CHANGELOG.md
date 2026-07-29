@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the Forza Color Universe project.
+All notable changes to the Forza Color Repo project.
 
 ## [2.0.0] - 2024-12-19
 
@@ -115,3 +115,4 @@ All notable changes to the Forza Color Universe project.
 - Forza color data integration
 - Simple filtering and search
 - Basic responsive design
+

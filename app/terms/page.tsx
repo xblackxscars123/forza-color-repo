@@ -17,7 +17,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">Acceptance of Terms</h2>
             <p className="leading-relaxed">
-              By accessing and using Forza Color Universe, you accept and agree to be bound by the
+              By accessing and using Forza Color Repo, you accept and agree to be bound by the
               terms and provision of this agreement. If you do not agree to abide by the above,
               please do not use this service.
             </p>
@@ -26,7 +26,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">Use License</h2>
             <p className="leading-relaxed mb-4">
-              Permission is granted to temporarily access Forza Color Universe for personal,
+              Permission is granted to temporarily access Forza Color Repo for personal,
               non-commercial transitory viewing only. This is the grant of a license, not a transfer
               of title, and under this license you may not:
             </p>
@@ -48,14 +48,14 @@ export default function Terms() {
               <li>• Verify color accuracy for critical applications</li>
               <li>• Respect original manufacturer trademarks and copyrights</li>
               <li>• Not redistribute the complete database without permission</li>
-              <li>• Credit Forza Color Universe when sharing individual colors</li>
+              <li>• Credit Forza Color Repo when sharing individual colors</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold mb-4">Disclaimer</h2>
             <p className="leading-relaxed">
-              The materials on Forza Color Universe are provided on an 'as is' basis. Forza Color
+              The materials on Forza Color Repo are provided on an 'as is' basis. Forza Color
               Universe makes no warranties, expressed or implied, and hereby disclaims and negates
               all other warranties including without limitation, implied warranties or conditions of
               merchantability, fitness for a particular purpose, or non-infringement of intellectual
@@ -66,10 +66,10 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">Limitations</h2>
             <p className="leading-relaxed">
-              In no event shall Forza Color Universe or its suppliers be liable for any damages
+              In no event shall Forza Color Repo or its suppliers be liable for any damages
               (including, without limitation, damages for loss of data or profit, or due to business
               interruption) arising out of the use or inability to use the materials on Forza Color
-              Universe, even if Forza Color Universe or an authorized representative has been
+              Universe, even if Forza Color Repo or an authorized representative has been
               notified orally or in writing of the possibility of such damage.
             </p>
           </section>
@@ -77,8 +77,8 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">Accuracy of Materials</h2>
             <p className="leading-relaxed">
-              The materials appearing on Forza Color Universe could include technical,
-              typographical, or photographic errors. Forza Color Universe does not warrant that any
+              The materials appearing on Forza Color Repo could include technical,
+              typographical, or photographic errors. Forza Color Repo does not warrant that any
               of the materials on its website are accurate, complete, or current.
             </p>
           </section>
@@ -86,7 +86,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">Modifications</h2>
             <p className="leading-relaxed">
-              Forza Color Universe may revise these terms of service at any time without notice. By
+              Forza Color Repo may revise these terms of service at any time without notice. By
               using this website, you are agreeing to be bound by the then current version of these
               terms of service.
             </p>
@@ -105,3 +105,4 @@ export default function Terms() {
     </div>
   )
 }
+

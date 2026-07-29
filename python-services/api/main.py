@@ -16,7 +16,7 @@ from ml_services.color_matcher import AdvancedColorMatcher
 from ml_services.image_processor import AdvancedImageProcessor
 
 app = FastAPI(
-    title="Forza Color Universe API",
+    title="Forza Color Repo API",
     description="Advanced color analysis and matching API for automotive colors",
     version="1.0.0"
 )
@@ -85,7 +85,7 @@ color_database = []
 @app.on_event("startup")
 async def startup_event():
     """Initialize services on startup"""
-    print("🚀 Starting Forza Color Universe API...")
+    print("🚀 Starting Forza Color Repo API...")
     
     # Load color data from Next.js service
     try:
@@ -97,7 +97,7 @@ async def startup_event():
 @app.get("/")
 async def root():
     return {
-        "message": "Forza Color Universe API",
+        "message": "Forza Color Repo API",
         "version": "1.0.0",
         "services": ["color_analysis", "color_matching", "image_processing"],
         "redis_available": redis_available

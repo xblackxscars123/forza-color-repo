@@ -1,6 +1,6 @@
-# Forza Color Universe - Python Services
+# Forza Color Repo - Python Services
 
-Advanced color analysis, machine learning, and image processing services for the Forza Color Universe project.
+Advanced color analysis, machine learning, and image processing services for the Forza Color Repo project.
 
 ## 🚀 Features
 
@@ -296,7 +296,7 @@ python -m uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload --log-level d
 
 ## 📄 License
 
-This project is part of the Forza Color Universe and follows the same license terms.
+This project is part of the Forza Color Repo and follows the same license terms.
 
 ## 🙏 Acknowledgments
 
@@ -308,4 +308,5 @@ This project is part of the Forza Color Universe and follows the same license te
 
 ---
 
-**Ready to supercharge your Forza Color Universe with advanced Python capabilities!** 🎨🚀
+**Ready to supercharge your Forza Color Repo with advanced Python capabilities!** 🎨🚀
+

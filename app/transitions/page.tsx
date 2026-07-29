@@ -1,7 +1,7 @@
 import TransitionGallery from '@/components/transitions/TransitionGallery'
 
 export const metadata = {
-  title: 'Transition Gallery | Forza Color Universe',
+  title: 'Transition Gallery | Forza Color Repo',
   description: 'Browse and vote on 10 unique page transition animations. Help decide the winner!',
 }
 
@@ -12,3 +12,4 @@ export default function TransitionsPage() {
     </main>
   )
 }
+

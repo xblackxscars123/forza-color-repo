@@ -1,5 +1,5 @@
 {
-  "name": "Forza Color Universe",
+  "name": "Forza Color Repo",
   "description": "Explore 40,000+ official automotive paint colors from Forza racing games",
   "icon": "/icon.svg",
   "id": "forza-colors-app",
@@ -17,3 +17,4 @@
   "privacy_policy_url": "https://forza-colors.netlify.app/privacy",
   "terms_of_service_url": "https://forza-colors.netlify.app/terms"
 }
+

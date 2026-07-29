@@ -17,7 +17,7 @@ export default function Privacy() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">Information We Collect</h2>
             <p className="leading-relaxed mb-4">
-              Forza Color Universe is designed with privacy in mind. We collect minimal information
+              Forza Color Repo is designed with privacy in mind. We collect minimal information
               to provide our services:
             </p>
             <ul className="space-y-2">
@@ -94,3 +94,4 @@ export default function Privacy() {
     </div>
   )
 }
+
