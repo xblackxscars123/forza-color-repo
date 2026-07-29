@@ -33,6 +33,7 @@ import ForzaColorSheetSEO from '@/components/seo/ForzaColorSheetSEO'
 import StatusAlert from '@/components/system/StatusAlert'
 import KeyboardShortcuts from '@/components/system/KeyboardShortcuts'
 import OfflineIndicator from '@/components/system/OfflineIndicator'
+import StatsBar from '@/components/dashboard/StatsBar'
 
 // Heavy components loaded only when needed (reduces initial JS bundle ~40%)
 const ImageColorExtractor = dynamic(() => import('@/components/color/ImageColorExtractor'), {
@@ -349,9 +350,8 @@ export default function ColorDashboardClient() {
   const toggleFavorite = useCallback(
     (colorId: string) => {
       setFavorites(prev => {
-        if (prev.includes(colorId)) {
-          return prev.filter(id => id !== colorId)
-        } else {
+        const adding = !prev.includes(colorId)
+        if (adding) {
           // Track the favorite action
           const color = allColors.find(
             c => `${c.make}-${c.colorName}-${c.year || 'unknown'}` === colorId
@@ -363,8 +363,17 @@ export default function ColorDashboardClient() {
               make: color.make,
               year: color.year,
             })
+
+            const sessionId = localStorage.getItem('forza-session-id') || 'anonymous'
+            fetch('/api/analytics/track-like', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ color_id: colorId, session_id: sessionId }),
+            }).catch(() => {})
           }
           return [...prev, colorId]
+        } else {
+          return prev.filter(id => id !== colorId)
         }
       })
     },
@@ -553,6 +562,8 @@ export default function ColorDashboardClient() {
                     )}
                   </p>
                 </div>
+
+                <StatsBar />
 
                 {/* Community Feedback / Bug Report Call to Action */}
                 <div

@@ -329,7 +329,27 @@ export async function ensureTables(): Promise<void> {
       votes        INTEGER DEFAULT 0,
       created_at   DATETIME DEFAULT CURRENT_TIMESTAMP
     )`,
-    `CREATE INDEX IF NOT EXISTS idx_entries_challenge ON challenge_entries(challenge_id)`
+    `CREATE INDEX IF NOT EXISTS idx_entries_challenge ON challenge_entries(challenge_id)`,
+    `CREATE TABLE IF NOT EXISTS color_previews (
+      id               INTEGER PRIMARY KEY AUTOINCREMENT,
+      color_id         TEXT    NOT NULL,
+      user_id          TEXT,
+      session_id       TEXT    NOT NULL,
+      duration_seconds INTEGER NOT NULL,
+      created_at       DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_color_previews_color ON color_previews(color_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_color_previews_user ON color_previews(user_id)`,
+    `CREATE TABLE IF NOT EXISTS user_likes (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      color_id   TEXT    NOT NULL,
+      user_id    TEXT,
+      session_id TEXT    NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(color_id, user_id, session_id)
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_user_likes_color ON user_likes(color_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_user_likes_user ON user_likes(user_id)`
   ], 'deferred')
 
   // Upgrade existing users table with OAuth columns if they don't exist

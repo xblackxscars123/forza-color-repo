@@ -28,6 +28,36 @@ interface HSBPopupProps {
 const HSBPopup: React.FC<HSBPopupProps> = ({ color, isOpen, onClose, isDarkMode }) => {
   const closeButtonRef = React.useRef<HTMLButtonElement | null>(null)
   const [copied, setCopied] = useState(false)
+  const openTimeRef = React.useRef<number | null>(null)
+  const sessionIdRef = React.useRef<string>('')
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      sessionIdRef.current = localStorage.getItem('forza-session-id') || 'anonymous'
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (isOpen) {
+      openTimeRef.current = Date.now()
+    } else if (openTimeRef.current) {
+      const duration = (Date.now() - openTimeRef.current) / 1000
+      openTimeRef.current = null
+
+      if (duration >= 5 && color) {
+        const colorId = `${color.make}-${color.colorName}-${color.year || 'unknown'}`
+        fetch('/api/analytics/track-preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            color_id: colorId,
+            duration_seconds: duration,
+            session_id: sessionIdRef.current,
+          }),
+        }).catch(() => {})
+      }
+    }
+  }, [isOpen, color])
 
   if (!isOpen || !color) return null
 
