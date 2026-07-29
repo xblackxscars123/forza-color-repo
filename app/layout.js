@@ -1,20 +1,7 @@
-import { Space_Grotesk, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import './wrench-scrollbar.css'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
 import AccessibilityController from '@/components/system/AccessibilityController'
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-heading',
-  display: 'swap',
-})
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-})
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'),
@@ -144,7 +131,6 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jakarta.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -161,6 +147,7 @@ export default function RootLayout({ children }) {
         {/* Resource hints for faster external resource loading */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Plus+Jakarta+Sans:wght@200..800&display=swap" />
         <link rel="preconnect" href="https://vercel.live" />
 
         {/* Preload critical data asset */}

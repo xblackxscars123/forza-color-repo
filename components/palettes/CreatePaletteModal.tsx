@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { X, Check } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { getAdvancedMaterialStyle } from '@/lib/utils/colorUtils';
+import { createSwatchDataUrl } from '@/lib/utils/swatchRenderer';
 
 interface FavoriteColor {
   colorId: string;
@@ -145,7 +145,11 @@ export default function CreatePaletteModal({ isOpen, onClose, favorites, session
                   >
                     <div 
                       className="absolute inset-0 z-0" 
-                      style={getAdvancedMaterialStyle(color.color1, color.color2, color.colorType)}
+                      style={{
+                        backgroundImage: `url(${createSwatchDataUrl(color.color1, color.color2, color.colorType)})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                      }}
                     />
                     {isSelected && (
                       <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40">

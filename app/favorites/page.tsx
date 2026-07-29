@@ -5,8 +5,6 @@
 import { useState, useEffect } from 'react';
 import ClientOnly from '@/components/system/ClientOnly';
 import { logger } from '@/lib/utils/logger';
-import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import { AuthProvider, useAuth } from '@/components/auth/AuthProvider';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import GamingErrorBoundary from '@/components/error/GamingErrorBoundary';
 import CreatePaletteModal from '@/components/palettes/CreatePaletteModal';
@@ -25,7 +23,6 @@ interface FavoriteColor {
 }
 
 function FavoritesContent() {
-  const { user } = useAuth();
   const [favorites, setFavorites] = useState<FavoriteColor[]>([]);
   const [myPalettes, setMyPalettes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,10 +36,9 @@ function FavoritesContent() {
   useEffect(() => {
     const fetchFavorites = async () => {
       try {
-        // Get session ID from storage
         const sessionId = localStorage.getItem('forza-session-id') || 'anonymous';
 
-        const response = await fetch(`/api/favorites?sessionId=${sessionId}&userId=${user?.id || ''}`);
+        const response = await fetch(`/api/favorites?sessionId=${sessionId}`);
 
         if (!response.ok) {
           throw new Error('Failed to fetch favorites');
@@ -51,18 +47,15 @@ function FavoritesContent() {
         const data = await response.json();
         let apiFavorites = data.favorites || [];
 
-        // Check local storage for legacy array of IDs
         try {
           const localFavoritesRaw = localStorage.getItem('forza-favorites');
           if (localFavoritesRaw) {
             const localIds = JSON.parse(localFavoritesRaw);
             if (Array.isArray(localIds) && localIds.length > 0) {
-              // Fetch car colors to map IDs to full objects
               const colorsRes = await fetch('/carColors.json');
               if (colorsRes.ok) {
                 const allColors = await colorsRes.json();
                 
-                // Extract API favorite IDs to avoid duplicates
                 const apiFavIds = new Set(apiFavorites.map((f: any) => f.colorId));
                 
                 const localFavObjects = localIds
@@ -94,24 +87,20 @@ function FavoritesContent() {
 
         setFavorites(apiFavorites);
 
-        // Also fetch user's palettes
         const palettesResponse = await fetch(`/api/palettes?authorId=${sessionId}`);
         if (palettesResponse.ok) {
           const palettesData = await palettesResponse.json();
           setMyPalettes(palettesData.palettes || []);
         }
       } catch (err) {
-        // Gracefully degrade to local storage if API is unavailable
         logger.warn('Could not sync favorites with cloud, relying on local storage:', err);
       } finally {
         setLoading(false);
       }
     };
 
-    if (user || !user) { // Always fetch using sessionId even if no user
-      fetchFavorites();
-    }
-  }, [user]);
+    fetchFavorites();
+  }, []);
 
   const refreshPalettes = async () => {
     const sessionId = localStorage.getItem('forza-session-id') || 'anonymous';
@@ -126,14 +115,13 @@ function FavoritesContent() {
     try {
       const sessionId = localStorage.getItem('forza-session-id') || 'anonymous';
 
-      const response = await fetch(`/api/favorites?sessionId=${sessionId}&colorId=${colorId}&userId=${user?.id || ''}`, {
+      const response = await fetch(`/api/favorites?sessionId=${sessionId}&colorId=${colorId}`, {
         method: 'DELETE',
       });
 
       if (response.ok) {
         setFavorites(favorites.filter(f => f.colorId !== colorId));
         
-        // Also update local storage if it's there
         try {
           const localRaw = localStorage.getItem('forza-favorites');
           if (localRaw) {
@@ -160,7 +148,6 @@ function FavoritesContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId,
-          userId: user?.id,
           favorites: updatedFavorites,
         })
       });
@@ -386,15 +373,11 @@ function FavoritesContent() {
 
 function FavoritesPageInner() {
   return (
-    <AuthProvider>
-      <GamingErrorBoundary>
-        <FavoritesContent />
-      </GamingErrorBoundary>
-    </AuthProvider>
+    <GamingErrorBoundary>
+      <FavoritesContent />
+    </GamingErrorBoundary>
   );
 }
-
-;
 
 export default function FavoritesPage() {
   return <ClientOnly>

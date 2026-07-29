@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Heart } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { getAdvancedMaterialStyle } from '@/lib/utils/colorUtils';
+import { createSwatchDataUrl } from '@/lib/utils/swatchRenderer';
 
 interface PaletteColor {
   colorId: string;
@@ -138,17 +138,21 @@ export default function PaletteCard({ palette, sessionId, onTagClick }: PaletteC
       {/* Colors Strip */}
       <div className="flex h-32 w-full">
         {palette.colors.map((color, idx) => {
-          const style = getAdvancedMaterialStyle(
+          const swatchUrl = useMemo(() => createSwatchDataUrl(
             color.color1,
             color.color2,
             color.colorType
-          );
+          ), [color.color1, color.color2, color.colorType]);
 
           return (
             <div
               key={idx}
               className="group relative flex-1 border-r border-white/10 last:border-0"
-              style={style}
+              style={{
+                backgroundImage: `url(${swatchUrl})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
             >
               {/* Tooltip */}
               <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">

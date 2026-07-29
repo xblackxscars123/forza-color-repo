@@ -38,8 +38,17 @@ export async function GET(request: Request) {
 
 // POST - Sync favorites to cloud and track analytics
 export async function POST(request: Request) {
-  const botCheck = await checkBotId()
-  if (botCheck.isBot) return NextResponse.json({ error: 'Access denied' }, { status: 403 })
+  let botCheck: { isBot: boolean } | null = null
+  try {
+    const result = await checkBotId()
+    botCheck = result
+  } catch (e) {
+    console.warn('BotId check failed, allowing request through:', e)
+  }
+
+  if (botCheck?.isBot) {
+    return NextResponse.json({ error: 'Access denied' }, { status: 403 })
+  }
 
   try {
     const ip_address = request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || 'unknown'

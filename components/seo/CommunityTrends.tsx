@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from 'react'
 import { CarColor } from '@/types'
-import { getAdvancedMaterialStyle } from '@/lib/utils/colorUtils'
+import { hsbToHex } from '@/lib/utils/colorUtils'
+import { createSwatchDataUrl } from '@/lib/utils/swatchRenderer'
 
 interface TrendItem {
   color_id: string
@@ -100,7 +101,11 @@ const CommunityTrends: React.FC<CommunityTrendsProps> = ({
             >
               <div
                 className="w-full h-16 rounded-lg mb-2 shadow-lg group-hover:scale-105 transition-transform"
-                style={getAdvancedMaterialStyle(color.color1, color.color2, color.colorType)}
+                style={{
+                  backgroundImage: `url(${createSwatchDataUrl(color.color1, color.color2, color.colorType)})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
               />
               <div className="text-[10px] font-bold truncate text-left">{color.colorName}</div>
               <div className="flex justify-between items-center mt-1">

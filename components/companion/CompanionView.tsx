@@ -5,8 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { CarColor } from '@/types'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { ArrowLeft, Moon, Sun, MonitorSmartphone, Share2 } from 'lucide-react'
-import { getAdvancedMaterialStyle } from '@/lib/utils/colorUtils'
 import { getSubTickDetails } from '@/lib/utils/forzaSubTick'
+import { createSwatchDataUrl } from '@/lib/utils/swatchRenderer'
 
 interface CompanionViewProps {
   color: CarColor | null
@@ -196,7 +196,11 @@ export default function CompanionView({ color, error, onNext, onPrev }: Companio
           <div className="bg-gray-900 rounded-3xl overflow-hidden border border-gray-800 shadow-2xl relative">
             <div 
               className="h-32 w-full"
-              style={getAdvancedMaterialStyle(color.color1, color.color2, color.colorType)}
+              style={{
+                backgroundImage: `url(${createSwatchDataUrl(color.color1, color.color2, color.colorType)})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
             />
             
             <div className="p-6">
@@ -256,7 +260,11 @@ export default function CompanionView({ color, error, onNext, onPrev }: Companio
             <div className="bg-gray-900 rounded-3xl overflow-hidden border border-gray-800 shadow-2xl relative mt-6">
               <div 
                 className="h-32 w-full"
-                style={getAdvancedMaterialStyle(color.color2, null, color.colorType)}
+                style={{
+                  backgroundImage: `url(${createSwatchDataUrl(color.color2, null, color.colorType)})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
               />
               
               <div className="p-6">

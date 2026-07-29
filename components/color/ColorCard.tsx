@@ -1,7 +1,7 @@
 'use client'
 
-import React, { useState, useCallback, useRef } from 'react'
-import { getAdvancedMaterialStyle } from '@/lib/utils/colorUtils'
+import React, { useState, useCallback, useRef, useMemo } from 'react'
+import { createSwatchDataUrl } from '@/lib/utils/swatchRenderer'
 import { isDualTonePaint } from '@/lib/utils/materialModels'
 import { formatSubTick } from '@/lib/utils/forzaSubTick'
 import { CarColor } from '@/types'
@@ -101,8 +101,8 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
       [color, onSelect]
     )
 
-    const swatchStyle = React.useMemo(() => {
-      return getAdvancedMaterialStyle(
+    const swatchDataUrl = useMemo(() => {
+      return createSwatchDataUrl(
         color.color1,
         color.color2,
         color.colorType
@@ -123,7 +123,11 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
           className={`w-full h-20 sm:h-24 relative overflow-hidden ${
             finish === 'matte' ? '' : 'shadow-inner'
           } ${finish === 'chrome' || finish === 'pearlescent' ? 'glow-effect' : ''}`}
-          style={swatchStyle}
+          style={{
+            backgroundImage: `url(${swatchDataUrl})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
           role="img"
           aria-label={`Color preview for ${color.colorName}`}
         >

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { getAdvancedMaterialStyle } from '@/lib/utils/colorUtils';
+import { createSwatchDataUrl } from '@/lib/utils/swatchRenderer';
 
 interface ColorData {
   make?: string;
@@ -123,16 +123,20 @@ export default function SaveGeneratedPaletteModal({ isOpen, onClose, preselected
               Palette Colors ({preselectedColors.length})
             </label>
             <div className="flex h-16 w-full overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-              {preselectedColors.map((color, idx) => {
-                return (
-                  <div
-                    key={idx}
-                    className="flex-1"
-                    style={getAdvancedMaterialStyle(color.color1, color.color2, color.colorType)}
-                    title={color.colorName || 'Color'}
-                  />
-                );
-              })}
+               {preselectedColors.map((color, idx) => {
+                 return (
+                   <div
+                     key={idx}
+                     className="flex-1"
+                     style={{
+                       backgroundImage: `url(${createSwatchDataUrl(color.color1, color.color2, color.colorType)})`,
+                       backgroundSize: 'cover',
+                       backgroundPosition: 'center',
+                     }}
+                     title={color.colorName || 'Color'}
+                   />
+                 );
+               })}
             </div>
           </div>
 

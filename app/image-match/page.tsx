@@ -8,7 +8,6 @@ import ImageColorExtractor from '@/components/color/ImageColorExtractor'
 import Breadcrumbs from '@/components/layout/Breadcrumbs'
 import { getColorData } from '@/lib/services/colorDataLazy'
 import { ForzaColorMatch, CarColor, ExtractedColor } from '@/types'
-import { EnhancedAuthProvider, useAuth } from '@/components/auth/EnhancedAuthProvider'
 
 interface SavedScan {
   id: string
@@ -25,11 +24,9 @@ import ClientOnly from '@/components/system/ClientOnly'
 
 export default function ImageMatchPage() {
   return (
-    <EnhancedAuthProvider>
-      <ClientOnly>
-        <ImageMatchPageInner />
-      </ClientOnly>
-    </EnhancedAuthProvider>
+    <ClientOnly>
+      <ImageMatchPageInner />
+    </ClientOnly>
   )
 }
 
@@ -43,7 +40,6 @@ function ImageMatchPageInner() {
   const [currentImageData, setCurrentImageData] = useState('')
   const [saving, setSaving] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
-  const { user } = useAuth()
 
   // Load color database
   useEffect(() => {
@@ -51,16 +47,12 @@ function ImageMatchPageInner() {
   }, [])
 
   useEffect(() => {
-    if (user) {
-      loadSavedScans()
-    }
-  }, [user])
+    loadSavedScans()
+  }, [])
 
   const loadSavedScans = async () => {
-    if (!user) return
-
     try {
-      const response = await fetch(`/api/scans?userId=${user.id}`)
+      const response = await fetch(`/api/scans`)
       const data = await response.json()
       setSavedScans(
         data.map((scan: Record<string, string>) => ({
@@ -75,8 +67,8 @@ function ImageMatchPageInner() {
   }
 
   const saveScan = async () => {
-    if (!user || !currentImageName || matches.length === 0) {
-      alert('Please sign in and complete a scan first')
+    if (!currentImageName || matches.length === 0) {
+      alert('Please complete a scan first')
       return
     }
 
@@ -86,7 +78,6 @@ function ImageMatchPageInner() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: user.id,
           imageName: currentImageName,
           extractedColors: extracted,
           matches,
@@ -116,10 +107,10 @@ function ImageMatchPageInner() {
   }
 
   const deleteScan = async (scanId: string) => {
-    if (!user || !confirm('Delete this scan?')) return
+    if (!confirm('Delete this scan?')) return
 
     try {
-      await fetch(`/api/scans?scanId=${scanId}&userId=${user.id}`, {
+      await fetch(`/api/scans?scanId=${scanId}`, {
         method: 'DELETE',
       })
       loadSavedScans()
@@ -147,25 +138,23 @@ function ImageMatchPageInner() {
             </p>
           </div>
 
-          {user && (
-            <div className="flex gap-3">
+          <div className="flex gap-3">
+            <button
+              onClick={() => setShowHistory(!showHistory)}
+              className="px-4 py-2 bamboo-button rounded-lg font-semibold"
+            >
+              📚 History ({savedScans.length})
+            </button>
+            {matches.length > 0 && (
               <button
-                onClick={() => setShowHistory(!showHistory)}
-                className="px-4 py-2 bamboo-button rounded-lg font-semibold"
+                onClick={saveScan}
+                disabled={saving}
+                className="px-4 py-2 bamboo-button rounded-lg font-semibold disabled:opacity-50"
               >
-                📚 History ({savedScans.length})
+                {saving ? '💾 Saving...' : '💾 Save Scan'}
               </button>
-              {matches.length > 0 && (
-                <button
-                  onClick={saveScan}
-                  disabled={saving}
-                  className="px-4 py-2 bamboo-button rounded-lg font-semibold disabled:opacity-50"
-                >
-                  {saving ? '💾 Saving...' : '💾 Save Scan'}
-                </button>
-              )}
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Main Content */}
@@ -269,7 +258,7 @@ function ImageMatchPageInner() {
             )}
 
             {/* History Panel */}
-            {showHistory && user && (
+            {showHistory && (
               <div className="bg-slate-800 rounded-xl p-6 shadow-2xl">
                 <h3 className="text-xl font-bold mb-4">Scan History</h3>
                 {savedScans.length === 0 ? (
@@ -326,11 +315,7 @@ function ImageMatchPageInner() {
                 <li>• Upload clear, well-lit photos</li>
                 <li>• System extracts dominant colors</li>
                 <li>• Matches show similarity percentage</li>
-                {user ? (
-                  <li>• ✅ Signed in - scans auto-save</li>
-                ) : (
-                  <li>• 🔒 Sign in to save scans</li>
-                )}
+                <li>• Scans are saved locally in this session</li>
               </ul>
             </div>
           </div>

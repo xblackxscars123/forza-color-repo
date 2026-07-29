@@ -6,8 +6,17 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const botCheck = await checkBotId()
-  if (botCheck.isBot) return NextResponse.json({ error: 'Access denied' }, { status: 403 })
+  let botCheck: { isBot: boolean } | null = null
+  try {
+    const result = await checkBotId()
+    botCheck = result
+  } catch (e) {
+    console.warn('BotId check failed, allowing request through:', e)
+  }
+
+  if (botCheck?.isBot) {
+    return NextResponse.json({ error: 'Access denied' }, { status: 403 })
+  }
 
   try {
     await ensureTables()

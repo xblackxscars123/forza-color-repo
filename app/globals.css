@@ -6,6 +6,8 @@
 @tailwind utilities;
 
 :root {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
   --bamboo-ink: #07120a;
   --bamboo-ink-secondary: #2a3d2f;
   --bamboo-paper: #f5f1e6;
@@ -26,7 +28,7 @@ html {
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 body {
@@ -37,16 +39,16 @@ body {
   overflow-y: auto;
   overscroll-behavior-y: auto;
   -webkit-overflow-scrolling: touch;
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 /* Font utility classes */
 .font-heading {
-  font-family: var(--font-heading), system-ui, sans-serif;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
 }
 
 .font-mono-num {
-  font-family: var(--font-heading), system-ui, sans-serif;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 

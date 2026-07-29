@@ -3,7 +3,6 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { NextResponse } from 'next/server';
 import tuningMeta from '@/data/tuning-meta.json';
 
-// Ensure you have GEMINI_API_KEY set in your environment variables
 const google = createGoogleGenerativeAI({
   apiKey: process.env.GEMINI_API_KEY || 'AIzaSyDvmU-Dgt2K9-6rxb-9z7K4ssxVXM87obc',
 });
@@ -21,7 +20,6 @@ interface TuningMetaTuner {
   specialty: string;
 }
 
-// Build a concise meta knowledge string from the structured data
 function buildMetaKnowledge(): string {
   const lines: string[] = [];
 
@@ -35,27 +33,23 @@ function buildMetaKnowledge(): string {
   lines.push('## Current S2/X-Class Competitive Meta (v' + tuningMeta.version + ')');
   lines.push('');
 
-  // Meta tier
   lines.push('### META TIER (Best in class)');
   for (const car of metaTiers.meta) {
-    lines.push(`- **${car.manufacturer} ${car.car}** (${car.driveMethod}) — ${car.briefReview} Tuners: ${car.adjusters.join(', ') || 'N/A'}`);
+    lines.push(`- **${car.manufacturer} ${car.car}** (${car.driveMethod}) — ${car.briefReview} Tuners: ${car.adjusters.join(', ')}`);
   }
 
-  // Sub-meta
   lines.push('');
   lines.push('### SUB-META TIER');
   for (const car of metaTiers.sub_meta) {
-    lines.push(`- **${car.manufacturer} ${car.car}** (${car.driveMethod}) — ${car.briefReview} Tuners: ${car.adjusters.join(', ') || 'N/A'}`);
+    lines.push(`- **${car.manufacturer} ${car.car}** (${car.driveMethod}) — ${car.briefReview} Tuners: ${car.adjusters.join(', ')}`);
   }
 
-  // Competitive
   lines.push('');
   lines.push('### COMPETITIVE TIER');
   for (const car of metaTiers.competitive) {
-    lines.push(`- **${car.manufacturer} ${car.car}** (${car.driveMethod}) — ${car.briefReview} Tuners: ${car.adjusters.join(', ') || 'N/A'}`);
+    lines.push(`- **${car.manufacturer} ${car.car}** (${car.driveMethod}) — ${car.briefReview} Tuners: ${car.adjusters.join(', ')}`);
   }
 
-  // Notable tuners
   lines.push('');
   lines.push('### Notable Community Tuners');
   for (const tuner of notableTuners) {
