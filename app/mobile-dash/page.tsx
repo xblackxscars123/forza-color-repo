@@ -1,14 +1,12 @@
 'use client'
 
-
-
 import ClientOnly from '@/components/system/ClientOnly'
-import MobileTelemetryDash from '@/components/telemetry/MobileTelemetryDash'
+import MobileColorDash from '@/components/mobile/MobileColorDash'
 
 export default function MobileDashPage() {
   return (
     <ClientOnly>
-      <MobileTelemetryDash />
+      <MobileColorDash />
     </ClientOnly>
   )
 }

@@ -150,14 +150,8 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Plus+Jakarta+Sans:wght@200..800&display=swap" />
         <link rel="preconnect" href="https://vercel.live" />
 
-        {/* Preload critical data asset */}
-        <link rel="preload" href="/carColors.json" as="fetch" crossOrigin="anonymous" />
-
-        {/* Preload OG image for social share preview */}
-        <link rel="preload" href="/og-image.png" as="image" fetchPriority="high" />
-
-        {/* Preload hero background image */}
-        <link rel="preload" href="/hero-bg.png" as="image" fetchPriority="high" />
+        {/* Prefetch critical data asset */}
+        <link rel="prefetch" href="/carColors.json" as="fetch" crossOrigin="anonymous" />
 
         {/* Preconnect for Vercel deployment */}
         <link rel="preconnect" href="https://forza-color-repo.vercel.app" />

@@ -17,14 +17,12 @@ const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ isDarkMode: _isDark
 
   useEffect(() => {
     const handler = (e: Event) => {
-      e.preventDefault()
       setDeferredPrompt(e as BeforeInstallPromptEvent)
       setShowInstall(true)
     }
 
     window.addEventListener('beforeinstallprompt', handler)
 
-    // Check if already installed
     if (window.matchMedia('(display-mode: standalone)').matches) {
       setShowInstall(false)
     }

@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from 'react'
 import { HeaderProps } from '@/types'
 import { ErrorBoundary } from '@/lib/utils/errorBoundary'
 import Button from '@/components/ui/Button'
-import PWAInstallButton from '@/components/system/PWAInstallButton'
 
 const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
   const [moreOpen, setMoreOpen] = useState(false)
@@ -79,7 +78,6 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
           </Button>
 
           {/* More dropdown with click-outside-to-close */}
-          <PWAInstallButton isDarkMode={isDarkMode} />
           <div ref={moreRef} className="relative">
             <button
               onClick={() => setMoreOpen(prev => !prev)}
