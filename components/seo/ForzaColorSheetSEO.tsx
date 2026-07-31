@@ -60,11 +60,7 @@ export default function ForzaColorSheetSEO({
     // Enhanced Open Graph for social sharing
     const ogTags = [
       { property: 'og:title', content: dynamicTitle },
-      { property: 'og:description', content: metaDescription },
-      {
-        property: 'og:image',
-        content: 'https://forza-color-repo.vercel.app/og-image.png',
-      },
+      { property: 'og:description', content: metaDescription       },
       { property: 'og:image:alt', content: 'Forza Color Repo Preview' },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
@@ -87,10 +83,6 @@ export default function ForzaColorSheetSEO({
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: dynamicTitle },
       { name: 'twitter:description', content: metaDescription },
-      {
-        name: 'twitter:image',
-        content: 'https://forza-color-repo.vercel.app/og-image.png',
-      },
     ]
 
     twitterTags.forEach(tag => {

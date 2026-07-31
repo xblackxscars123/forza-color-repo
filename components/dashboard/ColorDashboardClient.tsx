@@ -33,8 +33,6 @@ import ForzaColorSheetSEO from '@/components/seo/ForzaColorSheetSEO'
 import StatusAlert from '@/components/system/StatusAlert'
 import KeyboardShortcuts from '@/components/system/KeyboardShortcuts'
 import OfflineIndicator from '@/components/system/OfflineIndicator'
-import StatsBar from '@/components/dashboard/StatsBar'
-import MobilePromoBanner from '@/components/mobile/MobilePromoBanner'
 
 // Heavy components loaded only when needed (reduces initial JS bundle ~40%)
 const ImageColorExtractor = dynamic(() => import('@/components/color/ImageColorExtractor'), {
@@ -563,10 +561,6 @@ export default function ColorDashboardClient() {
                     )}
                   </p>
                 </div>
-
-                <MobilePromoBanner isDarkMode={isDarkMode} />
-
-                <StatsBar />
 
                 {/* Community Feedback / Bug Report Call to Action */}
                 <div

@@ -138,9 +138,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
 
     return (
       <div
-        className={`group rounded-lg overflow-hidden flex flex-col hover:shadow-xl active:scale-[0.98] transition-transform duration-100 ${
-          isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
-        }`}
+        className="group flex flex-col hover:shadow-xl active:scale-[0.98] transition-transform duration-100"
         style={{
           WebkitTapHighlightColor: 'transparent',
           touchAction: 'manipulation',
@@ -152,6 +150,11 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
           className={`w-full h-20 sm:h-24 relative overflow-hidden ${
             finish === 'matte' ? '' : 'shadow-inner'
           } ${finish === 'chrome' || finish === 'pearlescent' ? 'glow-effect' : ''}`}
+          style={{
+            backgroundImage: `url(${swatchDataUrl})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
           role="img"
           aria-label={`Color preview for ${color.colorName}`}
         >
