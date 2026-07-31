@@ -5,35 +5,42 @@ import SaveGeneratedPaletteModal from '@/components/palettes/SaveGeneratedPalett
 import { formatHSBSubTick } from '@/lib/utils/forzaSubTick'
 
 const HARMONY_MODES = {
+  'Random Roulette': { icon: '🎰', desc: 'Pure random selection' },
+  'JDM Icons': { icon: '🇯🇵', desc: 'Honda, Toyota, Nissan, Mazda, Subaru' },
+  'Euro Luxury': { icon: '🇪🇺', desc: 'Mercedes, BMW, Audi, Porsche' },
+  'Supercar Squad': { icon: '🏎️', desc: 'Ferrari, Lamborghini, McLaren, Bugatti' },
+  'American Muscle': { icon: '🇺🇸', desc: 'Ford, Chevrolet, Dodge' },
+  'Forza Horizon': { icon: '🌅', desc: 'Vibrant festival colors' },
+  'Motorsport Pro': { icon: '🏁', desc: 'Racing livery colors' },
+  'Off-Road': { icon: '🏜️', desc: 'Earth tones and utility colors' },
+  'Retro Wave': { icon: '🌆', desc: '80s neon and pastel' },
+  'Midnight': { icon: '🌙', desc: 'Deep dark tones' },
+  'Tropical': { icon: '🌴', desc: 'Beach and vacation vibes' },
   Monochromatic: { icon: '🎯', desc: 'Same hue, different saturation/brightness' },
   Complementary: { icon: '⚖️', desc: 'Opposite colors on color wheel' },
   Triadic: { icon: '🔺', desc: 'Three evenly spaced colors' },
   Analogous: { icon: '🌈', desc: 'Adjacent colors on wheel' },
   'Split-Complementary': { icon: '🎪', desc: 'Base + two adjacent to complement' },
   Tetradic: { icon: '⬜', desc: 'Four colors forming rectangle' },
-  'Warm Temperature': { icon: '🔥', desc: 'Warm colors (reds, oranges, yellows)' },
-  'Cool Temperature': { icon: '❄️', desc: 'Cool colors (blues, greens, purples)' },
-  'High Saturation': { icon: '💎', desc: 'Vibrant, intense colors' },
-  'Medium Saturation': { icon: '🎨', desc: 'Balanced, natural colors' },
-  'Low Saturation': { icon: '🌫️', desc: 'Muted, subtle colors' },
-  'Light Brightness': { icon: '☀️', desc: 'Bright, light colors' },
-  'Medium Brightness': { icon: '🌤️', desc: 'Balanced brightness colors' },
-  'Dark Brightness': { icon: '🌙', desc: 'Deep, dark colors' },
-  'Spring Palette': { icon: '🌸', desc: 'Fresh, light, vibrant colors' },
-  'Summer Palette': { icon: '🌞', desc: 'Bright, saturated, warm colors' },
-  'Fall Palette': { icon: '🍂', desc: 'Warm, earthy, rich colors' },
-  'Winter Palette': { icon: '❄️', desc: 'Cool, crisp, high contrast colors' },
-  'Random Roulette': { icon: '🎰', desc: 'Pure random selection' },
+  'Split-Comp': { icon: '🎪', desc: 'Base + two adjacent complements' },
+  Warm: { icon: '🔥', desc: 'Reds, oranges, yellows' },
+  Cool: { icon: '❄️', desc: 'Blues, greens, purples' },
+  'High Sat': { icon: '💎', desc: 'Vibrant intense colors' },
+  Pastel: { icon: '🍬', desc: 'Soft light colors' },
+  Earth: { icon: '🌿', desc: 'Natural browns and greens' },
+  Neon: { icon: '💡', desc: 'Electric bright colors' },
   'Brand Harmony': { icon: '🏷️', desc: 'Colors from same manufacturer' },
 }
 
 const CATEGORIES = {
   'All Colors': { makes: [], colors: [] },
-  Supercars: { makes: ['Ferrari', 'Lamborghini', 'McLaren', 'Bugatti'], colors: [] },
-  Luxury: { makes: ['Mercedes-Benz', 'BMW', 'Audi', 'Porsche'], colors: [] },
-  JDM: { makes: ['Honda', 'Toyota', 'Nissan', 'Mazda', 'Subaru'], colors: [] },
-  American: { makes: ['Ford', 'Chevrolet', 'Dodge'], colors: [] },
-  'Racing Colors': { makes: [], colors: ['racing', 'sport', 'competition'] },
+  'JDM': { makes: ['Honda', 'Toyota', 'Nissan', 'Mazda', 'Subaru'], colors: [] },
+  'Luxury': { makes: ['Mercedes-Benz', 'BMW', 'Audi', 'Porsche'], colors: [] },
+  'Supercars': { makes: ['Ferrari', 'Lamborghini', 'McLaren', 'Bugatti'], colors: [] },
+  'American': { makes: ['Ford', 'Chevrolet', 'Dodge'], colors: [] },
+  'Racing': { makes: [], colors: ['racing', 'sport', 'competition', 'gt'] },
+  'Offroad': { makes: [], colors: ['offroad', 'mud', 'earth', 'utility'] },
+  'Retro': { makes: [], colors: ['classic', 'vintage', 'retro'] },
 }
 
 const ColorRouletteHarmony = ({ colors, isDarkMode, onColorSelect, onHarmonyGenerated }) => {
@@ -57,8 +64,8 @@ const ColorRouletteHarmony = ({ colors, isDarkMode, onColorSelect, onHarmonyGene
     })
   }, [colors, category])
 
-  const isWarmColor = useCallback(hue => (hue >= 0 && hue <= 60) || (hue >= 300 && hue <= 360), [])
-  const isCoolColor = useCallback(hue => hue >= 120 && hue <= 300, [])
+  const isWarmColor = useCallback(hue => (hue >= 0 && hue <= 70) || (hue >= 300 && hue <= 360), [])
+  const isCoolColor = useCallback(hue => hue >= 140 && hue <= 300, [])
 
   const getSeasonalColors = useCallback((season, colors) => {
     return colors.filter(color => {
@@ -88,207 +95,164 @@ const ColorRouletteHarmony = ({ colors, isDarkMode, onColorSelect, onHarmonyGene
     if (!baseColor || !baseColor.color1) return []
     const baseHue = baseColor.color1.h * 360
 
+    const pick = (n, predicate) => {
+      const candidates = predicate ? filteredColors.filter(predicate) : filteredColors
+      const shuffled = candidates.sort(() => Math.random() - 0.5)
+      return shuffled.slice(0, n)
+    }
+
     let harmony = [baseColor]
 
     switch (harmonyMode) {
+      case 'JDM Icons':
+        harmony = pick(harmonySize, c => ['Honda', 'Toyota', 'Nissan', 'Mazda', 'Subaru'].includes(c.make))
+        break
+      case 'Euro Luxury':
+        harmony = pick(harmonySize, c => ['Mercedes-Benz', 'BMW', 'Audi', 'Porsche'].includes(c.make))
+        break
+      case 'Supercar Squad':
+        harmony = pick(harmonySize, c => ['Ferrari', 'Lamborghini', 'McLaren', 'Bugatti'].includes(c.make))
+        break
+      case 'American Muscle':
+        harmony = pick(harmonySize, c => ['Ford', 'Chevrolet', 'Dodge'].includes(c.make))
+        break
+      case 'Forza Horizon':
+        harmony = pick(harmonySize, c => c.color1.s > 0.5 && c.color1.b > 0.5)
+        break
+      case 'Motorsport Pro':
+        harmony = pick(harmonySize, c => /racing|sport|gt|competition|coupe/i.test(c.colorName || ''))
+        break
+      case 'Off-Road':
+        harmony = pick(harmonySize, c => /offroad|mud|earth|utility|truck/i.test(c.colorName || ''))
+        break
+      case 'Retro Wave':
+        harmony = pick(harmonySize, c => {
+          const h = c.color1.h * 360
+          return (h >= 280 || h <= 20) && c.color1.s > 0.4 && c.color1.b > 0.6
+        })
+        break
+      case 'Midnight':
+        harmony = pick(harmonySize, c => c.color1.b < 0.35)
+        break
+      case 'Tropical':
+        harmony = pick(harmonySize, c => {
+          const h = c.color1.h * 360
+          return (h >= 0 && h <= 60) || (h >= 160 && h <= 220) || (h >= 280 && h <= 340)
+        })
+        break
       case 'Monochromatic':
         harmony = filteredColors
-          .filter(c => Math.abs(c.color1.h * 360 - baseHue) < 15)
+          .filter(c => Math.abs(c.color1.h * 360 - baseHue) < 18)
           .sort((a, b) => a.color1.s - b.color1.s)
           .slice(0, harmonySize)
         if (harmony.length === 0) harmony = [baseColor]
         break
-
-      case 'Complementary':
+      case 'Complementary': {
         const compHue = (baseHue + 180) % 360
-        const complementary = filteredColors
-          .filter(c => Math.abs(c.color1.h * 360 - compHue) < 20)
-          .sort(() => Math.random() - 0.5)[0]
-        harmony = complementary ? [baseColor, complementary] : [baseColor]
+        const comps = filteredColors.filter(c => Math.abs(c.color1.h * 360 - compHue) < 22)
+        harmony = [baseColor, ...pick(harmonySize - 1, () => comps[Math.floor(Math.random() * comps.length)] || baseColor)]
         break
-
-      case 'Triadic':
-        const tri1 = (baseHue + 120) % 360
-        const tri2 = (baseHue + 240) % 360
-        const triad1 = filteredColors.find(c => Math.abs(c.color1.h * 360 - tri1) < 20)
-        const triad2 = filteredColors.find(c => Math.abs(c.color1.h * 360 - tri2) < 20)
-        harmony = [baseColor, ...(triad1 ? [triad1] : []), ...(triad2 ? [triad2] : [])]
+      }
+      case 'Triadic': {
+        const t1 = (baseHue + 120) % 360
+        const t2 = (baseHue + 240) % 360
+        const triads = filteredColors.filter(c => {
+          const h = c.color1.h * 360
+          return Math.abs(h - t1) < 22 || Math.abs(h - t2) < 22
+        })
+        harmony = [baseColor, ...pick(harmonySize - 1, () => triads[Math.floor(Math.random() * triads.length)] || baseColor)]
         break
-
-      case 'Split-Complementary':
-        const splitComp1 = (baseHue + 150) % 360
-        const splitComp2 = (baseHue + 210) % 360
-        const split1Colors = filteredColors.filter(
-          c => Math.abs(c.color1.h * 360 - splitComp1) < 30
-        )
-        const split2Colors = filteredColors.filter(
-          c => Math.abs(c.color1.h * 360 - splitComp2) < 30
-        )
-        harmony = [
-          baseColor,
-          ...split1Colors.slice(0, Math.floor((harmonySize - 1) / 2)),
-          ...split2Colors.slice(0, Math.ceil((harmonySize - 1) / 2)),
-        ]
-        if (harmony.length < harmonySize) {
-          const additional = filteredColors
-            .filter(c => !harmony.includes(c))
-            .sort(() => Math.random() - 0.5)
-            .slice(0, harmonySize - harmony.length)
-          harmony = [...harmony, ...additional]
-        }
-        break
-
-      case 'Tetradic':
-        const tet1 = (baseHue + 90) % 360
-        const tet2 = (baseHue + 180) % 360
-        const tet3 = (baseHue + 270) % 360
-        const tetColors = [
-          ...filteredColors.filter(c => Math.abs(c.color1.h * 360 - tet1) < 30),
-          ...filteredColors.filter(c => Math.abs(c.color1.h * 360 - tet2) < 30),
-          ...filteredColors.filter(c => Math.abs(c.color1.h * 360 - tet3) < 30),
-        ]
-        harmony = [baseColor, ...tetColors.slice(0, harmonySize - 1)]
-        if (harmony.length < harmonySize) {
-          const additional = filteredColors
-            .filter(c => !harmony.includes(c))
-            .sort(() => Math.random() - 0.5)
-            .slice(0, harmonySize - harmony.length)
-          harmony = [...harmony, ...additional]
-        }
-        break
-
+      }
       case 'Analogous':
-        harmony = filteredColors
-          .filter(c => {
-            const hue = c.color1.h * 360
-            const diff = Math.min(Math.abs(hue - baseHue), 360 - Math.abs(hue - baseHue))
-            return diff <= 30 && diff > 0
-          })
-          .sort((a, b) => {
-            const aDiff = Math.min(
-              Math.abs(a.color1.h * 360 - baseHue),
-              360 - Math.abs(a.color1.h * 360 - baseHue)
-            )
-            const bDiff = Math.min(
-              Math.abs(b.color1.h * 360 - baseHue),
-              360 - Math.abs(b.color1.h * 360 - baseHue)
-            )
-            return aDiff - bDiff
-          })
-          .slice(0, harmonySize - 1)
-        harmony = [baseColor, ...harmony]
+        harmony = pick(harmonySize, c => {
+          const diff = Math.min(Math.abs(c.color1.h * 360 - baseHue), 360 - Math.abs(c.color1.h * 360 - baseHue))
+          return diff <= 28 && diff > 0
+        })
         break
-
-      case 'Warm Temperature':
-        harmony = filteredColors
-          .filter(c => isWarmColor(c.color1.h * 360))
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
+      case 'Split-Complementary':
+      case 'Split-Comp': {
+        const s1 = (baseHue + 150) % 360
+        const s2 = (baseHue + 210) % 360
+        const splits = filteredColors.filter(c => {
+          const h = c.color1.h * 360
+          return Math.abs(h - s1) < 28 || Math.abs(h - s2) < 28
+        })
+        harmony = [baseColor, ...pick(harmonySize - 1, () => splits[Math.floor(Math.random() * splits.length)] || baseColor)]
         break
-
-      case 'Cool Temperature':
-        harmony = filteredColors
-          .filter(c => isCoolColor(c.color1.h * 360))
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
+      }
+      case 'Tetradic': {
+        const t1 = (baseHue + 90) % 360
+        const t2 = (baseHue + 180) % 360
+        const t3 = (baseHue + 270) % 360
+        const tets = filteredColors.filter(c => {
+          const h = c.color1.h * 360
+          return Math.abs(h - t1) < 28 || Math.abs(h - t2) < 28 || Math.abs(h - t3) < 28
+        })
+        harmony = [baseColor, ...pick(harmonySize - 1, () => tets[Math.floor(Math.random() * tets.length)] || baseColor)]
         break
-
+      }
+      case 'Warm':
+        harmony = pick(harmonySize, c => isWarmColor(c.color1.h * 360))
+        break
+      case 'Cool':
+        harmony = pick(harmonySize, c => isCoolColor(c.color1.h * 360))
+        break
+      case 'High Sat':
       case 'High Saturation':
-        harmony = filteredColors
-          .filter(c => c.color1.s > 0.7)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
+        harmony = pick(harmonySize, c => c.color1.s > 0.65)
         break
-
-      case 'Medium Saturation':
-        harmony = filteredColors
-          .filter(c => c.color1.s >= 0.3 && c.color1.s <= 0.7)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
+      case 'Pastel':
+        harmony = pick(harmonySize, c => c.color1.s < 0.45 && c.color1.b > 0.7)
         break
-
-      case 'Low Saturation':
-        harmony = filteredColors
-          .filter(c => c.color1.s < 0.3)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
+      case 'Earth':
+        harmony = pick(harmonySize, c => {
+          const h = c.color1.h * 360
+          return ((h >= 0 && h <= 50) || (h >= 80 && h <= 140) || (h >= 260 && h <= 300)) && c.color1.b < 0.6
+        })
         break
-
-      case 'Light Brightness':
-        harmony = filteredColors
-          .filter(c => c.color1.b > 0.7)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
+      case 'Neon':
+        harmony = pick(harmonySize, c => c.color1.s > 0.75 && c.color1.b > 0.75)
         break
-
-      case 'Medium Brightness':
-        harmony = filteredColors
-          .filter(c => c.color1.b >= 0.3 && c.color1.b <= 0.7)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
-        break
-
-      case 'Dark Brightness':
-        harmony = filteredColors
-          .filter(c => c.color1.b < 0.3)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
-        break
-
-      case 'Spring Palette':
-        harmony = getSeasonalColors('Spring', filteredColors)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
-        break
-
-      case 'Summer Palette':
-        harmony = getSeasonalColors('Summer', filteredColors)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
-        break
-
-      case 'Fall Palette':
-        harmony = getSeasonalColors('Fall', filteredColors)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
-        break
-
-      case 'Winter Palette':
-        harmony = getSeasonalColors('Winter', filteredColors)
-          .sort(() => Math.random() - 0.5)
-          .slice(0, harmonySize)
-        break
-
       case 'Brand Harmony':
         harmony = filteredColors
           .filter(c => c.make === baseColor.make)
           .sort(() => Math.random() - 0.5)
           .slice(0, harmonySize)
         break
-
-      default: // Random Roulette
+      default:
         harmony = filteredColors.sort(() => Math.random() - 0.5).slice(0, harmonySize)
     }
 
     return harmony.length > 0 ? harmony : [baseColor]
   }, [filteredColors, harmonyMode, harmonySize, getSeasonalColors, isWarmColor, isCoolColor])
 
-  const spinRoulette = useCallback(async () => {
+  const spinRoulette = useCallback(() => {
     setIsSpinning(true)
 
-    // Animate spinning effect
-    for (let i = 0; i < 10; i++) {
-      const tempHarmony = generateHarmony()
-      setCurrentHarmony(tempHarmony)
-      await new Promise(resolve => setTimeout(resolve, Math.min(100, 200)))
+    const duration = 1800
+    const interval = 60
+    const startTime = Date.now()
+
+    const tick = () => {
+      const elapsed = Date.now() - startTime
+      const progress = Math.min(elapsed / duration, 1)
+      const currentCount = Math.max(2, Math.floor(progress * harmonySize) + (progress < 1 ? Math.floor(Math.random() * 3) : 0))
+      const temp = generateHarmony()
+      setCurrentHarmony(temp)
+
+      if (progress < 1) {
+        requestAnimationFrame(tick)
+      } else {
+        const finalResult = generateHarmony()
+        setCurrentHarmony(finalResult)
+        setAnimateResultKey(prev => prev + 1)
+        onHarmonyGenerated(finalResult, harmonyMode)
+        setIsSpinning(false)
+      }
     }
 
-    const finalHarmony = generateHarmony()
-    setCurrentHarmony(finalHarmony)
-    setAnimateResultKey(prev => prev + 1)
-    onHarmonyGenerated(finalHarmony, harmonyMode)
-    setIsSpinning(false)
-  }, [generateHarmony, onHarmonyGenerated, harmonyMode])
+    requestAnimationFrame(tick)
+  }, [generateHarmony, onHarmonyGenerated, harmonyMode, harmonySize])
 
   return (
     <div className={`p-4 rounded-lg ${isDarkMode ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
@@ -351,15 +315,15 @@ const ColorRouletteHarmony = ({ colors, isDarkMode, onColorSelect, onHarmonyGene
           >
             Colors: {harmonySize}
           </label>
-          <input
-            type="range"
-            min="2"
-            max="8"
-            value={harmonySize}
-            onChange={e => setHarmonySize(Number(e.target.value))}
-            aria-label={`Number of colors in harmony: ${harmonySize}`}
-            className="w-full"
-          />
+            <input
+              type="range"
+              min="2"
+              max="12"
+              value={harmonySize}
+              onChange={e => setHarmonySize(Number(e.target.value))}
+              aria-label={`Number of colors in harmony: ${harmonySize}`}
+              className="w-full"
+            />
         </div>
 
         <button
