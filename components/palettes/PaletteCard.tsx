@@ -234,7 +234,7 @@ export default function PaletteCard({ palette, sessionId, onTagClick }: PaletteC
 
         <div className="mt-auto pt-4 border-t border-gray-100 dark:border-gray-700/50">
           <div className="mb-3 flex flex-wrap gap-2">
-            {palette.tags.map((tag) => (
+            {(Array.isArray(palette.tags) ? palette.tags : []).map((tag) => (
               <button
                 key={tag}
                 onClick={() => onTagClick?.(tag)}
