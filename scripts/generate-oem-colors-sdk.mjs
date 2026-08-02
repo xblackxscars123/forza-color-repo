@@ -7,7 +7,15 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-process.env.GOOGLE_GENERATIVE_AI_API_KEY = "AIzaSyDvmU-Dgt2K9-6rxb-9z7K4ssxVXM87obc";
+if (!process.env.GEMINI_API_KEY && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+  console.error(
+    'GEMINI_API_KEY is required. Set it in your environment before running this script.\n' +
+    'Example: $env:GEMINI_API_KEY="your-key"; node scripts/generate-oem-colors-sdk.mjs'
+  )
+  process.exit(1)
+}
+process.env.GOOGLE_GENERATIVE_AI_API_KEY =
+  process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY
 
 const filePath = path.join(__dirname, '../public/carColors.json');
 let colors = JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -18,7 +26,7 @@ const existingNames = {};
 colors.forEach(c => {
   const make = c.make || 'Unknown';
   counts[make] = (counts[make] || 0) + 1;
-  
+
   if (!existingNames[make]) existingNames[make] = new Set();
   if (c.colorName) existingNames[make].add(c.colorName.toLowerCase());
 });
@@ -54,7 +62,7 @@ ${batch.map(b => `- ${b.make}: ${b.needed} colors`).join('\n')}
     }),
     prompt: promptText
   });
-  
+
   return result.object.colors;
 }
 
@@ -65,14 +73,14 @@ async function run() {
   for (let i = 0; i < makesToEnrich.length; i += batchSize) {
     const batch = makesToEnrich.slice(i, i + batchSize);
     console.log(`\nProcessing batch ${Math.floor(i/batchSize) + 1}/${Math.ceil(makesToEnrich.length/batchSize)}... (${batch.map(b => b.make).join(', ')})`);
-    
+
     try {
       const generatedColors = await fetchColorsForBatch(batch);
       console.log(`Received ${generatedColors.length} colors.`);
-      
+
       for (const gc of generatedColors) {
         if (!gc.make || !gc.colorName) continue;
-        
+
         if (!existingNames[gc.make]) existingNames[gc.make] = new Set();
         if (existingNames[gc.make].has(gc.colorName.toLowerCase())) continue;
 
@@ -86,14 +94,14 @@ async function run() {
           color2: { h: gc.h, s: gc.s, b: Math.max(0, gc.b - 0.1) },
           source: "OEM-AI-Verified"
         });
-        
+
         existingNames[gc.make].add(gc.colorName.toLowerCase());
         addedCount++;
       }
-      
+
       fs.writeFileSync(filePath, JSON.stringify(colors, null, 2));
       console.log(`Saved. Total added so far: ${addedCount}`);
-      
+
     } catch (e) {
       console.error("Error processing batch:", e.message);
     }

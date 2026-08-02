@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
 import { v4 as uuidv4 } from 'uuid'
-import { checkBotId } from 'botid/server'
 
 export async function GET(request: Request) {
   const emptyResponse = { palettes: [] }
@@ -77,18 +76,6 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  let botCheck: { isBot: boolean } | null = null
-  try {
-    const result = await checkBotId()
-    botCheck = result
-  } catch (e) {
-    console.warn('BotId check failed, allowing request through:', e)
-  }
-
-  if (botCheck?.isBot) {
-    return NextResponse.json({ error: 'Access denied' }, { status: 403 })
-  }
-
   try {
     await ensureTables()
     const db = getDb()

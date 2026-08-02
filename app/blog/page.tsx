@@ -1,10 +1,5 @@
 'use client'
 
-
-
-
-
-
 export default function Blog() {
   return (
     <div className="min-h-screen text-gray-100">
@@ -115,16 +110,16 @@ export default function Blog() {
                   <h3 className="font-semibold text-white mb-2">⌨️ Keyboard Shortcuts</h3>
                   <ul className="text-sm space-y-1">
                     <li>
-                      <kbd className="px-2 py-1 rounded text-xs bamboo-button-ghost">Ctrl+D</kbd> Toggle
-                      theme
+                      <kbd className="px-2 py-1 rounded text-xs bamboo-button-ghost">Ctrl+D</kbd>{' '}
+                      Toggle theme
                     </li>
                     <li>
-                      <kbd className="px-2 py-1 rounded text-xs bamboo-button-ghost">Ctrl+K</kbd> Advanced
-                      search
+                      <kbd className="px-2 py-1 rounded text-xs bamboo-button-ghost">Ctrl+K</kbd>{' '}
+                      Advanced search
                     </li>
                     <li>
-                      <kbd className="px-2 py-1 rounded text-xs bamboo-button-ghost">Ctrl+C</kbd> Color
-                      comparison
+                      <kbd className="px-2 py-1 rounded text-xs bamboo-button-ghost">Ctrl+C</kbd>{' '}
+                      Color comparison
                     </li>
                   </ul>
                 </div>
@@ -189,11 +184,10 @@ export default function Blog() {
         <div className="mt-12 text-center">
           <div className="inline-flex items-center gap-2 px-6 py-3 bamboo-button rounded-lg text-white font-medium">
             <span>🚀</span>
-            <span>More insights coming soon - bookmark this page!</span>
+            <span>New color database articles added regularly — check back soon!</span>
           </div>
         </div>
       </div>
     </div>
   )
 }
-

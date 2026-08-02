@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { checkBotId } from 'botid/server'
 
 interface ExtractedColor {
   rgb: [number, number, number]
@@ -10,18 +9,6 @@ interface ExtractedColor {
 
 export async function POST(request: NextRequest) {
   try {
-    let botCheck: { isBot: boolean } | null = null
-    try {
-      const result = await checkBotId()
-      botCheck = result
-    } catch (e) {
-      console.warn('BotId check failed, allowing request through:', e)
-    }
-
-    if (botCheck?.isBot) {
-      return NextResponse.json({ error: 'Access denied' }, { status: 403 })
-    }
-
     const { colors } = await request.json()
 
     if (!colors || !Array.isArray(colors)) {

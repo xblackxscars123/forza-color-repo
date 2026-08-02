@@ -2,7 +2,7 @@ import { getDb, ensureTables } from './db'
 
 export class AggregationService {
   /**
-   * Run daily aggregation for a specific date (defaults to yesterday if none provided, 
+   * Run daily aggregation for a specific date (defaults to yesterday if none provided,
    * which is standard for a nightly cron job).
    */
   async aggregateDailyStats(targetDate?: Date): Promise<{ success: boolean; message: string }> {
@@ -19,7 +19,7 @@ export class AggregationService {
       // 1. Aggregate daily color stats
       const colorStatsResult = await db.execute({
         sql: `
-          SELECT 
+          SELECT
             color_id,
             SUM(CASE WHEN action = 'view' THEN 1 ELSE 0 END) as views,
             SUM(CASE WHEN action = 'favorite' THEN 1 ELSE 0 END) as favorites,
@@ -45,11 +45,11 @@ export class AggregationService {
               shares = excluded.shares
           `,
           args: [
-            dateString, 
-            row.color_id, 
-            row.views, 
-            row.favorites, 
-            row.copies, 
+            dateString,
+            row.color_id,
+            row.views,
+            row.favorites,
+            row.copies,
             row.shares
           ]
         })
@@ -58,7 +58,7 @@ export class AggregationService {
       // 2. Aggregate daily usage stats
       const usageResult = await db.execute({
         sql: `
-          SELECT 
+          SELECT
             COUNT(DISTINCT COALESCE(user_id, ip_hash)) as active_users,
             COUNT(*) as total_actions
           FROM color_analytics
@@ -95,12 +95,12 @@ export class AggregationService {
   async getTopColors(days: number = 7, limit: number = 20): Promise<Array<{ color_id: string; total_score: number }>> {
     await ensureTables()
     const db = getDb()
-    
+
     // We compute a "score" (e.g. favorites count * 2 + views + copies*3) over the last N days
     const result = await db.execute({
       sql: `
-        SELECT 
-          color_id, 
+        SELECT
+          color_id,
           SUM(views + (favorites * 5) + (copies * 2) + (shares * 3)) as total_score
         FROM daily_color_stats
         WHERE date_string >= DATE('now', '-' || ? || ' days')
@@ -111,8 +111,8 @@ export class AggregationService {
       args: [days.toString(), limit]
     })
 
-    return result.rows.map(r => ({
-      color_id: r.color_id as string,
+    return result.rows.map((r: Record<string, unknown>) => ({
+      color_id: String(r.color_id),
       total_score: Number(r.total_score)
     }))
   }

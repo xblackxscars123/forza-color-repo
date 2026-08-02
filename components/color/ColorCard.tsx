@@ -172,7 +172,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
           {/* Show mini 3D preview on hover for dual-tone paints */}
           {isDual && isHovered && (
             <div className="absolute inset-0 z-5 animate-fade-in">
-              <MiniSwatch3D color={color} size={0} autoRotate={true} />
+              <MiniSwatch3D color={color} autoRotate={true} />
             </div>
           )}
 
@@ -256,16 +256,16 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
                 <div className="text-[9px] font-mono opacity-70 truncate">
                   {isDual && color.color2 ? (
                     <span
-                      title={`Base: ${formatSubTick(color.color1.h)} ${formatSubTick(color.color1.s)} ${formatSubTick(color.color1.b)} | Flake: ${formatSubTick(color.color2.h)} ${formatSubTick(color.color2.s)} ${formatSubTick(color.color2.b)}`}
+                      title={`Base: ${formatSubTick(color.color1?.h)} ${formatSubTick(color.color1?.s)} ${formatSubTick(color.color1?.b)} | Flake: ${formatSubTick(color.color2?.h)} ${formatSubTick(color.color2?.s)} ${formatSubTick(color.color2?.b)}`}
                     >
-                      1: {formatSubTick(color.color1.h)} {formatSubTick(color.color1.s)}{' '}
-                      {formatSubTick(color.color1.b)} | 2: {formatSubTick(color.color2.h)}{' '}
-                      {formatSubTick(color.color2.s)} {formatSubTick(color.color2.b)}
+                      1: {formatSubTick(color.color1?.h)} {formatSubTick(color.color1?.s)}{' '}
+                      {formatSubTick(color.color1?.b)} | 2: {formatSubTick(color.color2?.h)}{' '}
+                      {formatSubTick(color.color2?.s)} {formatSubTick(color.color2?.b)}
                     </span>
                   ) : (
                     <span>
-                      H:{formatSubTick(color.color1.h)} S:{formatSubTick(color.color1.s)} B:
-                      {formatSubTick(color.color1.b)}
+                      H:{formatSubTick(color.color1?.h)} S:{formatSubTick(color.color1?.s)} B:
+                      {formatSubTick(color.color1?.b)}
                     </span>
                   )}
                 </div>

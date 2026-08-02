@@ -1,6 +1,7 @@
 'use client'
 
 import React, { Component, ErrorInfo, ReactNode } from 'react'
+import { isChunkLoadError, recoverFromChunkError } from '@/lib/utils/chunkErrorHandler'
 
 interface Props {
   children: ReactNode
@@ -27,6 +28,14 @@ export default class GamingErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    // Auto-recover from stale-chunk / dynamic-import failures caused by a
+    // fresh deployment (browser cached HTML referencing removed chunks).
+    if (isChunkLoadError(error)) {
+      console.warn(
+        '[ChunkError] Detected chunk-load failure — reloading to pick up new deployment.'
+      )
+      if (recoverFromChunkError(error)) return
+    }
     console.error('Gaming component error:', error, errorInfo)
 
     // Track gaming-specific errors

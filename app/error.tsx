@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect } from 'react'
+import { isChunkLoadError, recoverFromChunkError } from '@/lib/utils/chunkErrorHandler'
 
 export default function Error({
   error,
@@ -11,6 +12,15 @@ export default function Error({
   reset: () => void
 }) {
   useEffect(() => {
+    // Auto-recover from stale-chunk / dynamic-import failures caused by a
+    // fresh deployment (browser cached HTML referencing removed chunks).
+    if (isChunkLoadError(error)) {
+      console.warn(
+        '[ChunkError] Detected chunk-load failure — reloading to pick up new deployment.'
+      )
+      recoverFromChunkError(error)
+      return
+    }
     // Log the error to an error reporting service or browser console
     console.error('Error boundary caught:', error)
   }, [error])

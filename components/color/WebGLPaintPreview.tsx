@@ -21,8 +21,12 @@ if (typeof window !== 'undefined') {
   // Also patch TextureLoader.prototype.load as a fallback so that any
   // TextureLoader created without a manager still handles TGA URIs.
   const origTextureLoad = THREE.TextureLoader.prototype.load
-  // eslint-disable-next-line @typescript-eslint/no-this-alias
-  THREE.TextureLoader.prototype.load = function (this: THREE.TextureLoader, url: string, ...args: any[]) {
+
+  THREE.TextureLoader.prototype.load = function (
+    this: THREE.TextureLoader,
+    url: string,
+    ...args: any[]
+  ) {
     if (typeof url === 'string' && url.toLowerCase().endsWith('.tga')) {
       return tgaLoader.load(url, ...(args as [any, any, any])) as unknown as THREE.Texture
     }
@@ -42,12 +46,17 @@ interface WebGLPaintPreviewProps {
 
 // ─── Error Boundaries ────────────────────────────────────────────────────────
 
-class HDRIErrorBoundary extends React.Component<{children: React.ReactNode}, {hasError: boolean}> {
-  constructor(props: {children: React.ReactNode}) {
+class HDRIErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
     super(props)
     this.state = { hasError: false }
   }
-  static getDerivedStateFromError() { return { hasError: true } }
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
   componentDidCatch(error: Error) {
     console.warn('HDRI environment failed to load:', error)
   }
@@ -58,10 +67,10 @@ class HDRIErrorBoundary extends React.Component<{children: React.ReactNode}, {ha
 }
 
 class ModelErrorBoundary extends React.Component<
-  {children: React.ReactNode, fallback?: React.ReactNode},
-  {hasError: boolean, error: Error | null}
+  { children: React.ReactNode; fallback?: React.ReactNode },
+  { hasError: boolean; error: Error | null }
 > {
-  constructor(props: {children: React.ReactNode, fallback?: React.ReactNode}) {
+  constructor(props: { children: React.ReactNode; fallback?: React.ReactNode }) {
     super(props)
     this.state = { hasError: false, error: null }
   }
@@ -73,11 +82,13 @@ class ModelErrorBoundary extends React.Component<
   }
   render() {
     if (this.state.hasError) {
-      return this.props.fallback || (
-        <mesh>
-          <boxGeometry args={[1.5, 0.4, 3.5]} />
-          <meshStandardMaterial color="#555" />
-        </mesh>
+      return (
+        this.props.fallback || (
+          <mesh>
+            <boxGeometry args={[1.5, 0.4, 3.5]} />
+            <meshStandardMaterial color="#555" />
+          </mesh>
+        )
       )
     }
     return this.props.children
@@ -101,13 +112,35 @@ const MODEL_CONFIGS: Record<string, ModelConfig> = {
     name: 'Lancer Evo X',
     path: '/models/lancer-evo/lancer-evo.glb',
     bodyMeshes: new Set([
-      'Body', 'BumperF', 'BumperR', 'FenderL', 'FenderR',
-      'Hood', 'Trunk', 'DoorL', 'DoorR', 'DoorRL', 'DoorRR',
-      'SkirtL', 'SkirtR', 'Spoiler', 'Base', 'MirrorL', 'MirrorR',
+      'Body',
+      'BumperF',
+      'BumperR',
+      'FenderL',
+      'FenderR',
+      'Hood',
+      'Trunk',
+      'DoorL',
+      'DoorR',
+      'DoorRL',
+      'DoorRR',
+      'SkirtL',
+      'SkirtR',
+      'Spoiler',
+      'Base',
+      'MirrorL',
+      'MirrorR',
     ]),
     glassMeshes: new Set([
-      'WindF', 'WindR', 'WindFL', 'WindFR', 'WindRL', 'WindRR',
-      'BLightLG', 'HLightLG', 'HLightRG', 'BLightRG',
+      'WindF',
+      'WindR',
+      'WindFL',
+      'WindFR',
+      'WindRL',
+      'WindRR',
+      'BLightLG',
+      'HLightLG',
+      'HLightRG',
+      'BLightRG',
     ]),
     bodyMaterials: new Set<string>(),
     glassMaterials: new Set<string>(),
@@ -128,12 +161,24 @@ const TYRE_MATERIAL_NAMES = new Set(['Tire', 'Black'])
 
 // Shared fixed materials (never change)
 const glassMat = new THREE.MeshPhysicalMaterial({
-  color: '#0a0e18', roughness: 0.02, metalness: 0.1,
-  transmission: 0.85, transparent: true, opacity: 0.35,
+  color: '#0a0e18',
+  roughness: 0.02,
+  metalness: 0.1,
+  transmission: 0.85,
+  transparent: true,
+  opacity: 0.35,
 })
 const tyreMat = new THREE.MeshStandardMaterial({ color: '#111111', roughness: 0.9, metalness: 0.0 })
-const rimMat  = new THREE.MeshStandardMaterial({ color: '#c0c0c0', metalness: 0.95, roughness: 0.08 })
-const neutralMat = new THREE.MeshStandardMaterial({ color: '#2a2a2a', roughness: 0.6, metalness: 0.3 })
+const rimMat = new THREE.MeshStandardMaterial({
+  color: '#c0c0c0',
+  metalness: 0.95,
+  roughness: 0.08,
+})
+const neutralMat = new THREE.MeshStandardMaterial({
+  color: '#2a2a2a',
+  roughness: 0.6,
+  metalness: 0.3,
+})
 
 /**
  * Build a THREE.js MeshPhysicalMaterial from FH6 material model + colors.
@@ -155,7 +200,9 @@ function buildPaintMaterial(
     const blendResult = blendDualToneFH6(color1, color2, model.blendMode)
 
     // The blended color is the base diffuse color
-    mat.color = new THREE.Color(hsbToHex(blendResult.blended.h, blendResult.blended.s, blendResult.blended.b))
+    mat.color = new THREE.Color(
+      hsbToHex(blendResult.blended.h, blendResult.blended.s, blendResult.blended.b)
+    )
 
     // Physical properties from the material model
     mat.roughness = model.baseRoughness
@@ -217,15 +264,11 @@ function CarModel({ color, config }: { color: CarColor; config: ModelConfig }) {
     const paint = buildPaintMaterial(c1, c2, color.colorType)
     paintMatRef.current = paint
 
-    console.log('[3D] Building scene clone. Model:', config.name, 'Paint type:', color.colorType)
-
     const bodyHits: string[] = []
-    const allMeshNames: string[] = []
 
-    clone.traverse((child) => {
+    clone.traverse(child => {
       if (!(child instanceof THREE.Mesh)) return
       const meshName = child.name || ''
-      allMeshNames.push(meshName)
       const origMatName: string = Array.isArray(child.material)
         ? (child.material[0]?.name ?? '')
         : (child.material?.name ?? '')
@@ -233,11 +276,12 @@ function CarModel({ color, config }: { color: CarColor; config: ModelConfig }) {
       const cleanMeshName = meshName.replace(/_?\d+$/, '')
       const cleanMatName = origMatName.toLowerCase().trim()
 
-      const isGlass = config.glassMeshes.has(cleanMeshName) || config.glassMaterials.has(cleanMatName)
-      const isBody = config.bodyMeshes.has(cleanMeshName) || config.bodyMeshes.has(meshName) || config.bodyMaterials.has(cleanMatName)
-
-      // Log mesh + material details for debugging/mapping purposes
-      console.log(`[3D Debug] Model: "${config.id}", Mesh: "${meshName}", Material: "${origMatName}" | Body: ${isBody}, Glass: ${isGlass}`)
+      const isGlass =
+        config.glassMeshes.has(cleanMeshName) || config.glassMaterials.has(cleanMatName)
+      const isBody =
+        config.bodyMeshes.has(cleanMeshName) ||
+        config.bodyMeshes.has(meshName) ||
+        config.bodyMaterials.has(cleanMatName)
 
       if (isGlass) {
         child.material = glassMat
@@ -254,20 +298,17 @@ function CarModel({ color, config }: { color: CarColor; config: ModelConfig }) {
       child.receiveShadow = true
     })
 
-    console.log('[3D] All mesh names in scene:', allMeshNames)
-    console.log('[3D] Body meshes painted:', bodyHits)
-
     // Auto-center & auto-scale based on bounding box
-    const box    = new THREE.Box3().setFromObject(clone)
-    const size   = box.getSize(new THREE.Vector3())
+    const box = new THREE.Box3().setFromObject(clone)
+    const size = box.getSize(new THREE.Vector3())
     const center = box.getCenter(new THREE.Vector3())
     const maxDim = Math.max(size.x, size.y, size.z)
-    const scale  = maxDim > 0 ? 3.2 / maxDim : 1
+    const scale = maxDim > 0 ? 3.2 / maxDim : 1
     clone.scale.set(scale, scale, scale)
     clone.position.set(-center.x * scale, -center.y * scale + 0.02, -center.z * scale)
 
     return clone
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, config.id]) // re-clone only when scene changes or model id changes
 
   // Mutate existing paint material when color changes — no re-clone needed
@@ -338,7 +379,9 @@ export default function WebGLPaintPreview({ color }: WebGLPaintPreviewProps) {
   const [bgType, setBgType] = useState<'black' | 'white'>('black')
   const [modelId, setModelId] = useState<string>('lancer')
 
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   if (!mounted) {
     return (
@@ -381,10 +424,10 @@ export default function WebGLPaintPreview({ color }: WebGLPaintPreviewProps) {
         <div className="absolute top-2 right-12 sm:right-14 z-20">
           <select
             value={modelId}
-            onChange={(e) => setModelId(e.target.value)}
+            onChange={e => setModelId(e.target.value)}
             className="bg-black/60 hover:bg-black/80 text-white text-[10px] sm:text-xs rounded-full px-2 py-1 sm:px-3 sm:py-1.5 backdrop-blur-md border border-white/10 outline-none focus:border-fuchsia-500 transition-colors shadow-lg cursor-pointer font-medium max-w-[85px] sm:max-w-none overflow-hidden text-ellipsis whitespace-nowrap"
           >
-            {Object.values(MODEL_CONFIGS).map((m) => (
+            {Object.values(MODEL_CONFIGS).map(m => (
               <option key={m.id} value={m.id} className="bg-gray-950 text-white font-medium">
                 {m.name}
               </option>
@@ -395,9 +438,11 @@ export default function WebGLPaintPreview({ color }: WebGLPaintPreviewProps) {
         <Canvas camera={{ position: [3.0, 0.35, 0.2], fov: 38 }}>
           <color attach="background" args={[bgType === 'black' ? '#0d0d11' : '#f3f4f6']} />
           <HDRIErrorBoundary>
-            {environment === 'studio_small_03_1k.hdr'
-              ? <Environment files="/hdri/studio_small_03_1k.hdr" />
-              : <Environment preset={environment as any} />}
+            {environment === 'studio_small_03_1k.hdr' ? (
+              <Environment files="/hdri/studio_small_03_1k.hdr" />
+            ) : (
+              <Environment preset={environment as any} />
+            )}
           </HDRIErrorBoundary>
 
           {/* Upgraded Professional Studio 4-Point Lighting */}
@@ -414,7 +459,13 @@ export default function WebGLPaintPreview({ color }: WebGLPaintPreviewProps) {
           <CarWrapper color={color} modelConfig={modelConfig} />
 
           <ContactShadows position={[0, -0.42, 0]} opacity={0.65} scale={8} blur={1.5} far={3} />
-          <OrbitControls enablePan={false} enableZoom minDistance={2} maxDistance={8} autoRotate={false} />
+          <OrbitControls
+            enablePan={false}
+            enableZoom
+            minDistance={2}
+            maxDistance={8}
+            autoRotate={false}
+          />
         </Canvas>
 
         <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/50 text-white text-[10px] rounded backdrop-blur-md font-medium pointer-events-none">
@@ -435,10 +486,12 @@ export default function WebGLPaintPreview({ color }: WebGLPaintPreviewProps) {
         {showControls && (
           <div className="bg-black/95 backdrop-blur-xl p-3 sm:p-5 rounded-xl shadow-2xl border border-white/20 w-52 sm:w-64 text-white text-xs sm:text-sm space-y-3 sm:space-y-5">
             <div>
-              <label className="block text-[10px] sm:text-xs font-semibold text-gray-300 mb-1.5 sm:mb-2 uppercase tracking-wider">Lighting Environment</label>
+              <label className="block text-[10px] sm:text-xs font-semibold text-gray-300 mb-1.5 sm:mb-2 uppercase tracking-wider">
+                Lighting Environment
+              </label>
               <select
                 value={environment}
-                onChange={(e) => setEnvironment(e.target.value)}
+                onChange={e => setEnvironment(e.target.value)}
                 className="w-full bg-white/10 border border-white/20 rounded-lg p-1.5 sm:p-2 text-white outline-none focus:border-fuchsia-500 transition-colors"
               >
                 <option value="studio_small_03_1k.hdr">Default HDRI</option>
@@ -451,20 +504,34 @@ export default function WebGLPaintPreview({ color }: WebGLPaintPreviewProps) {
 
             <div>
               <label className="block text-[10px] sm:text-xs font-semibold text-gray-300 mb-1.5 sm:mb-2 flex justify-between uppercase tracking-wider">
-                <span>Sun Light</span><span>{dirIntensity.toFixed(1)}</span>
+                <span>Sun Light</span>
+                <span>{dirIntensity.toFixed(1)}</span>
               </label>
-              <input type="range" min="0" max="3" step="0.1"
-                value={dirIntensity} onChange={(e) => setDirIntensity(parseFloat(e.target.value))}
-                className="w-full accent-fuchsia-500" />
+              <input
+                type="range"
+                min="0"
+                max="3"
+                step="0.1"
+                value={dirIntensity}
+                onChange={e => setDirIntensity(parseFloat(e.target.value))}
+                className="w-full accent-fuchsia-500"
+              />
             </div>
 
             <div>
               <label className="block text-[10px] sm:text-xs font-semibold text-gray-300 mb-1.5 sm:mb-2 flex justify-between uppercase tracking-wider">
-                <span>Fill Light</span><span>{ambientIntensity.toFixed(1)}</span>
+                <span>Fill Light</span>
+                <span>{ambientIntensity.toFixed(1)}</span>
               </label>
-              <input type="range" min="0" max="2" step="0.1"
-                value={ambientIntensity} onChange={(e) => setAmbientIntensity(parseFloat(e.target.value))}
-                className="w-full accent-fuchsia-500" />
+              <input
+                type="range"
+                min="0"
+                max="2"
+                step="0.1"
+                value={ambientIntensity}
+                onChange={e => setAmbientIntensity(parseFloat(e.target.value))}
+                className="w-full accent-fuchsia-500"
+              />
             </div>
           </div>
         )}

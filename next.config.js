@@ -32,8 +32,9 @@ const nextConfig = {
     // Reduce bundle size for commonly used packages
     optimizePackageImports: ['react-icons', 'lucide-react', 'framer-motion', 'three'],
     // Enable partial prerendering for faster initial loads
+    // Keep @libsql/client server-side only (avoids bundling into client)
+    serverComponentsExternalPackages: ['@libsql/client'],
   },
-  turbopack: {},
 
   // Selective caching strategy:
   // - Static assets and immutable content: long cache (1 year)
@@ -101,14 +102,21 @@ const nextConfig = {
     ]
   },
 
-  serverExternalPackages: ['@libsql/client'],
-
   env: {
     NEXT_TELEMETRY_DISABLED: '1',
     INLINE_RUNTIME_CHUNK: 'false',
   },
 
-  devIndicators: false,
+  devIndicators: {
+    buildActivity: true,
+    autoPrerender: true,
+  },
+
+  // ESLint 9 (flat config) is incompatible with Next 14's build-time lint
+  // CLI flags (--useEslintrc / --ext). Lint is run separately via `npm run lint`.
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
 
   // Enable compiler optimizations
   compiler: {

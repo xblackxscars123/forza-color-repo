@@ -3,9 +3,13 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { NextResponse } from 'next/server';
 import tuningMeta from '@/data/tuning-meta.json';
 
-const google = createGoogleGenerativeAI({
-  apiKey: process.env.GEMINI_API_KEY || 'AIzaSyDvmU-Dgt2K9-6rxb-9z7K4ssxVXM87obc',
-});
+function getGeminiClient() {
+  const apiKey = process.env.GEMINI_API_KEY
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not set. Configure it in your environment variables.')
+  }
+  return createGoogleGenerativeAI({ apiKey })
+}
 
 interface TuningMetaCar {
   manufacturer: string;
@@ -64,6 +68,7 @@ const metaKnowledge = buildMetaKnowledge();
 export async function POST(req: Request) {
   try {
     const { messages } = await req.json();
+    const google = getGeminiClient();
 
     const result = await streamText({
       model: google('gemini-1.5-flash'),

@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
-import { checkBotId } from 'botid/server'
 
 // GET - Retrieve user favorites from cloud
 export async function GET(request: Request) {
@@ -38,18 +37,6 @@ export async function GET(request: Request) {
 
 // POST - Sync favorites to cloud and track analytics
 export async function POST(request: Request) {
-  let botCheck: { isBot: boolean } | null = null
-  try {
-    const result = await checkBotId()
-    botCheck = result
-  } catch (e) {
-    console.warn('BotId check failed, allowing request through:', e)
-  }
-
-  if (botCheck?.isBot) {
-    return NextResponse.json({ error: 'Access denied' }, { status: 403 })
-  }
-
   try {
     const ip_address = request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || 'unknown'
     const body = await request.json()

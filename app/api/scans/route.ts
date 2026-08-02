@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { getDb } from '@/lib/db/db'
-import { checkBotId } from 'botid/server'
 
 const client = getDb()
 
@@ -27,18 +26,6 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  let botCheck: { isBot: boolean } | null = null
-  try {
-    const result = await checkBotId()
-    botCheck = result
-  } catch (e) {
-    console.warn('BotId check failed, allowing request through:', e)
-  }
-
-  if (botCheck?.isBot) {
-    return NextResponse.json({ error: 'Access denied' }, { status: 403 })
-  }
-
   if (!client) return NextResponse.json({ error: 'Database not configured' }, { status: 500 })
 
   try {
