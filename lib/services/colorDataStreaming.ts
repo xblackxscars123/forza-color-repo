@@ -206,25 +206,51 @@ export async function loadCarColorsStreaming(
 }
 
 /**
+ * Fetch a lightweight count hint from the server so the client can
+ * decide whether to request a pre-split bundle or the full dataset.
+ */
+export async function getColorCount(): Promise<number> {
+  try {
+    const response = await fetch('/api/color-count', { next: { revalidate: 86400 } })
+    if (!response.ok) throw new Error('Failed to load color count')
+    const data = await response.json()
+    return typeof data.count === 'number' ? data.count : 0
+  } catch {
+    return 0
+  }
+}
+
+/**
  * Simplified progressive loader: loads first N colors immediately,
  * then loads the rest in background.
  */
 export async function loadCarColorsProgressive(
   initialCount = 5000
 ): Promise<{ initial: CarColor[]; all: CarColor[] }> {
-  const response = await fetch('/carColors.json')
-  if (!response.ok) throw new Error('Failed to load carColors.json')
+  // Prefer the minified payload when available to reduce download size.
+  const tryUrls = ['/carColors.min.json', '/carColors.json']
 
-  const data = await response.json()
-  if (!Array.isArray(data)) throw new Error('Invalid color data format')
+  let data: CarColor[] = []
+  for (const url of tryUrls) {
+    try {
+      const response = await fetch(url)
+      if (!response.ok) continue
 
-  // Parse all entries
-  const allParsed = parseChunk(data)
-  const allColors = dedupeColors(allParsed)
+      const raw = await response.json()
+      if (!Array.isArray(raw)) continue
 
-  // Return initial batch immediately for faster interaction
-  return {
-    initial: allColors.slice(0, initialCount),
-    all: allColors,
+      const allParsed = parseChunk(raw)
+      const allColors = dedupeColors(allParsed)
+
+      // Return initial batch immediately for faster interaction
+      return {
+        initial: allColors.slice(0, initialCount),
+        all: allColors,
+      }
+    } catch {
+      // Try next URL
+    }
   }
+
+  throw new Error('Failed to load car color data from available sources')
 }

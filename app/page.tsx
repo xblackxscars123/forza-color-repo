@@ -18,6 +18,18 @@ function getColorCount(): number {
   }
 }
 
+/**
+ * Serve a lightweight color count endpoint so the client can
+ * bootstrap without downloading the full 10 MB carColors.json.
+ */
+export async function GET() {
+  const count = getColorCount()
+  return new Response(JSON.stringify({ count }), {
+    status: 200,
+    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=86400, stale-while-revalidate=604800' },
+  })
+}
+
 export default function HomePage() {
   const colorCount = getColorCount()
   const formattedCount = colorCount.toLocaleString()

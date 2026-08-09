@@ -27,3 +27,12 @@ migrations
 
 # Python services
 python-services
+
+# Large data files - exclude backups only
+public/carColors.backup.json
+
+# Audit and maintenance outputs
+maintenance/**
+scripts/**
+migrations/**
+*.backup.json

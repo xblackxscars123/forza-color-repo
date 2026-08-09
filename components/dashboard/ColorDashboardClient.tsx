@@ -203,7 +203,12 @@ export default function ColorDashboardClient() {
 
         // Progressive loading: load first 5000 immediately for fast interaction
         setLoadingProgress(10)
-        const { loadCarColorsProgressive } = await import('@/lib/services/colorDataStreaming')
+        const { loadCarColorsProgressive, getColorCount } = await import('@/lib/services/colorDataStreaming')
+
+        // Prefetch count for progress estimation without blocking
+        const totalCount = await getColorCount()
+        const hasCount = totalCount > 0
+
         const { initial, all } = await loadCarColorsProgressive(5000)
 
         setLoadingProgress(60)
@@ -320,7 +325,6 @@ export default function ColorDashboardClient() {
           setTrendScores(scores)
         }
       } catch (err) {
-        console.error('Failed to fetch trends', err)
       }
     }
     fetchTrends()

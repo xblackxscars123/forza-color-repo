@@ -52,7 +52,7 @@ export const metadata = {
     siteName: 'Forza Paint Repo',
     images: [
       {
-        url: '/og-image.png',
+        url: '/api/og',
         width: 1200,
         height: 630,
         alt: 'Forza Paint Repo — OEM Car Paint HSB Database',
@@ -65,7 +65,7 @@ export const metadata = {
     description:
       'Exact OEM car paint HSB values for Forza Horizon 5 & Motorsport.',
     creator: '@ResinRonin',
-    images: ['/og-image.png'],
+    images: ['/api/og'],
   },
   alternates: {
     canonical: process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app',
@@ -150,8 +150,8 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Plus+Jakarta+Sans:wght@200..800&display=swap" />
         <link rel="preconnect" href="https://vercel.live" />
 
-        {/* Prefetch critical data asset */}
-        <link rel="prefetch" href="/carColors.json" as="fetch" crossOrigin="anonymous" />
+        {/* Prefetch lightweight metadata first; the client will request the dataset */}
+        <link rel="prefetch" href="/api/color-count" as="fetch" crossOrigin="anonymous" />
 
         {/* Preconnect for Vercel deployment */}
         <link rel="preconnect" href="https://forza-color-repo.vercel.app" />
@@ -237,7 +237,6 @@ export default function RootLayout({ children }) {
                       })
                       .catch(err => {
                         window.__SW_REGISTERED__ = false
-                        console.error('[SW] Registration failed:', err.message)
                       })
                   } else {
                     navigator.serviceWorker.getRegistrations().then(registrations => {
