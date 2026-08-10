@@ -221,6 +221,21 @@ export async function getColorCount(): Promise<number> {
 }
 
 /**
+ * Lazy-load colors from the paginated API.
+ * Loads `limit` colors starting at `offset` and returns them
+ * together with the total dataset size.
+ */
+export async function loadCarColorsLazy(
+  offset = 0,
+  limit = 100
+): Promise<{ colors: CarColor[]; total: number; offset: number; limit: number }> {
+  const url = `/api/colors?offset=${offset}&limit=${limit}`
+  const response = await fetch(url, { next: { revalidate: 60 } })
+  if (!response.ok) throw new Error('Failed to lazy-load colors')
+  return await response.json()
+}
+
+/**
  * Simplified progressive loader: loads first N colors immediately,
  * then loads the rest in background.
  */

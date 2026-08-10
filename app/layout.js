@@ -150,9 +150,6 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Plus+Jakarta+Sans:wght@200..800&display=swap" />
         <link rel="preconnect" href="https://vercel.live" />
 
-        {/* Prefetch lightweight metadata first; the client will request the dataset */}
-        <link rel="prefetch" href="/api/color-count" as="fetch" crossOrigin="anonymous" />
-
         {/* Preconnect for Vercel deployment */}
         <link rel="preconnect" href="https://forza-color-repo.vercel.app" />
         <link rel="dns-prefetch" href="https://forza-color-repo.vercel.app" />

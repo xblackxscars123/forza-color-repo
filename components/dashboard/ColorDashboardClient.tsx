@@ -24,6 +24,7 @@ import { useOfflineStorage } from '@/hooks/useOfflineStorage'
 import { useDeviceDetection } from '@/hooks/useDeviceDetection'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
 import { orderColorsForDisplay } from '@/lib/utils/colorListOrder'
+import { loadCarColorsLazy, loadCarColorsProgressive } from '@/lib/services/colorDataStreaming'
 
 import ProgressiveLoader from '@/components/system/ProgressiveLoader'
 import GamingErrorBoundary from '@/components/error/GamingErrorBoundary'
@@ -59,6 +60,7 @@ const CommunityTrends = dynamic(() => import('@/components/seo/CommunityTrends')
 
 export default function ColorDashboardClient() {
   const [colors, setColors] = useState<CarColor[]>([])
+  const [totalColors, setTotalColors] = useState<number>(0)
   const [trendingIds, setTrendingIds] = useState<Set<string>>(new Set())
   const [communityChoiceIds, setCommunityChoiceIds] = useState<Set<string>>(new Set())
   const [trendScores, setTrendScores] = useState<Map<string, number>>(new Map())
@@ -195,37 +197,24 @@ export default function ColorDashboardClient() {
         if (cachedColors) {
           setColors(cachedColors)
           setAllColors(cachedColors)
+          setTotalColors(cachedColors.length)
           setLoadingProgress(100)
           setLoading(false)
           setIsInitialLoad(false)
           return
         }
 
-        // Progressive loading: load first 5000 immediately for fast interaction
+        // Lazy load: fetch first chunk only
         setLoadingProgress(10)
-        const { loadCarColorsProgressive, getColorCount } = await import('@/lib/services/colorDataStreaming')
-
-        // Prefetch count for progress estimation without blocking
-        const totalCount = await getColorCount()
-        const hasCount = totalCount > 0
-
-        const { initial, all } = await loadCarColorsProgressive(5000)
+        const { colors: firstChunk, total } = await loadCarColorsLazy(0, 500)
 
         setLoadingProgress(60)
-        setColors(initial)
-        setAllColors(initial)
+        setColors(firstChunk)
+        setAllColors(firstChunk)
+        setTotalColors(total)
 
-        // Load remaining colors in background without blocking UI
-        if (all.length > initial.length) {
-          // Yield to main thread before background load
-          await new Promise(resolve => setTimeout(resolve, 50))
-
-          setColors(all)
-          setAllColors(all)
-          cache.set('color-data', all, 10 * 60 * 1000) // Cache only the full dataset
-        } else {
-          cache.set('color-data', initial, 10 * 60 * 1000)
-        }
+        // Cache initial chunk for faster repeat visits
+        cache.set('color-data', firstChunk, 10 * 60 * 1000)
 
         setLoadingProgress(100)
         setLoading(false)
@@ -272,6 +261,19 @@ export default function ColorDashboardClient() {
       new Set(allColors.map(c => c.colorType).filter(type => type && type.trim()))
     ).sort()
   }, [allColors])
+
+  // Lazy load more colors when scrolling or interacting
+  const loadMoreColors = useCallback(async () => {
+    if (colors.length >= totalColors) return
+
+    try {
+      const { colors: moreColors } = await loadCarColorsLazy(colors.length, 200)
+      setColors(prev => [...prev, ...moreColors])
+      setAllColors(prev => [...prev, ...moreColors])
+    } catch (err) {
+      // Silently fail lazy loads to not disrupt UX
+    }
+  }, [colors.length, totalColors])
 
   // Load favorites from IndexedDB with localStorage fallback
   useEffect(() => {
@@ -779,6 +781,15 @@ export default function ColorDashboardClient() {
                       TUNING TOOLS
                     </span>
                   </div>
+                  {colors.length < totalColors && (
+                    <button
+                      type="button"
+                      onClick={loadMoreColors}
+                      className="bamboo-button-ghost px-3 py-2 rounded-lg text-sm font-semibold"
+                    >
+                      Load more colors ({totalColors - colors.length} remaining)
+                    </button>
+                  )}
                   <GamingErrorBoundary>
                     <div
                       className={`grid gap-3 ${
