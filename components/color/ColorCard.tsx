@@ -37,7 +37,9 @@ function playNoteForHue(hue: number) {
     osc.start(ctx.currentTime)
     osc.stop(ctx.currentTime + 0.55)
     osc.onended = () => ctx.close()
-  } catch {}
+  } catch (e) {
+    if (process.env.NODE_ENV === 'development') console.debug('Audio play failed:', e)
+  }
 }
 
 function getNoteEmojiForHue(hue: number): string {

@@ -1,4 +1,4 @@
-const colorData = require('@/lib/services/colorData')
+const colorData = require('../../public/carColors.json')
 
 exports.handler = async (event, context) => {
   const headers = {

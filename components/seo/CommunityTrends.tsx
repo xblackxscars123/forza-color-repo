@@ -34,7 +34,6 @@ const CommunityTrends: React.FC<CommunityTrendsProps> = ({
           setTrends(data.trends)
         }
       } catch (err) {
-        console.error('Failed to fetch trends', err)
       } finally {
         setLoading(false)
       }

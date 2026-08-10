@@ -37,7 +37,6 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 
     this.props.onError?.(appError)
-    console.error('ErrorBoundary caught an error:', appError)
   }
 
   render() {

@@ -514,7 +514,7 @@ class TursoService {
     const tables = result.rows.map(r => r.name as string)
 
     const mode = process.env.TURSO_DATABASE_URL &&
-      process.env.TURSO_DATABASE_URL !== 'your_turso_database_url_here'
+      process.env.TURSO_DATABASE_URL !== 'your_turso_database_url_here' && process.env.TURSO_DATABASE_URL !== 'your_turso_database_url'
       ? 'cloud'
       : 'local'
 

@@ -1,13 +1,17 @@
-// Simple API key validation for premium features
-const VALID_KEYS = ['demo-key-123', 'premium-key-456']
+// API key validation for premium features
+// Keys are read from environment variables, never hardcoded
+const VALID_KEYS = [
+  process.env.DEMO_API_KEY,
+  process.env.PREMIUM_API_KEY,
+].filter(Boolean)
 
 const validateApiKey = key => {
   return VALID_KEYS.includes(key)
 }
 
 const getRateLimit = key => {
-  if (key === 'premium-key-456') return 10000 // Premium: 10k requests
-  if (key === 'demo-key-123') return 1000 // Demo: 1k requests
+  if (key === process.env.PREMIUM_API_KEY) return 10000 // Premium: 10k requests
+  if (key === process.env.DEMO_API_KEY) return 1000 // Demo: 1k requests
   return 100 // Free: 100 requests
 }
 

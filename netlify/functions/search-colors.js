@@ -14,8 +14,8 @@ exports.handler = async (event, context) => {
   try {
     const { q, make, type, limit = 50 } = event.queryStringParameters || {}
 
-    // Import color data (you'll need to adjust the path)
-    const colorData = require('@/lib/services/colorData')
+    // Import color data
+    const colorData = require('../../public/carColors.json')
 
     let results = colorData.default || colorData
 

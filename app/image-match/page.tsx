@@ -62,7 +62,6 @@ function ImageMatchPageInner() {
         }))
       )
     } catch (error) {
-      console.error('Failed to load scans:', error)
     }
   }
 
@@ -91,7 +90,6 @@ function ImageMatchPageInner() {
         loadSavedScans()
       }
     } catch (error) {
-      console.error('Failed to save scan:', error)
       alert('Failed to save scan')
     } finally {
       setSaving(false)
@@ -115,7 +113,6 @@ function ImageMatchPageInner() {
       })
       loadSavedScans()
     } catch (error) {
-      console.error('Failed to delete scan:', error)
     }
   }
 

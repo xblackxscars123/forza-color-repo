@@ -31,11 +31,23 @@ export interface CarSpec {
 }
 
 interface MasterDatabase {
-  version: string
-  generated: string
-  totalCars: number
-  totalMatched: number
-  cars: CarSpec[]
+  version: number
+  updated: string
+  cars: MasterCar[]
+}
+
+// Structure of the tunelab cars.json file
+interface MasterCar {
+  make: string
+  model: string
+  year: string
+  drive: 'RWD' | 'FWD' | 'AWD'
+  cls: string
+  weight: number
+  ev: boolean
+  pi: number
+  fd?: number
+  gears?: number[]
 }
 
 // ---------------------------------------------------------------------------
@@ -54,11 +66,30 @@ function getMaps(): { yearMap: Map<string, CarSpec>; nameMap: Map<string, CarSpe
   _yearMap = new Map<string, CarSpec>()
   _nameMap = new Map<string, CarSpec>()
 
+  // Try master_database.json first (has full physical specs)
   try {
     const filePath = path.join(process.cwd(), 'app', 'data', 'master_database.json')
     const raw: MasterDatabase = JSON.parse(fs.readFileSync(filePath, 'utf8'))
 
-    for (const spec of raw.cars) {
+    for (const car of raw.cars) {
+      const weightKg = car.weight || 0
+      const weightLbs = weightKg > 0 ? Math.round(weightKg * 2.20462) : 0
+      const spec: CarSpec = {
+        manufacturer: car.make,
+        model: car.model,
+        year: car.year,
+        horsepower: 0, // not provided in cars.json
+        weightLbs,
+        weightKg,
+        frontPct: 50,
+        rearPct: 50,
+        drivetrain: car.drive || 'RWD',
+        engine: '',
+        division: car.cls || '',
+        hpPerLb: 0,
+        hpPerKg: 0,
+        specSource: 'master',
+      }
       // Year+make+model key (most specific)
       if (spec.year) {
         _yearMap.set(`${spec.year}|${spec.manufacturer}|${spec.model}`, spec)
@@ -71,7 +102,42 @@ function getMaps(): { yearMap: Map<string, CarSpec>; nameMap: Map<string, CarSpe
       if (!_nameMap.has(fuzzyKey)) _nameMap.set(fuzzyKey, spec)
     }
   } catch (err) {
-    console.error('[car-specs] Failed to load master_database.json:', err)
+  }
+
+  // Fallback: use cars-optimized.json for basic car info (no physical specs)
+  if (_yearMap.size === 0 && _nameMap.size === 0) {
+    try {
+      const fallbackPath = path.join(process.cwd(), 'app', 'data', 'cars-optimized.json')
+      const raw = JSON.parse(fs.readFileSync(fallbackPath, 'utf8'))
+      const cars = Array.isArray(raw) ? raw : (raw.cars ?? [])
+
+      for (const car of cars) {
+        const spec: CarSpec = {
+          manufacturer: car.manufacturer,
+          model: car.model,
+          year: car.year,
+          horsepower: 0,
+          weightLbs: 0,
+          weightKg: 0,
+          frontPct: 50,
+          rearPct: 50,
+          drivetrain: 'RWD',
+          engine: '',
+          division: car.type || '',
+          hpPerLb: 0,
+          hpPerKg: 0,
+          specSource: 'fallback',
+        }
+        if (spec.year) {
+          _yearMap.set(`${spec.year}|${spec.manufacturer}|${spec.model}`, spec)
+        }
+        const exactKey = `${spec.manufacturer}|${spec.model}`
+        if (!_nameMap.has(exactKey)) _nameMap.set(exactKey, spec)
+        const fuzzyKey = normalize(spec.manufacturer) + '|' + normalize(spec.model)
+        if (!_nameMap.has(fuzzyKey)) _nameMap.set(fuzzyKey, spec)
+      }
+    } catch (fallbackErr) {
+    }
   }
 
   return { yearMap: _yearMap, nameMap: _nameMap }

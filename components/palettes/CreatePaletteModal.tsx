@@ -99,7 +99,6 @@ export default function CreatePaletteModal({ isOpen, onClose, favorites, session
       setTags([]);
     } catch (err) {
       setError('Failed to publish palette. Please try again.');
-      console.error(err);
     } finally {
       setIsSubmitting(false);
     }

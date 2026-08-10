@@ -28,7 +28,6 @@ function makeClient(): Client {
     if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true })
     return createClient({ url: 'file:./data/local.db' })
   } catch (error) {
-    console.warn('Could not create local SQLite file. Falling back to in-memory database.', error)
     return createClient({ url: 'file::memory:?cache=shared' })
   }
 }
@@ -53,11 +52,12 @@ export async function ensureTables(): Promise<void> {
   const db = getDb()
 
   // Gracefully handle schema drift for existing local databases before creating indices
-  try { await db.execute('ALTER TABLE community_tunes ADD COLUMN ip_address TEXT') } catch (_) {}
-  try { await db.execute('ALTER TABLE user_favorites ADD COLUMN ip_address TEXT') } catch (_) {}
-  try { await db.execute('ALTER TABLE favorites_analytics ADD COLUMN ip_address TEXT') } catch (_) {}
-  try { await db.execute('ALTER TABLE palettes ADD COLUMN rating_avg REAL DEFAULT 0.0') } catch (_) {}
-  try { await db.execute('ALTER TABLE palettes ADD COLUMN rating_count INTEGER DEFAULT 0') } catch (_) {}
+  // These ALTER TABLE statements are idempotent - errors are expected if columns already exist
+  try { await db.execute('ALTER TABLE community_tunes ADD COLUMN ip_address TEXT') } catch (e) { if (process.env.NODE_ENV === 'development') console.debug('Schema drift handled:', e) }
+  try { await db.execute('ALTER TABLE user_favorites ADD COLUMN ip_address TEXT') } catch (e) { if (process.env.NODE_ENV === 'development') console.debug('Schema drift handled:', e) }
+  try { await db.execute('ALTER TABLE favorites_analytics ADD COLUMN ip_address TEXT') } catch (e) { if (process.env.NODE_ENV === 'development') console.debug('Schema drift handled:', e) }
+  try { await db.execute('ALTER TABLE palettes ADD COLUMN rating_avg REAL DEFAULT 0.0') } catch (e) { if (process.env.NODE_ENV === 'development') console.debug('Schema drift handled:', e) }
+  try { await db.execute('ALTER TABLE palettes ADD COLUMN rating_count INTEGER DEFAULT 0') } catch (e) { if (process.env.NODE_ENV === 'development') console.debug('Schema drift handled:', e) }
 
   await db.batch([
     `CREATE TABLE IF NOT EXISTS users (
@@ -349,20 +349,30 @@ export async function ensureTables(): Promise<void> {
       UNIQUE(color_id, user_id, session_id)
     )`,
     `CREATE INDEX IF NOT EXISTS idx_user_likes_color ON user_likes(color_id)`,
-    `CREATE INDEX IF NOT EXISTS idx_user_likes_user ON user_likes(user_id)`
+    `CREATE INDEX IF NOT EXISTS idx_user_likes_user ON user_likes(user_id)`,
+    `CREATE TABLE IF NOT EXISTS transition_votes (
+      id            TEXT    PRIMARY KEY,
+      transition_id TEXT    NOT NULL,
+      user_id       TEXT    NOT NULL,
+      ip_address    TEXT,
+      created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(transition_id, user_id)
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_transition_votes_transition ON transition_votes(transition_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_transition_votes_user ON transition_votes(user_id)`
   ], 'deferred')
 
   // Upgrade existing users table with OAuth columns if they don't exist
   try {
     await db.execute('ALTER TABLE users ADD COLUMN discord_id TEXT')
-  } catch (_) {}
+  } catch (e) { if (process.env.NODE_ENV === 'development') console.debug('Schema drift handled:', e) }
   try {
     await db.execute('ALTER TABLE users ADD COLUMN discord_username TEXT')
-  } catch (_) {}
+  } catch (e) { if (process.env.NODE_ENV === 'development') console.debug('Schema drift handled:', e) }
   try {
     await db.execute('ALTER TABLE users ADD COLUMN xbox_id TEXT')
-  } catch (_) {}
+  } catch (e) { if (process.env.NODE_ENV === 'development') console.debug('Schema drift handled:', e) }
   try {
     await db.execute('ALTER TABLE users ADD COLUMN xbox_gamertag TEXT')
-  } catch (_) {}
+  } catch (e) { if (process.env.NODE_ENV === 'development') console.debug('Schema drift handled:', e) }
 }

@@ -322,7 +322,7 @@ class BatchColorProcessor:
     def _save_typescript_colors(self, data: List[Dict], output_path: Path):
         """Save data as TypeScript file"""
         with open(output_path, 'w', encoding='utf-8') as f:
-            f.write("import type { CarColor } from '../app/types/color'\n\n")
+            f.write("import type { CarColor } from '../../types/color'\n\n")
             f.write("// @ts-ignore - Large array causes TypeScript complexity issues\n")
             f.write("const colorData: CarColor[] = ")
             f.write(json.dumps(data, indent=2))

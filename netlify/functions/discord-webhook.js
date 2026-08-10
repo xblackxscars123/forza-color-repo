@@ -24,6 +24,34 @@ exports.handler = async (event, context) => {
       }
     }
 
+    // SSRF protection: only allow Discord webhook URLs
+    let parsedUrl
+    try {
+      parsedUrl = new URL(serverUrl)
+    } catch {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({ error: 'Invalid serverUrl' }),
+      }
+    }
+
+    if (parsedUrl.hostname !== 'discord.com' && parsedUrl.hostname !== 'discordapp.com') {
+      return {
+        statusCode: 403,
+        headers,
+        body: JSON.stringify({ error: 'Only Discord webhook URLs are allowed' }),
+      }
+    }
+
+    if (!parsedUrl.pathname.startsWith('/api/webhooks/')) {
+      return {
+        statusCode: 403,
+        headers,
+        body: JSON.stringify({ error: 'Invalid Discord webhook path' }),
+      }
+    }
+
     const hsbToHex = (h, s, b) => {
       const c = b * s
       const x = c * (1 - Math.abs(((h / 60) % 2) - 1))

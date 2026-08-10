@@ -42,7 +42,6 @@ export default function PalettesPage() {
         const favs = await indexedDBManager.getFavorites();
         setFavoritesCount(favs.length);
       } catch (err) {
-        console.error(err);
       }
     };
     checkFavs();
@@ -61,7 +60,6 @@ export default function PalettesPage() {
       const data = await res.json();
       setPalettes(data.palettes || []);
     } catch (err) {
-      console.error(err);
       setError('Could not load community palettes at this time.');
     } finally {
       setLoading(false);
@@ -114,7 +112,6 @@ export default function PalettesPage() {
       }
     } catch (err) {
       alert('Failed to export presets.');
-      console.error(err);
     }
   };
 
@@ -140,7 +137,6 @@ export default function PalettesPage() {
       setFavoriteColors(favColors);
       setFavoritesCount(favColors.length);
     } catch (err) {
-      console.error('Failed to load favorites:', err);
     }
   };
 

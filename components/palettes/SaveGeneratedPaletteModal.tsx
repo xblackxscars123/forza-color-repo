@@ -91,7 +91,6 @@ export default function SaveGeneratedPaletteModal({ isOpen, onClose, preselected
       setTags([]);
     } catch (err) {
       setError('Failed to publish palette. Please try again.');
-      console.error(err);
     } finally {
       setIsSubmitting(false);
     }

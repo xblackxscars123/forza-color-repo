@@ -54,7 +54,7 @@ export default function PostModal({ isOpen, onClose, onPostSuccess, isDarkMode }
           : blob?.rawText
             ? String(blob.rawText)
             : JSON.stringify(blob)
-        console.error('Community upload failed:', {
+        console.log({
           status: response.status,
           payload,
           blob,
@@ -72,7 +72,6 @@ export default function PostModal({ isOpen, onClose, onPostSuccess, isDarkMode }
       // })
 
       if (!imageUrl) {
-        console.error('Upload response did not include usable url fields:', { blob })
         throw new Error('Upload response did not include a usable public URL')
       }
 
@@ -99,7 +98,6 @@ export default function PostModal({ isOpen, onClose, onPostSuccess, isDarkMode }
 
       if (!postResponse.ok) {
         const errorText = await postResponse.text().catch(() => '')
-        console.error('Failed to save post:', postResponse.status, errorText)
         throw new Error(`Database error: ${errorText || postResponse.statusText}`)
       }
 
@@ -113,7 +111,6 @@ export default function PostModal({ isOpen, onClose, onPostSuccess, isDarkMode }
       setTuneCode('')
       setPosterName('')
 
-      console.error('Upload failed:', error)
       alert('Upload failed. Please try again.')
     } finally {
       setIsUploading(false)

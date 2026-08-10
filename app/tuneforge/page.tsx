@@ -213,9 +213,16 @@ function TuneforgePageInner() {
         country: car.country,
         stats: car.stats,
         pi: car.pi,
-        drivetrain: estimateDrivetrain(car.type, car.stats),
-        weight: estimateWeight(car.type, car.pi.class),
-        engine: estimateEngine(car.pi.value, car.stats.acceleration),
+        // Use real values from master_database.json when available (enriched by /api/tuneforge/cars),
+        // falling back to estimates only when the real data is missing.
+        drivetrain: (car as any).drivetrain || estimateDrivetrain(car.type, car.stats),
+        weight: (car as any).weight || estimateWeight(car.type, car.pi.class),
+        engine: {
+          displacement: (car as any).engine?.displacement || 0,
+          cylinders: (car as any).engine?.cylinders || 0,
+          aspiration: (car as any).engine?.aspiration || 'NA',
+          horsepower: (car as any).horsepower || estimateEngine(car.pi.value, car.stats.acceleration).horsepower,
+        },
         tags: [car.country, car.type],
       }))
 
@@ -223,7 +230,6 @@ function TuneforgePageInner() {
       setSelectedCar(processedCars[0])
       setLoadingStatus(`${processedCars.length} cars loaded`)
     } catch (error) {
-      console.error('TuneForge: Failed to load car database:', error)
       setLoadingStatus('Loading fallback cars...')
       loadFallbackCars()
     }
@@ -559,7 +565,6 @@ function TuneforgePageInner() {
       }, 200)
       setLoadingStatus('Calculation complete!')
     } catch (error) {
-      console.error('Calculation error:', error)
       setLoadingStatus('Calculation failed')
     } finally {
       setTimeout(() => {
@@ -691,7 +696,6 @@ function TuneforgePageInner() {
         }),
       })
     } catch (error) {
-      console.error('Failed to save to database:', error)
     }
 
     const updatedTunes = [...savedTunes, newTune]

@@ -117,7 +117,6 @@ export async function getColorData(): Promise<CarColor[]> {
         }
       }
     } catch (error) {
-      console.error('Client-side carColors.json fetch failed:', error)
     }
 
     return dedupeColors(allColors)
@@ -142,7 +141,6 @@ export async function getColorData(): Promise<CarColor[]> {
           )
         }
       } catch (e) {
-        console.error(`Failed to parse ${carColorsPath}:`, e)
       }
     }
 
@@ -158,13 +156,11 @@ export async function getColorData(): Promise<CarColor[]> {
           )
         }
       } catch (e) {
-        console.error(`Failed to parse ${extractedPath}:`, e)
       }
     }
 
     return dedupeColors(allColors)
   } catch (error) {
-    console.error('Server-side color load failed:', error)
     return []
   }
 }

@@ -130,7 +130,9 @@ function FavoritesContent() {
               localStorage.setItem('forza-favorites', JSON.stringify(localIds.filter(id => id !== colorId)));
             }
           }
-        } catch (e) {}
+        } catch (e) {
+          if (process.env.NODE_ENV === 'development') console.debug('Failed to update localStorage favorites:', e)
+        }
       }
     } catch (err) {
       logger.error('Failed to remove favorite:', err);

@@ -11,7 +11,7 @@ function walk(dir) {
       if (stat.isDirectory()) results.push(...walk(full));
       else if (f === 'page.tsx' || f === 'page.js' || f === 'page.ts') results.push(full);
     }
-  } catch(e) {}
+  } catch(e) { console.error('Failed to walk directory:', e) }
   return results;
 }
 

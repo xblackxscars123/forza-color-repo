@@ -21,10 +21,11 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS middleware
+# CORS middleware - origins from env var (comma-separated) or sensible defaults
+cors_origins = os.environ.get('CORS_ORIGINS', 'http://localhost:3000,https://forza-colors.netlify.app').split(',')
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://forza-colors.netlify.app"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

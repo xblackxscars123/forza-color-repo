@@ -109,7 +109,6 @@ function CommunityPageInner() {
         setIsLoadingPosts(false)
       })
       .catch(err => {
-        console.error('Fetch posts error:', err)
         setIsLoadingPosts(false)
       })
   }, [])

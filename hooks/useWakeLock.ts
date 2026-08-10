@@ -18,7 +18,6 @@ export function useWakeLock() {
         setWakeLock(null);
       });
     } catch (err) {
-      console.warn('Wake Lock request failed:', err);
     }
   }, [isSupported]);
 

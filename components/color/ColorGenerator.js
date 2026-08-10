@@ -148,7 +148,6 @@ const ColorGenerator = ({ colors, isDarkMode, onColorsGenerated, isMobile = fals
         setGeneratedCount(prev => prev + newColors.length)
         onColorsGenerated(newColors)
       } catch (error) {
-        console.error('Generation error:', error)
       }
 
       setIsGenerating(false)
@@ -186,7 +185,6 @@ const ColorGenerator = ({ colors, isDarkMode, onColorsGenerated, isMobile = fals
         onColorsGenerated(allVariants)
       }
     } catch (error) {
-      console.error('Massive generation error:', error)
     }
 
     setIsGenerating(false)

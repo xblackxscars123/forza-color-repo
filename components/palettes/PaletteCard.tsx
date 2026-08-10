@@ -56,7 +56,6 @@ export default function PaletteCard({ palette, sessionId, onTagClick }: PaletteC
           setIsLiked(data.liked);
         }
       } catch (err) {
-        console.error('Failed to check like status', err);
       }
     };
 
@@ -71,7 +70,6 @@ export default function PaletteCard({ palette, sessionId, onTagClick }: PaletteC
           setUserRating(data.userRating);
         }
       } catch (err) {
-        console.error('Failed to check rating status', err);
       }
     };
 
@@ -104,7 +102,6 @@ export default function PaletteCard({ palette, sessionId, onTagClick }: PaletteC
       // Revert on error
       setIsLiked(wasLiked);
       setLikes(prev => wasLiked ? prev + 1 : Math.max(0, prev - 1));
-      console.error(err);
     } finally {
       setIsLiking(false);
     }
@@ -127,7 +124,6 @@ export default function PaletteCard({ palette, sessionId, onTagClick }: PaletteC
       setRatingCount(data.rating_count);
       setUserRating(data.userRating);
     } catch (err) {
-      console.error('Failed to submit rating', err);
     } finally {
       setIsRating(false);
     }

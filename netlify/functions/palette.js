@@ -1,4 +1,4 @@
-const colorData = require('@/lib/services/colorData')
+const colorData = require('../../public/carColors.json')
 
 const PALETTES = {
   ferrari: { makes: ['Ferrari'], colors: ['rosso', 'red'] },

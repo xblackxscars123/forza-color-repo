@@ -13,7 +13,6 @@ export class AggregationService {
     const dateToProcess = targetDate || new Date(Date.now() - 86400000)
     const dateString = dateToProcess.toISOString().split('T')[0]
 
-    console.log(`[AggregationService] Starting aggregation for date: ${dateString}`)
 
     try {
       // 1. Aggregate daily color stats
@@ -84,7 +83,6 @@ export class AggregationService {
 
       return { success: true, message: `Aggregated stats for ${dateString} successfully.` }
     } catch (error) {
-      console.error('[AggregationService] Error during daily aggregation:', error)
       return { success: false, message: (error as Error).message }
     }
   }

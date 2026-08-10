@@ -1,7 +1,10 @@
 const fs = require('fs')
 const path = require('path')
 
-const ASSET_KEY = 'fz2024'
+const ASSET_KEY = process.env.ASSET_SIGNING_KEY
+if (!ASSET_KEY) {
+  throw new Error('ASSET_SIGNING_KEY environment variable is required')
+}
 
 const validateAssetAccess = (token, assetPath) => {
   try {

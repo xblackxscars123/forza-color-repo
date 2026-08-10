@@ -31,18 +31,7 @@ const nextConfig = {
     optimizeCss: true,
     // Reduce bundle size for commonly used packages
     optimizePackageImports: ['react-icons', 'lucide-react', 'framer-motion', 'three'],
-    // Enable partial prerendering for faster initial loads
-    // Keep @libsql/client server-side only (avoids bundling into client)
-    // (Next 14 syntax; Next 15+ uses top-level serverExternalPackages below)
-    serverComponentsExternalPackages: ['@libsql/client'],
   },
-
-  // Next 15+ moved serverComponentsExternalPackages to top-level serverExternalPackages
-  serverExternalPackages: ['@libsql/client'],
-
-  // Next 16 enables Turbopack by default. Provide an empty turbopack config
-  // so the webpack config below doesn't trigger a build error.
-  turbopack: {},
 
   // Selective caching strategy:
   // - Static assets and immutable content: long cache (1 year)

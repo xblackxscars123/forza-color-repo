@@ -245,7 +245,6 @@ export default function TuneCalcClient({ car }: { car: Car }) {
         const tune = calculator.getTuneTypeRecommendations(tuneType)
         setTuneData(tune)
       } catch (error) {
-        console.error('Calculation error:', error)
       } finally {
         setIsCalculating(false)
       }

@@ -288,7 +288,7 @@ let audit = { lastRun: new Date().toISOString(), entries: [] }
 if (fs.existsSync(AUDIT_FILE)) {
   try {
     audit = JSON.parse(fs.readFileSync(AUDIT_FILE, 'utf8'))
-  } catch {}
+  } catch (e) { console.error('Failed to load audit file:', e) }
 }
 audit.lastRun = new Date().toISOString()
 audit.entries.push({

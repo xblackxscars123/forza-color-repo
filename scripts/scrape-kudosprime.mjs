@@ -437,7 +437,7 @@ async function main() {
   if (fs.existsSync(AUDIT)) {
     try {
       audit = JSON.parse(fs.readFileSync(AUDIT, 'utf8'))
-    } catch {}
+    } catch (e) { console.error('Failed to load audit file:', e) }
   }
   audit.lastRun = new Date().toISOString()
   audit.entries.push({

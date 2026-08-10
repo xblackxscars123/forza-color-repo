@@ -41,7 +41,6 @@ export default function ImageUploadButton({ onUploadSuccess, className = '' }: I
         throw new Error('No URL returned from upload');
       }
     } catch (err) {
-      console.error('Error uploading image:', err);
       alert('Failed to upload image. Please try again.');
     } finally {
       setIsUploading(false);

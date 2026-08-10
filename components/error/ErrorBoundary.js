@@ -18,12 +18,10 @@ class ErrorBoundary extends React.Component {
     // Auto-recover from stale-chunk / dynamic-import failures caused by a
     // fresh deployment (browser cached HTML referencing removed chunks).
     if (isChunkLoadError(error)) {
-      console.warn(
-        '[ChunkError] Detected chunk-load failure — reloading to pick up new deployment.'
-      )
+        console.log('[ChunkError] Detected chunk-load failure — reloading to pick up new deployment.')
+      if (recoverFromChunkError(error)) return
       if (recoverFromChunkError(error)) return
     }
-    console.error('ErrorBoundary caught:', error, errorInfo)
   }
 
   render() {

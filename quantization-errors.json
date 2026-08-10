@@ -1,0 +1,169 @@
+{
+  "total_with_original_hsb": 1122,
+  "total_quantization_errors": 753,
+  "placeholder_003": 91,
+  "all_zero": 52,
+  "non_placeholder": 610,
+  "non_placeholder_samples": [
+    {
+      "idx": 0,
+      "make": "3M",
+      "name": "3M Brushed Black 081",
+      "source": "none",
+      "orig": {
+        "h": 0.9173,
+        "s": 0.6646,
+        "b": 0.6611
+      },
+      "c1": {
+        "h": 0,
+        "s": 0,
+        "b": 0.05
+      }
+    },
+    {
+      "idx": 1,
+      "make": "3M",
+      "name": "3M Brushed Blue 084",
+      "source": "none",
+      "orig": {
+        "h": 0.3973,
+        "s": 0.3004,
+        "b": 0.8758
+      },
+      "c1": {
+        "h": 0.6,
+        "s": 0.8,
+        "b": 0.7
+      }
+    },
+    {
+      "idx": 2,
+      "make": "3M",
+      "name": "3M Brushed Green 085",
+      "source": "none",
+      "orig": {
+        "h": 0.1197,
+        "s": 0.5843,
+        "b": 0.8188
+      },
+      "c1": {
+        "h": 0.33,
+        "s": 0.8,
+        "b": 0.6
+      }
+    },
+    {
+      "idx": 3,
+      "make": "3M",
+      "name": "3M Brushed Grey 091",
+      "source": "none",
+      "orig": {
+        "h": 0.4621,
+        "s": 0.2964,
+        "b": 0.413
+      },
+      "c1": {
+        "h": 0,
+        "s": 0,
+        "b": 0.5
+      }
+    },
+    {
+      "idx": 4,
+      "make": "3M",
+      "name": "3M Brushed Orange 089",
+      "source": "none",
+      "orig": {
+        "h": 0.0246,
+        "s": 0.6987,
+        "b": 0.434
+      },
+      "c1": {
+        "h": 0.08,
+        "s": 0.9,
+        "b": 0.85
+      }
+    },
+    {
+      "idx": 5,
+      "make": "3M",
+      "name": "3M Brushed Pink 092",
+      "source": "none",
+      "orig": {
+        "h": 0.0819,
+        "s": 0.2618,
+        "b": 0.6104
+      },
+      "c1": {
+        "h": 0.85,
+        "s": 0.6,
+        "b": 0.85
+      }
+    },
+    {
+      "idx": 6,
+      "make": "3M",
+      "name": "3M Brushed Red 083",
+      "source": "none",
+      "orig": {
+        "h": 0.7475,
+        "s": 0.7876,
+        "b": 0.8207
+      },
+      "c1": {
+        "h": 0,
+        "s": 0.9,
+        "b": 0.8
+      }
+    },
+    {
+      "idx": 7,
+      "make": "3M",
+      "name": "3M Brushed Silver 086",
+      "source": "none",
+      "orig": {
+        "h": 0.9037,
+        "s": 0.3049,
+        "b": 0.4933
+      },
+      "c1": {
+        "h": 0,
+        "s": 0.1,
+        "b": 0.7
+      }
+    },
+    {
+      "idx": 8,
+      "make": "3M",
+      "name": "3M Brushed White 082",
+      "source": "none",
+      "orig": {
+        "h": 0.9898,
+        "s": 0.2588,
+        "b": 0.5643
+      },
+      "c1": {
+        "h": 0,
+        "s": 0,
+        "b": 0.95
+      }
+    },
+    {
+      "idx": 9,
+      "make": "3M",
+      "name": "3M Brushed Yellow 090",
+      "source": "none",
+      "orig": {
+        "h": 0.7515,
+        "s": 0.4825,
+        "b": 0.7964
+      },
+      "c1": {
+        "h": 0.15,
+        "s": 0.9,
+        "b": 0.9
+      }
+    }
+  ]
+}

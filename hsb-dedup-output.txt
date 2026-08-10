@@ -1,0 +1,145 @@
+=== HSB Duplicate Removal ===
+
+Mode: Remove WITHIN-MAKE HSB duplicates only
+Use --all flag to also remove cross-make duplicates.
+
+Loaded 38,297 colors from carColors.json
+
+Backup saved to: public\carColors.backup.json
+
+Cleaned file saved to: public\carColors.json
+Database now has 32742 colors (removed 5555)
+
+Detailed report saved to: hsb-duplicates-removed.json
+
+=== REMOVED ENTRIES SUMMARY ===
+
+Total removed: 5,555
+Original count: 38,297
+Final count: 32,742
+Reduction: 14.5%
+
+Top 20 HSB values with most duplicates removed:
+  1. "Forza - AMC Dark Green Metal Flake" (HSB: 0.330_0.800_0.600) - removed 564 duplicates
+      - removed: "Forza - AMC Hunter Green Metal Flake" (Body)
+      - removed: "Forza - AMC Laurel Green Metal Flake" (Body)
+      - removed: "Forza - AMC Rally Green Metal Flake" (Body)
+      ... and 561 more
+  2. "Forza - 5ZIGEN Chrome Silver Aluminum Polished" (HSB: 0.000_0.100_0.700) - removed 174 duplicates
+      - removed: "Forza - 5ZIGEN Mat Silver Aluminum Brushed" (Normal)
+      - removed: "Forza - AMC Pewter Silver Metal Flake" (Body)
+      - removed: "Forza - AMC Silver Green Metal Flake" (Body)
+      ... and 171 more
+  3. "Forza - 3M Wraps Gloss Fiery Orange Wrap Metal Flake" (HSB: 0.080_0.900_0.850) - removed 116 duplicates
+      - removed: "Forza - AMC Bittersweet Orange Metal Flake" (Body)
+      - removed: "Forza - AMC Sun Orange Normal" (Body)
+      - removed: "Forza - Acura Blaze Orange Metallic Metal Flake" (Body)
+      ... and 113 more
+  4. "Forza - AMC Mellow Yellow Normal" (HSB: 0.150_0.900_0.900) - removed 113 duplicates
+      - removed: "Forza - Audi Cosmic Yellow Metallic Metal Flake" (Body)
+      - removed: "Forza - Austin Fiesta Yellow Normal" (Body)
+      - removed: "Forza - BMW Light Yellow Metallic Metal Flake" (Body)
+      ... and 110 more
+  5. "Forza - Acura Twilight Blue Metallic Metal Flake" (HSB: 0.600_0.800_0.700) - removed 59 duplicates
+      - removed: "Forza - Audi RS Blue Pearl Effect Metal Flake" (Body)
+      - removed: "Forza - Audi Sphere Blue Matte Two-Tone Matte" (Body)
+      - removed: "Forza - BMW Blue Onyx Metallic Metal Flake" (Body)
+      ... and 56 more
+  6. "The Coating Store - 1955 Chevrolet Bel Air – Neptune Green Poly Code 587" (HSB: 0.330_0.800_0.600) - removed 58 duplicates
+      - removed: "The Coating Store - 1955 Chevrolet Bel Air – Seamist Green Code 586 Basecoat Clearcoat" (Solid)
+      - removed: "The Coating Store - 1956 Chevrolet Bel Air – Pinecrest Green Code 688 Basecoat Clearcoat" (Solid)
+      - removed: "The Coating Store - 1956 Chevrolet Bel Air – Sherwood Green Poly Code 690" (Metal Flake)
+      ... and 55 more
+  7. "Forza - Acura Alberta White Pearl Metal Flake" (HSB: 0.000_0.000_0.950) - removed 50 duplicates
+      - removed: "Forza - Acura Aspen White Pearl Metal Flake" (Body)
+      - removed: "Forza - Acura Sparkle White Pearl Metal Flake" (Body)
+      - removed: "Forza - Amuse Platinum White Pearl Metal Flake" (Body)
+      ... and 47 more
+  8. "BMW - Agate Green Metallic" (HSB: 0.330_0.800_0.600) - removed 45 duplicates
+      - removed: "BMW - Anglesey Green Metallic (P9R)" (Metal Flake)
+      - removed: "BMW - Ascot Green Metallic" (Metal Flake)
+      - removed: "BMW - Aurora Diamond Green Metallic (P7S)" (Metal Flake)
+      ... and 42 more
+  9. "The Coating Store - 1957 Chevrolet Bel Air – Inca Silver Code 752A Basecoat Clearcoat" (HSB: 0.000_0.100_0.700) - removed 44 duplicates
+      - removed: "The Coating Store - 1959 Chevrolet Corvette – Inca Silver Poly Code 509" (Metal Flake)
+      - removed: "The Coating Store - 1960 Chevrolet Corvette – Sateen Silver Poly Code 509A" (Metal Flake)
+      - removed: "The Coating Store - 1961 Chevrolet Corvette – Sateen Silver Poly Code 509" (Metal Flake)
+      ... and 41 more
+  10. "Forza - Abarth Grey Metal Flake" (HSB: 0.000_0.000_0.500) - removed 43 duplicates
+      - removed: "Forza - Acura Quantum Grey Metallic Metal Flake" (Body)
+      - removed: "Forza - Aston Martin Cumberland Grey Metal Flake" (Body)
+      - removed: "Forza - Auburn Cadet Gray Normal" (Body)
+      ... and 40 more
+  11. "Forza - Arrinera Purple Metal Flake" (HSB: 0.750_0.700_0.600) - removed 42 duplicates
+      - removed: "Forza - Audi Elderberry Purple Pearl Effect Metal Flake" (Body)
+      - removed: "Forza - Avery Matte Purple Metallic Two-Tone Matte" (Body)
+      - removed: "Forza - BMW Belladonna Purple Metallic (R95) Metal Flake" (Body)
+      ... and 39 more
+  12. "The Coating Store - 1930-1989 Chevy Omaha Orange Code WA5108 7 716 774 C Tangier Orange Code 88" (HSB: 0.080_0.900_0.850) - removed 36 duplicates
+      - removed: "The Coating Store - 1969 Chevrolet Camaro – Hugger Orange Code 72 Basecoat Clearcoat" (Solid)
+      - removed: "The Coating Store - 1969 Dodge Charger – Hemi Orange Code V2 Basecoat Clearcoat" (Solid)
+      - removed: "The Coating Store - 1970 Dodge Charger – Dark Burnt Orange Poly Code K5" (Metal Flake)
+      ... and 33 more
+  13. "Forza - 3M Gloss Black Rose Metal Flake" (HSB: 0.000_0.000_0.050) - removed 32 duplicates
+      - removed: "Forza - 5ZIGEN Hyper Black Aluminum Semigloss" (Normal)
+      - removed: "Forza - Abarth San Marino 1972 Black Metal Flake" (Body)
+      - removed: "Forza - Acura Black Currant Pearl Metal Flake" (Body)
+      ... and 29 more
+  14. "FORD - Eruption Green Metallic (FA)" (HSB: 0.330_0.800_0.600) - removed 28 duplicates
+      - removed: "FORD - Shelter Green Metallic" (Metal Flake)
+      - removed: "Ford - Amazon Green Metallic" (Metal Flake)
+      - removed: "Ford - Apple Green" (Normal)
+      ... and 25 more
+  15. "Forza - Aston Martin Hong Kong Pink Normal" (HSB: 0.850_0.600_0.850) - removed 28 duplicates
+      - removed: "Forza - Bentley Passion Pink Metal Flake" (Body)
+      - removed: "Forza - Buick Mary Kay Pink Metal Flake" (Body)
+      - removed: "Forza - Chevrolet Techno Pink Metal Flake" (Body)
+      ... and 25 more
+  16. "Chevrolet - Light Green" (HSB: 0.000_0.000_0.565) - removed 26 duplicates
+      - removed: "Chevrolet - Light Tarnished Silver Metallic" (Metal Flake)
+      - removed: "Chevrolet - Chevrolet Anthracite" (Normal)
+      - removed: "Chevrolet - Chevrolet Argent" (Normal)
+      ... and 23 more
+  17. "Forza - Acura Abyss Blue Pearl Metal Flake" (HSB: 0.000_0.050_0.920) - removed 26 duplicates
+      - removed: "Forza - Acura Indigo Blue Pearl Metal Flake" (Body)
+      - removed: "Forza - Audi Dolomite Grey Pearl Effect Metal Flake" (Body)
+      - removed: "Forza - Audi Meteor Grey Pearl Effect Metal Flake" (Body)
+      ... and 23 more
+  18. "The Coating Store - 1957 Chevrolet Bel Air Polo White (#718A) Auto Kit Basecoat Clearcoat" (HSB: 0.000_0.000_0.950) - removed 26 duplicates
+      - removed: "The Coating Store - Audi Code LS9R Glacier White" (Metal Flake)
+      - removed: "The Coating Store - Chevy Code 12 WA5111 White" (Solid)
+      - removed: "The Coating Store - Chevy GMC Code 40 White" (Solid)
+      ... and 23 more
+  19. "Mercedes-Benz - Agave Green" (HSB: 0.330_0.800_0.600) - removed 25 duplicates
+      - removed: "Mercedes-Benz - Andradite Green" (Metal Flake)
+      - removed: "Mercedes-Benz - Aqua Green" (Normal)
+      - removed: "Mercedes-Benz - Aspen Green Metallic" (Metal Flake)
+      ... and 22 more
+  20. "The Coating Store - 1969 Ford Mustang – Black Jade Poly Code C" (HSB: 0.000_0.000_0.050) - removed 25 duplicates
+      - removed: "The Coating Store - 1972 Dodge Charger – Black Diamond Code X9" (Metal Flake)
+      - removed: "The Coating Store - Audi Code L041 Black" (Solid)
+      - removed: "The Coating Store - Audi Code LY9B A2 Brilliant Black" (Solid)
+      ... and 22 more
+
+Sample removed entries (first 20):
+  1. [idx 20] "3M - 3M Chrome Black 061" (Aftermarket) - HSB: 0.000_0.000_0.050  ->  kept [idx 0] "3M - 3M Brushed Black 081"
+  2. [idx 21] "3M - 3M Chrome Blue 064" (Aftermarket) - HSB: 0.600_0.800_0.700  ->  kept [idx 1] "3M - 3M Brushed Blue 084"
+  3. [idx 27] "3M - 3M Chrome Green 065" (Aftermarket) - HSB: 0.330_0.800_0.600  ->  kept [idx 7] "3M - 3M Brushed Green 085"
+  4. [idx 28] "3M - 3M Chrome Grey 071" (Aftermarket) - HSB: 0.000_0.000_0.500  ->  kept [idx 8] "3M - 3M Brushed Grey 091"
+  5. [idx 32] "3M - 3M Chrome Orange 069" (Aftermarket) - HSB: 0.080_0.900_0.850  ->  kept [idx 12] "3M - 3M Brushed Orange 089"
+  6. [idx 33] "3M - 3M Chrome Pink 072" (Aftermarket) - HSB: 0.850_0.600_0.850  ->  kept [idx 13] "3M - 3M Brushed Pink 092"
+  7. [idx 34] "3M - 3M Chrome Purple 068" (Aftermarket) - HSB: 0.750_0.700_0.600  ->  kept [idx 14] "3M - 3M Brushed Purple 088"
+  8. [idx 36] "3M - 3M Chrome Silver 066" (Aftermarket) - HSB: 0.000_0.100_0.700  ->  kept [idx 16] "3M - 3M Brushed Silver 086"
+  9. [idx 38] "3M - 3M Chrome White 062" (Aftermarket) - HSB: 0.000_0.000_0.950  ->  kept [idx 18] "3M - 3M Brushed White 082"
+  10. [idx 40] "3M - 3M Gloss Black 001" (Aftermarket) - HSB: 0.000_0.000_0.050  ->  kept [idx 0] "3M - 3M Brushed Black 081"
+  11. [idx 41] "3M - 3M Gloss Blue 004" (Aftermarket) - HSB: 0.600_0.800_0.700  ->  kept [idx 1] "3M - 3M Brushed Blue 084"
+  12. [idx 44] "3M - 3M Gloss Copper 015" (Aftermarket) - HSB: 0.070_0.700_0.600  ->  kept [idx 4] "3M - 3M Brushed Copper 095"
+  13. [idx 45] "3M - 3M Gloss Coral 017" (Aftermarket) - HSB: 0.080_0.700_0.850  ->  kept [idx 5] "3M - 3M Brushed Coral 097"
+  14. [idx 47] "3M - 3M Gloss Gold 007" (Aftermarket) - HSB: 0.120_0.800_0.850  ->  kept [idx 6] "3M - 3M Brushed Gold 087"
+  15. [idx 48] "3M - 3M Gloss Green 005" (Aftermarket) - HSB: 0.330_0.800_0.600  ->  kept [idx 7] "3M - 3M Brushed Green 085"
+  16. [idx 49] "3M - 3M Gloss Grey 011" (Aftermarket) - HSB: 0.000_0.000_0.500  ->  kept [idx 8] "3M - 3M Brushed Grey 091"
+  17. [idx 50] "3M - 3M Gloss Lime 016" (Aftermarket) - HSB: 0.250_0.900_0.700  ->  kept [idx 9] "3M - 3M Brushed Lime 096"
+  18. [idx 51] "3M - 3M Gloss Mint 020" (Aftermarket) - HSB: 0.400_0.500_0.850  ->  kept [idx 10] "3M - 3M Brushed Mint 100"
+  19. [idx 52] "3M - 3M Gloss Navy 019" (Aftermarket) - HSB: 0.600_0.900_0.300  ->  kept [idx 11] "3M - 3M Brushed Navy 099"
+  20. [idx 53] "3M - 3M Gloss Orange 009" (Aftermarket) - HSB: 0.080_0.900_0.850  ->  kept [idx 12] "3M - 3M Brushed Orange 089"
+  ... and 5535 more

@@ -43,7 +43,6 @@ export default function CompanionClient() {
           }
         }
       } catch (err) {
-        console.error(err)
         setError('Failed to load color data')
       } finally {
         setLoading(false)
