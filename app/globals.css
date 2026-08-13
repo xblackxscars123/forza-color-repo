@@ -424,6 +424,54 @@ body {
   animation: tokyo-rain 1s linear infinite;
 }
 
+/* Iridescent hero title — metallic paint shimmer, not neon */
+@keyframes iridescent-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.iridescent-text {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.85) 0%,
+    rgba(168, 85, 247, 0.85) 35%,
+    rgba(122, 162, 75, 0.85) 65%,
+    rgba(56, 189, 248, 0.85) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: iridescent-shift 6s ease-in-out infinite;
+}
+
+/* Fallbacks: preserve contrast and disable motion */
+.high-contrast .iridescent-text,
+.high-contrast.dark .iridescent-text {
+  background: none;
+  -webkit-background-clip: unset;
+  background-clip: unset;
+  color: var(--bamboo-stalk);
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iridescent-text {
+    background: none;
+    -webkit-background-clip: unset;
+    background-clip: unset;
+    color: var(--bamboo-stalk);
+    animation: none;
+  }
+}
+
 /* New Dynamic Background Animations */
 @keyframes note-float {
   0% {

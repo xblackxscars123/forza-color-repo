@@ -209,15 +209,28 @@ export async function loadCarColorsStreaming(
  * Fetch a lightweight count hint from the server so the client can
  * decide whether to request a pre-split bundle or the full dataset.
  */
-export async function getColorCount(): Promise<number> {
+export async function getColorStats(): Promise<{
+  count: number
+  manufacturerCount: number
+  typeCount: number
+}> {
   try {
     const response = await fetch('/api/color-count', { next: { revalidate: 86400 } })
-    if (!response.ok) throw new Error('Failed to load color count')
+    if (!response.ok) throw new Error('Failed to load color stats')
     const data = await response.json()
-    return typeof data.count === 'number' ? data.count : 0
+    return {
+      count: typeof data.count === 'number' ? data.count : 0,
+      manufacturerCount: typeof data.manufacturerCount === 'number' ? data.manufacturerCount : 0,
+      typeCount: typeof data.typeCount === 'number' ? data.typeCount : 0,
+    }
   } catch {
-    return 0
+    return { count: 0, manufacturerCount: 0, typeCount: 0 }
   }
+}
+
+export async function getColorCount(): Promise<number> {
+  const stats = await getColorStats()
+  return stats.count
 }
 
 /**

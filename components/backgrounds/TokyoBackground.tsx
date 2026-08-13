@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useState, useRef } from 'react'
+import { supportsAnimatedBackgrounds } from '@/lib/utils/deviceCapabilities'
 
 interface TokyoBackgroundProps {
   isDarkMode: boolean
@@ -12,6 +13,7 @@ function isTouchDevice(): boolean {
 }
 
 const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecureAssetUrl }) => {
+  const [canAnimate, setCanAnimate] = useState(false)
   const [mediaLoaded, setMediaLoaded] = useState(false)
   const [mediaError, setMediaError] = useState(false)
   const [mediaSrc, setMediaSrc] = useState('')
@@ -24,6 +26,14 @@ const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecure
   const touch = isTouchDevice()
 
   useEffect(() => {
+    // Only enable animations on capable devices (desktops, tablets,
+    // Android 12+). Everything else stays static.
+    if (supportsAnimatedBackgrounds()) setCanAnimate(true)
+  }, [])
+
+  useEffect(() => {
+    // Don't run any background logic on devices that can't handle it.
+    if (!canAnimate) return
     const mediaFiles = [
       'assets/images/backgrounds/cyberpunk_jdm_highway_1781544037954.png',
       'assets/images/backgrounds/cyberpunk_jdm_garage_1781544024595.png',
@@ -48,10 +58,10 @@ const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecure
     updateBackground()
     const intervalId = setInterval(updateBackground, 60000)
     return () => clearInterval(intervalId)
-  }, [])
+  }, [canAnimate])
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (!canAnimate || typeof window === 'undefined') return
     const enableMedia = () => setCanLoadMedia(true)
     if (document.readyState === 'complete') {
       const t = setTimeout(enableMedia, 2000)
@@ -59,10 +69,10 @@ const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecure
     }
     window.addEventListener('load', enableMedia)
     return () => window.removeEventListener('load', enableMedia)
-  }, [])
+  }, [canAnimate])
 
   useEffect(() => {
-    if (!selectedMedia || !canLoadMedia) return
+    if (!canAnimate || !selectedMedia || !canLoadMedia) return
     const src = getSecureAssetUrl('/' + selectedMedia)
     setMediaLoaded(false)
     setMediaError(false)
@@ -76,30 +86,25 @@ const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecure
       img.onerror = () => setMediaError(true)
       img.src = src
     }
-  }, [getSecureAssetUrl, selectedMedia, canLoadMedia])
+  }, [getSecureAssetUrl, selectedMedia, canLoadMedia, canAnimate])
+
+  // Don't render anything on devices that can't handle moving backgrounds.
+  // This comes after all hooks (useState/useRef/useEffect) so React's rules of
+  // hooks aren't violated.
+  if (!canAnimate) return null
 
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
-      <div className="absolute inset-0" style={{ background: '#0a0e14' }} />
-
-      {!mediaError && isVideo && mediaSrc && (
-        <video
-          ref={videoRef}
-          src={mediaSrc}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="none"
-          onLoadedData={() => setMediaLoaded(true)}
-          onError={() => setMediaError(true)}
-          className={'absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ' + (mediaLoaded ? 'opacity-100' : 'opacity-0')}
-          style={{
-            opacity: mediaLoaded ? (isDarkMode ? 0.4 : 0.6) : 0,
-            filter: isDarkMode ? 'brightness(0.8) contrast(1.3)' : 'brightness(1.2) contrast(1.1)',
-          }}
-        />
-      )}
+    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true" suppressHydrationWarning>
+   
+      <video
+        ref={videoRef}
+        src={mediaSrc}
+        className={'absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ' + (mediaLoaded ? 'opacity-100' : 'opacity-0')}
+        style={{
+          opacity: mediaLoaded ? (isDarkMode ? 0.4 : 0.6) : 0,
+          filter: isDarkMode ? 'brightness(0.8) contrast(1.3)' : 'brightness(1.2) contrast(1.1)',
+        }}
+      />
 
       {mediaLoaded && !mediaError && !isVideo && mediaSrc && (
         <div

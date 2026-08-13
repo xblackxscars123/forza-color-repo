@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import TokyoBackground from '@/components/backgrounds/TokyoBackground'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
 import Breadcrumbs from '@/components/layout/Breadcrumbs'
+import { useTheme } from '@/hooks/useTheme'
 
 
 interface Shape {
@@ -31,7 +32,7 @@ export default function LiveryHubPage() {
 }
 
 function LiveryHubPageInner() {
-  const [isDarkMode, _setIsDarkMode] = useState(true)
+  const { isDarkMode } = useTheme()
   const [liveryData, setLiveryData] = useState<LiveryData | null>(null)
   const [currentStep, setCurrentStep] = useState(0)
   const [isLoading, setIsLoading] = useState(false)

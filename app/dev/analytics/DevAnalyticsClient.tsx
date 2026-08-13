@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTheme } from '@/hooks/useTheme'
 
 interface ColorRanking {
   colorId: string
@@ -42,6 +43,12 @@ interface AnalyticsData {
 }
 
 export default function DevAnalyticsClient() {
+  const { isDarkMode } = useTheme()
+  const surface = isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
+  const textPrimary = isDarkMode ? 'text-gray-100' : 'text-gray-900'
+  const textSecondary = isDarkMode ? 'text-gray-300' : 'text-gray-600'
+  const textMuted = isDarkMode ? 'text-gray-400' : 'text-gray-500'
+
   const [devKey, setDevKey] = useState('')
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [data, setData] = useState<AnalyticsData | null>(null)
@@ -86,8 +93,8 @@ export default function DevAnalyticsClient() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen text-white flex items-center justify-center">
-        <div className="p-8 rounded-xl max-w-md w-full bamboo-surface-dark">
+      <div className={`min-h-screen ${textPrimary} flex items-center justify-center`}>
+        <div className={`p-8 rounded-xl max-w-md w-full ${surface}`}>
           <h1 className="text-2xl font-bold mb-6 text-center">🔐 Dev Analytics</h1>
           <p className="text-gray-400 text-sm mb-4 text-center">
             Enter your dev analytics key to access the dashboard
@@ -114,12 +121,12 @@ export default function DevAnalyticsClient() {
   }
 
   return (
-    <div className="min-h-screen text-white p-6">
+    <div className={`min-h-screen ${textPrimary} p-6`}>
       <div className="max-w-7xl mx-auto">
         <header className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold">📊 Favorites Analytics</h1>
-            <p className="text-gray-400 text-sm">
+            <p className={`${textMuted} text-sm`}>
               Secret dev dashboard • Last updated: {data?.generatedAt ? new Date(data.generatedAt).toLocaleString() : 'N/A'}
             </p>
           </div>
@@ -155,7 +162,7 @@ export default function DevAnalyticsClient() {
         </header>
 
         {error && (
-          <div className="rounded-lg p-4 mb-6 bamboo-surface-dark">
+          <div className={`rounded-lg p-4 mb-6 ${surface}`}>
             <p className="text-red-300">{error}</p>
           </div>
         )}
@@ -163,15 +170,15 @@ export default function DevAnalyticsClient() {
         {data && (
           <>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-              <StatCard title="Unique Sessions" value={data.stats.uniqueSessions || 0} />
-              <StatCard title="Unique Users" value={data.stats.uniqueUsers || 0} />
-              <StatCard title="Total Actions" value={data.stats.totalActions || 0} />
-              <StatCard title="Total Adds" value={data.stats.totalAdds || 0} color="green" />
-              <StatCard title="Total Removes" value={data.stats.totalRemoves || 0} color="red" />
+              <StatCard title="Unique Sessions" value={data.stats.uniqueSessions || 0} surface={surface} />
+              <StatCard title="Unique Users" value={data.stats.uniqueUsers || 0} surface={surface} />
+              <StatCard title="Total Actions" value={data.stats.totalActions || 0} surface={surface} />
+              <StatCard title="Total Adds" value={data.stats.totalAdds || 0} color="green" surface={surface} />
+              <StatCard title="Total Removes" value={data.stats.totalRemoves || 0} color="red" surface={surface} />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-              <div className="rounded-xl p-6 bamboo-surface-dark">
+              <div className={`rounded-xl p-6 ${surface}`}>
                 <h2 className="text-xl font-bold mb-4">🏆 Top Favorited Colors</h2>
                 <div className="space-y-3 max-h-96 overflow-y-auto">
                   {data.topColors.slice(0, 20).map((color, index) => (
@@ -203,7 +210,7 @@ export default function DevAnalyticsClient() {
                 </div>
               </div>
 
-              <div className="rounded-xl p-6 bamboo-surface-dark">
+              <div className={`rounded-xl p-6 ${surface}`}>
                 <h2 className="text-xl font-bold mb-4">📈 Daily Trend (Last 30 Days)</h2>
                 <div className="h-64 flex items-end gap-1">
                   {data.trendData.length > 0 ? (
@@ -222,7 +229,7 @@ export default function DevAnalyticsClient() {
                               background: 'linear-gradient(180deg, var(--bamboo-stalk) 0%, var(--bamboo-moss) 100%)',
                             }}
                           />
-                          <div className="absolute bottom-full mb-2 hidden group-hover:block text-xs p-2 rounded shadow-lg whitespace-nowrap z-10 bamboo-surface-dark">
+                          <div className={`absolute bottom-full mb-2 hidden group-hover:block text-xs p-2 rounded shadow-lg whitespace-nowrap z-10 ${surface}`}>
                             <div className="font-bold">{day.date}</div>
                             <div className="text-green-400">+{day.adds} adds</div>
                             <div className="text-red-400">-{day.removes} removes</div>
@@ -238,11 +245,11 @@ export default function DevAnalyticsClient() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="rounded-xl p-6 bamboo-surface-dark">
+              <div className={`rounded-xl p-6 ${surface}`}>
                 <h2 className="text-xl font-bold mb-4">🚗 Top Makes</h2>
                 <div className="space-y-2">
                   {data.topMakes.map((make, index) => (
-                    <div key={make.make} className="flex items-center justify-between p-2 rounded bamboo-surface-dark">
+                    <div key={make.make} className={`flex items-center justify-between p-2 rounded ${surface}`}>
                       <div className="flex items-center gap-2">
                         <span className="text-gray-500">{index + 1}.</span>
                         <span className="font-medium">{make.make}</span>
@@ -257,11 +264,11 @@ export default function DevAnalyticsClient() {
                 </div>
               </div>
 
-              <div className="rounded-xl p-6 bamboo-surface-dark">
+              <div className={`rounded-xl p-6 ${surface}`}>
                 <h2 className="text-xl font-bold mb-4">🎨 Top Color Types</h2>
                 <div className="space-y-2">
                   {data.topColorTypes.map((type, index) => (
-                    <div key={type.colorType} className="flex items-center justify-between p-2 rounded bamboo-surface-dark">
+                    <div key={type.colorType} className={`flex items-center justify-between p-2 rounded ${surface}`}>
                       <div className="flex items-center gap-2">
                         <span className="text-gray-500">{index + 1}.</span>
                         <span className="font-medium">{type.colorType || 'Unknown'}</span>
@@ -277,7 +284,7 @@ export default function DevAnalyticsClient() {
               </div>
             </div>
 
-            <div className="mt-8 rounded-xl p-6 bamboo-surface-dark">
+            <div className={`mt-8 rounded-xl p-6 ${surface}`}>
               <h2 className="text-xl font-bold mb-4">📋 Full Rankings</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -322,7 +329,7 @@ export default function DevAnalyticsClient() {
   )
 }
 
-function StatCard({ title, value, color = 'blue' }: { title: string; value: number; color?: string }) {
+function StatCard({ title, value, color = 'blue', surface }: { title: string; value: number; color?: string; surface: string }) {
   const colorClasses = {
     blue: 'text-[color:var(--bamboo-stalk)]',
     green: 'text-green-400',
@@ -330,7 +337,7 @@ function StatCard({ title, value, color = 'blue' }: { title: string; value: numb
   }
 
   return (
-    <div className="rounded-xl p-4 bamboo-surface-dark">
+    <div className={`rounded-xl p-4 ${surface}`}>
       <p className="text-gray-400 text-sm">{title}</p>
       <p className={`text-2xl font-bold ${colorClasses[color as keyof typeof colorClasses]}`}>
         {value.toLocaleString()}
@@ -338,3 +345,4 @@ function StatCard({ title, value, color = 'blue' }: { title: string; value: numb
     </div>
   )
 }
+

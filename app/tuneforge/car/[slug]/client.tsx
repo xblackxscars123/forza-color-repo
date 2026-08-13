@@ -1,12 +1,13 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CarStatsRadarChart } from '../../../components/CarStatsRadarChart'
 import { getCountryFlag, formatPrice } from '@/lib/utils/countryFlags'
 import TokyoBackground from '@/components/backgrounds/TokyoBackground'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
 import { TuningCalculator } from '@/lib/utils/tuning-calculator'
+import { useTheme } from '@/hooks/useTheme'
 
 interface Car {
   year: string
@@ -185,7 +186,7 @@ function AdvancedTuningControls({ tuneData, setTuneData, isDarkMode, drivetrain 
 
 export default function TuneCalcClient({ car }: { car: Car }) {
   const router = useRouter()
-  const [isDarkMode, setIsDarkMode] = useState(true)
+  const { isDarkMode } = useTheme()
   const [activeTab, setActiveTab] = useState('quick')
   const [tuneData, setTuneData] = useState<TuneData>({})
   const [isCalculating, setIsCalculating] = useState(false)
@@ -221,11 +222,6 @@ export default function TuneCalcClient({ car }: { car: Car }) {
   const [submitCode, setSubmitCode] = useState('')
   const [submitDiscipline, setSubmitDiscipline] = useState('Road Racing')
   const [isSubmitting, setIsSubmitting] = useState(false)
-
-  useEffect(() => {
-    const saved = localStorage.getItem('theme')
-    if (saved) setIsDarkMode(saved === 'dark')
-  }, [])
 
   const calculateTune = () => {
     setIsCalculating(true)

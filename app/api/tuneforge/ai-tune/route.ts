@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { withRateLimit } from '@/lib/utils/rateLimit'
+import { getAiRateLimiter } from '@/lib/utils/aiRateLimiter'
+import { generateFallbackResponse } from '@/lib/utils/aiTuningFallback'
 
 const SYSTEM_PROMPT = `You are an expert Forza Horizon 5 tuning engineer. You give specific, numeric tune setups based on the car and the player's goal. You know every tuning parameter in FH5 inside out.
 
@@ -104,7 +107,7 @@ Tire: F 30 PSI / R 22 PSI | Camber: F −3.5° / R −1.2° | Toe: F −0.5° / 
 ARB: F 26 / R 10 | Springs: F 135 / R 90 lbf/in | Height: F 4.8 / R 5.2 cm
 Rebound: F 9 / R 7 | Bump: F 6 / R 5 | Diff Accel: 18% / Decel: 8% | Brake: 46%
 
-### Track/Circuit  
+### Track/Circuit
 Tire: F 28 PSI / R 27 PSI | Camber: F −2.8° / R −2.2° | Toe: F −0.1° / R +0.1°
 ARB: F 42 / R 46 | Springs: F 205 / R 185 lbf/in | Height: F 5.0 / R 5.5 cm
 Rebound: F 13 / R 11 | Bump: F 8 / R 7 | Diff Accel: 55% / Decel: 25% | Brake: 50%
@@ -149,7 +152,7 @@ When a user asks for a tune, structure your response as:
 - Rear pressure: X PSI
 
 **📐 Alignment**
-- Front camber: X°  
+- Front camber: X°
 - Rear camber: X°
 - Front toe: X°
 - Rear toe: X°
@@ -160,43 +163,34 @@ When a user asks for a tune, structure your response as:
 - Rear springs: X lbf/in
 - Front ride height: X cm
 - Rear ride height: X cm
-- Front ARB: X
-- Rear ARB: X
 
-**〰️ Damping**
-- Front rebound: X | Rear rebound: X
-- Front bump: X | Rear bump: X
+**🔄 Damping**
+- Front rebound: X
+- Rear rebound: X
+- Front bump: X
+- Rear bump: X
 
-**🔀 Differential**
-- Rear accel: X% | Rear decel: X%
-[For AWD: Front accel: X% | Front decel: X% | Centre: X%]
+**⚙️ Differential**
+- Rear accel: X%
+- Rear decel: X%
+- (AWD) Front accel: X%
+- (AWD) Center diff: X%
+
+**🎛️ Gearing**
+- Final drive: X.XX
+
+**🌪️ Aero**
+- Front: X kg
+- Rear: X kg
 
 **🛑 Brakes**
-- Balance: X% | Pressure: X%
+- Balance: X% (front)
+- Pressure: X%
 
-**💨 Aero** (if applicable)
-- Front: X kg | Rear: X kg
+Give only numbers they can enter straight into the game.`
 
-**⚙️ Gearing** (rough guidance)
-- Final drive: X
-[Key gear ratios if relevant]
-
-**💡 Driving tips:**
-1. [Tip 1]
-2. [Tip 2]
-3. [Tip 3]
-
-Always give SPECIFIC NUMERIC VALUES. Adjust for the car's drivetrain, weight, power class, and the player's stated goal. If they don't specify car yet, ask. Be direct and confident — players want numbers they can enter straight into the game.`
-
-export async function POST(req: NextRequest) {
+async function aiTuneHandler(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY
-
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: 'Gemini API key not configured. Set GEMINI_API_KEY in your environment variables.' },
-      { status: 500 }
-    )
-  }
 
   let body: {
     userGoal: string
@@ -221,84 +215,94 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required fields: userGoal and carInfo' }, { status: 400 })
   }
 
-  const carContext = [
-    `Car: ${carInfo}`,
-    drivetrain && `Drivetrain: ${drivetrain}`,
-    weight && `Weight: ~${weight} kg`,
-    power && `Power: ~${power} hp`,
-    piClass && piValue && `PI Class: ${piClass} ${piValue}`,
-    currentTune && Object.keys(currentTune).length > 0
-      ? `Current calculated tune base: ${JSON.stringify(currentTune)}`
-      : null,
-  ]
-    .filter(Boolean)
-    .join('\n')
-
-  const userMessage = `${carContext}\n\nPlayer request: ${userGoal}`
-
-  const geminiBody = {
-    system_instruction: {
-      parts: [{ text: SYSTEM_PROMPT }],
-    },
-    contents: [
-      {
-        parts: [{ text: userMessage }],
-        role: 'user',
-      },
-    ],
-    generationConfig: {
-      temperature: 0.7,
-      topP: 0.95,
-      maxOutputTokens: 2048,
-    },
+  const fallbackInput = {
+    userGoal: userGoal.trim(),
+    carInfo: carInfo.trim(),
+    drivetrain,
+    weight,
+    power,
+    piClass,
+    piValue,
+    currentTune,
   }
+
+  // If no API key, skip straight to the deterministic fallback so it never fails.
+  if (!apiKey) {
+    return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+  }
+
+  const limiter = getAiRateLimiter()
+  let retryAfterMs: number | undefined
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(geminiBody),
-      }
-    )
+    const permit = await limiter.acquire(retryAfterMs)
+    if (!permit.proceed) {
+      return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+    }
 
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error('Gemini API error:', response.status, errorText)
+    if (permit.delayMs && permit.delayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, permit.delayMs))
+    }
 
-      if (response.status === 400) {
-        return NextResponse.json({ error: 'Invalid request to AI service' }, { status: 400 })
-      }
-      if (response.status === 403) {
-        return NextResponse.json(
-          { error: 'Gemini API key is invalid or lacks permissions' },
-          { status: 403 }
-        )
-      }
-      if (response.status === 429) {
-        return NextResponse.json(
-          { error: 'AI service rate limit reached. Please wait a moment and try again.' },
-          { status: 429 }
-        )
+    try {
+      const geminiBody = {
+        system_instruction: {
+          parts: [{ text: SYSTEM_PROMPT }],
+        },
+        contents: [
+          {
+            parts: [{ text: `${carInfo}\n\n${userGoal}` }],
+            role: 'user',
+          },
+        ],
+        generationConfig: {
+          temperature: 0.7,
+          topP: 0.95,
+          maxOutputTokens: 2048,
+        },
       }
 
-      return NextResponse.json(
-        { error: `AI service error (${response.status})` },
-        { status: response.status }
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(geminiBody),
+        },
       )
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('Gemini API error:', response.status, errorText)
+
+        if (response.status === 429) {
+          const retryMatch = errorText.match(/"retry_after_seconds"\s*:\s*(\d+)/i)
+          const retrySeconds = retryMatch ? parseInt(retryMatch[1], 10) : 30
+          retryAfterMs = Math.min(retrySeconds * 1000, 60_000)
+
+          limiter.markRateLimited(retryAfterMs)
+          return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+        }
+
+        // Other non-ok responses fall back instead of surfacing an error
+        return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+      }
+
+      const data = await response.json()
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
+
+      if (!text) {
+        return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+      }
+
+      return NextResponse.json({ response: text })
+    } finally {
+      limiter.release()
     }
-
-    const data = await response.json()
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
-
-    if (!text) {
-      return NextResponse.json({ error: 'No response generated by AI' }, { status: 500 })
-    }
-
-    return NextResponse.json({ response: text })
-  } catch (err) {
-    console.error('Error calling Gemini:', err)
-    return NextResponse.json({ error: 'Failed to connect to AI service' }, { status: 500 })
+  } catch {
+    return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
   }
 }
+
+export const POST = withRateLimit(aiTuneHandler as any) as any
+

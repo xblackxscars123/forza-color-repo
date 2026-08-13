@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 
 
@@ -8,6 +8,7 @@ import { Car } from '@/types/car'
 import { countryFlags } from '@/lib/utils/countryFlags'
 import Breadcrumbs from '@/components/layout/Breadcrumbs'
 import GamingErrorBoundary from '@/components/error/GamingErrorBoundary'
+import { useTheme } from '@/hooks/useTheme'
 
 const PI_CLASS_COLORS: Record<string, string> = {
   D: 'bg-gray-500 text-white',
@@ -92,14 +93,14 @@ function CarCard({ car, isDarkMode }: { car: Car; isDarkMode: boolean }) {
         href={`/tuneforge?car=${encodeURIComponent(`${car.manufacturer} ${car.model}`)}`}
         className="mt-1 text-center text-xs font-semibold py-1.5 rounded-lg bamboo-button transition-all"
       >
-        🔧 Tune this car
+        ðŸ”§ Tune this car
       </a>
     </div>
   )
 }
 
 export default function GaragePage() {
-  const [isDarkMode, setIsDarkMode] = useState(true)
+  const { isDarkMode } = useTheme()
   const [cars, setCars] = useState<Car[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -110,11 +111,6 @@ export default function GaragePage() {
   const [filterType, setFilterType] = useState('')
   const [filterRarity, setFilterRarity] = useState('')
   const [sortBy, setSortBy] = useState<string>('manufacturer')
-
-  useEffect(() => {
-    const saved = localStorage.getItem('theme')
-    setIsDarkMode(saved !== 'light')
-  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -191,7 +187,7 @@ export default function GaragePage() {
         isDarkMode ? 'bg-gray-900/95 backdrop-blur border-gray-700' : 'bg-white/95 backdrop-blur border-gray-200'
       }`}>
         <a href="/" className="text-gray-400 hover:text-white transition-colors shrink-0">← Back</a>
-        <span className="text-2xl">🏎️</span>
+        <span className="text-2xl">ðŸŽï¸</span>
         <div>
           <h1 className="font-bold text-lg leading-tight">FH5 Car Database</h1>
           <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -202,7 +198,7 @@ export default function GaragePage() {
           href="/tuneforge"
           className="ml-auto shrink-0 bamboo-button text-sm px-3 py-1.5 rounded-lg font-semibold"
         >
-          🔧 Open TuneForge
+          ðŸ”§ Open TuneForge
         </a>
       </div>
 
@@ -266,8 +262,8 @@ export default function GaragePage() {
         {/* Loading */}
         {loading && (
           <div className="flex items-center justify-center py-20 gap-3 text-gray-400">
-            <span className="animate-spin text-2xl">⟳</span>
-            <span>Loading car database…</span>
+            <span className="animate-spin text-2xl">âŸ³</span>
+            <span>Loading car databaseâ€¦</span>
           </div>
         )}
 
@@ -293,3 +289,4 @@ export default function GaragePage() {
     </GamingErrorBoundary>
   )
 }
+

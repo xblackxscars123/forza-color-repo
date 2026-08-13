@@ -34,8 +34,18 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
         >
           <span className="text-xl">{isDarkMode ? '☀️' : '🌙'}</span>
         </Button>
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tight animate-fade-in-up px-6 py-4 rounded-lg inline-block bamboo-surface-dark font-heading">
-          <span className="text-[color:var(--bamboo-stalk)]">Forza Paint Repo</span>
+        <h1 className="text-4xl md:text-6xl font-bold tracking-tight animate-fade-in-up px-6 py-4 rounded-lg inline-block bamboo-surface-dark font-heading relative">
+          <span className="iridescent-text">Forza Paint Repo</span>
+          <span
+            className="sparkle-overlay absolute inset-0 pointer-events-none"
+            aria-hidden="true"
+          >
+            <span className="sparkle-dot s1" />
+            <span className="sparkle-dot s2" />
+            <span className="sparkle-dot s3" />
+            <span className="sparkle-dot s4" />
+            <span className="sparkle-dot s5" />
+          </span>
         </h1>
         <p className={`mt-2 text-sm font-medium max-w-full mx-auto px-4 break-words ${isDarkMode ? 'text-[color:var(--bamboo-ink-secondary)]' : 'text-gray-600'}`}>
           Made with love by ResiRonin with credits to the legends at GTPLANET
@@ -65,7 +75,7 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
             size="responsive"
             className="hover-lift hidden sm:inline-flex"
           >
-            📖 How to Use
+            📖 Paint & Tune Guide
           </Button>
           <Button
             as="a"
@@ -155,7 +165,7 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
                   role="menuitem"
                   className="px-4 py-2 hover:bg-white/10 transition-colors text-sm text-left sm:hidden"
                 >
-                  📖 How to Use
+                  📖 Paint & Tune Guide
                 </a>
                 <a
                   onClick={() => setMoreOpen(false)}

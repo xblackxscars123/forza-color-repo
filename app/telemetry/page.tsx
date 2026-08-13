@@ -4,10 +4,11 @@
 
 
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import TelemetryDashboard from '@/components/telemetry/TelemetryDashboard'
 import TokyoBackground from '@/components/backgrounds/TokyoBackground'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
+import { useTheme } from '@/hooks/useTheme'
 
 type PortCheckStatus = 'idle' | 'checking' | 'open' | 'closed'
 
@@ -22,13 +23,8 @@ export default function TelemetryPage() {
 }
 
 function TelemetryPageInner() {
-  const [isDarkMode, setIsDarkMode] = useState(true)
+  const { isDarkMode } = useTheme()
   const [portStatus, setPortStatus] = useState<PortCheckStatus>('idle')
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme')
-    setIsDarkMode(savedTheme !== 'light')
-  }, [])
 
   function checkBridgePort() {
     setPortStatus('checking')

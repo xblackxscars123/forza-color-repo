@@ -165,6 +165,43 @@ Saves a tune to the Turso database.
 ### `GET /api/tuneforge/database`
 Development/admin database accessor.
 
+### `POST /api/tuneforge/ai-tune`
+Generates a tuning recommendation. Returns `{ response: string }` with Markdown.
+
+```ts
+// Request
+{
+  userGoal: string,
+  carInfo: string,
+  drivetrain?: 'RWD' | 'FWD' | 'AWD',
+  weight?: number,        // kg
+  power?: number,         // hp
+  piClass?: string,
+  piValue?: number,
+  currentTune?: Record<string, number>,
+}
+
+// Response
+{ response: string }
+```
+
+Behavior:
+- Primary: calls the configured free-tier LLM (Gemini) through an application-level
+  limiter+queue to stay inside free quota.
+- Fallback: if the LLM is unavailable, rate-limited, or returns an error, generates
+  a deterministic physics-based tune using the built-in `TuningCalculator` and
+  still returns HTTP 200 `{ response }`.
+- Abuse: wrapped with per-IP sliding-window rate limiting.
+
+### AI Tuning Assistant env vars
+
+| Env var | Purpose | Default |
+|---------|---------|---------|
+| `GEMINI_API_KEY` or `NEXT_PUBLIC_GEMINI_API_KEY` | Gemini free-tier key | required for LLM path |
+| `AI_MAX_CONCURRENCY` | Max simultaneous AI calls | `1` |
+| `AI_REQUESTS_PER_MINUTE` | Max AI calls per 60s window | `6` |
+| `AI_QUEUE_MAX` | Max queued AI requests | `20` |
+
 ---
 
 ## Components
@@ -219,4 +256,41 @@ npx tsc --noEmit
 The calculator is plain JavaScript (no TypeScript compilation needed). The page is
 TypeScript strict-mode. After editing `tuning-calculator.js`, run `npm run build` to
 confirm no type errors surfaced through the import.
+
+### AI tuning limiter files
+
+- `lib/utils/aiRateLimiter.ts` — concurrency + per-minute token bucket + FIFO queue
+- `lib/utils/aiTuningFallback.ts` — deterministic physics-based fallback generator
+
+---
+
+## Car database integration
+
+The TuneForge UI (the Tunelab-style builder in `app/tuneforge/page.tsx`) is wired to the
+real **902-car database** served by `GET /api/tuneforge/cars`, which enriches
+`app/data/cars-optimized.json` with real physical specs from
+`app/data/master_database.json` (weight, drivetrain, PI).
+
+- The **Car Garage gallery** (`CarListPanel`) loads `/api/tuneforge/cars` and maps the
+  Forza-repo field names (`manufacturer`, `pi.class/value`, `drivetrain`, `weight`,
+  `frontPct`, …) into the builder’s shape, with safe weight/drivetrain/horsepower
+  estimates for the ~450 cars the master database doesn’t cover.
+- Picking a car populates the tune inputs with its **real values** — year, PI, class,
+  drivetrain, weight (kg⇄lbs), front weight distribution, and horsepower-derived engine
+  specs — instead of the old 1500 kg / RWD defaults.
+- The manual make/model path (`InputScreen`) also sources its pickers from the same
+  database when available (falling back to the embedded seed list offline).
+
+## Tune validity
+
+Every value a tune emits is guaranteed to be enterable in-game. `lib/utils/tuneLimits.ts`
+defines the canonical FH5 slider ranges, and:
+
+- `clampTuneRecord` is applied to every output of the shared `TuningCalculator` facade
+  (`lib/utils/tuning-calculator.js`), which backs the car-detail page and the AI fallback.
+- The builder’s `calcTune` clamps the values that physics can push out of range (spring
+  rates, ride height, caster, tire pressure, brake pressure).
+
+Regression coverage: `tests/lib/tuneTuning.test.ts` (unit + validity across cars × tune
+types) and `tests/tuneforge.spec.ts` (Playwright — real-DB gallery, search, generate).
 

@@ -134,6 +134,17 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <head>
+        {/* Apply the persisted night/day theme before the first paint so the
+            CSS variables and Tailwind `dark:` variants are correct from the
+            very first render (prevents layout/color flash). Inline so it runs
+            before styles are parsed. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function(){try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark')}else if(t==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.toggle('dark',window.matchMedia('(prefers-color-scheme: dark)').matches)}})();
+            `,
+          }}
+        />
         <meta name="theme-color" content="#0A0E17" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         <meta

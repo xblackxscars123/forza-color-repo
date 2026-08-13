@@ -3,21 +3,17 @@
 
 
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import TokyoBackground from '@/components/backgrounds/TokyoBackground'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
+import { useTheme } from '@/hooks/useTheme'
 
 export default function About() {
-  const [isDarkMode, setIsDarkMode] = useState(true)
+  const { isDarkMode } = useTheme()
   // 🌿 secret: click the title 4 times to reveal the stash
   const [blazeCount, setBlazeCount] = useState(0)
   const [showStash, setShowStash] = useState(false)
   const blazeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme')
-    setIsDarkMode(savedTheme !== 'light')
-  }, [])
 
   const handleTitleClick = () => {
     const next = blazeCount + 1

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useMemo, useState, useEffect } from 'react'
+import { supportsAnimatedBackgrounds } from '@/lib/utils/deviceCapabilities'
 
 interface CreditsBackgroundProps {
   isDarkMode: boolean
@@ -8,9 +9,14 @@ interface CreditsBackgroundProps {
 
 const CreditsBackground: React.FC<CreditsBackgroundProps> = ({ isDarkMode }) => {
   const [isClient, setIsClient] = useState(false)
+  const [canAnimate, setCanAnimate] = useState(false)
 
   useEffect(() => {
     setIsClient(true)
+    // Only show the drifting credits animation on capable devices (desktops,
+    // tablets, Android 12+). Low-end devices skip it entirely.
+    if (!supportsAnimatedBackgrounds()) return
+    setCanAnimate(true)
   }, [])
 
   const credits = [
@@ -41,7 +47,7 @@ const CreditsBackground: React.FC<CreditsBackgroundProps> = ({ isDarkMode }) => 
     })
   }, [])
 
-  if (!isClient) return null
+  if (!isClient || !canAnimate) return null
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" suppressHydrationWarning>

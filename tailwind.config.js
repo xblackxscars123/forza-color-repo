@@ -5,6 +5,10 @@ module.exports = {
     './components/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
+  // Night/day mode is driven by the `.dark` class on <html> (toggled in JS)
+  // instead of the OS `prefers-color-scheme` media query, so the manual
+  // toggle actually controls the `dark:` variants.
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {

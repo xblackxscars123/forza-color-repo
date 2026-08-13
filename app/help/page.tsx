@@ -3,17 +3,12 @@
 
 
 
-import { useState, useEffect } from 'react'
+import { useTheme } from '@/hooks/useTheme'
 import TokyoBackground from '@/components/backgrounds/TokyoBackground'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
 
 export default function Help() {
-  const [isDarkMode, setIsDarkMode] = useState(true)
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme')
-    setIsDarkMode(savedTheme !== 'light')
-  }, [])
+  const { isDarkMode } = useTheme()
 
   return (
     <div

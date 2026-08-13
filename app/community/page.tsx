@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { useTheme } from '@/hooks/useTheme'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import PostModal from '@/components/color/PostModal'
@@ -44,7 +45,7 @@ export default function CommunityPage() {
 }
 
 function CommunityPageInner() {
-  const [isDarkMode, setIsDarkMode] = useState(true)
+  const { isDarkMode, toggleTheme } = useTheme()
   const [activeTab, setActiveTab] = useState<'feed' | 'tunebot'>('tunebot')
   const [posts, setPosts] = useState<Post[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -221,7 +222,7 @@ function CommunityPageInner() {
 
   return (
     <div className={containerClasses}>
-      <Header isDarkMode={isDarkMode} onToggleTheme={() => setIsDarkMode(!isDarkMode)} />
+      <Header isDarkMode={isDarkMode} onToggleTheme={toggleTheme} />
 
       {/* Dynamic Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-20">

@@ -6,16 +6,38 @@ export async function GET() {
   try {
     const filePath = join(process.cwd(), 'public', 'carColors.json')
     if (!existsSync(filePath)) {
-      return NextResponse.json({ count: 0 }, { status: 200 })
+      return NextResponse.json(
+        { count: 0, manufacturerCount: 0, typeCount: 0 },
+        { status: 200 }
+      )
     }
 
-    // Read just enough to count array entries without full parse
     const raw = readFileSync(filePath, 'utf8')
     const data = JSON.parse(raw)
-    const count = Array.isArray(data) ? data.length : 0
+    if (!Array.isArray(data)) {
+      return NextResponse.json(
+        { count: 0, manufacturerCount: 0, typeCount: 0 },
+        { status: 200 }
+      )
+    }
+
+    const count = data.length
+    const manufacturers = new Set<string>()
+    const types = new Set<string>()
+    for (let i = 0; i < data.length; i++) {
+      const entry = data[i] as Record<string, unknown>
+      const make = String(entry.make ?? entry.manufacturer ?? '').trim()
+      if (make) manufacturers.add(make)
+      const rawType = String(entry.colorType ?? entry.paintType ?? entry.paint_type ?? '').trim()
+      if (rawType) types.add(rawType)
+    }
 
     return NextResponse.json(
-      { count },
+      {
+        count,
+        manufacturerCount: manufacturers.size,
+        typeCount: types.size,
+      },
       {
         status: 200,
         headers: {
@@ -25,6 +47,9 @@ export async function GET() {
       }
     )
   } catch {
-    return NextResponse.json({ count: 0 }, { status: 200 })
+    return NextResponse.json(
+      { count: 0, manufacturerCount: 0, typeCount: 0 },
+      { status: 200 }
+    )
   }
 }

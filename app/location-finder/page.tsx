@@ -1,17 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import TokyoBackground from '@/components/backgrounds/TokyoBackground'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
+import { useTheme } from '@/hooks/useTheme'
 
 export default function LocationFinderPage() {
-  const [isDarkMode, setIsDarkMode] = useState(true)
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme')
-    setIsDarkMode(savedTheme !== 'light')
-  }, [])
+  const { isDarkMode } = useTheme()
 
   return (
     <div className={`min-h-screen ${isDarkMode ? 'text-gray-100' : 'text-gray-800'}`}>
@@ -45,14 +40,13 @@ export default function LocationFinderPage() {
 
         {/* Map embed */}
         <div
-          className={`rounded-xl overflow-hidden border ${
+          className={`rounded-xl overflow-hidden border h-[300px] sm:h-[400px] md:h-[500px] ${
             isDarkMode ? 'border-gray-700' : 'border-gray-200'
           }`}
-          style={{ position: 'relative', width: '100%', height: '500px' }}
         >
           <iframe
             src="https://mapgenie.io/forza-horizon-6/maps/japan?embed=light"
-            height="500"
+            height="100%"
             style={{ position: 'relative', width: '100%', border: 'none' }}
             title="Forza Horizon 6 Japan Map"
             allowFullScreen

@@ -6,6 +6,7 @@ import { countryFlags } from '@/lib/utils/countryFlags'
 import Breadcrumbs from '@/components/layout/Breadcrumbs'
 import GamingErrorBoundary from '@/components/error/GamingErrorBoundary'
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import { useTheme } from '@/hooks/useTheme'
 
 const PI_CLASS_COLORS: Record<string, string> = {
   D: 'bg-gray-500 text-white',
@@ -29,7 +30,7 @@ const RARITY_COLORS: Record<string, string> = {
 export default function GarageClient() {
   const [cars, setCars] = useState<Car[]>([])
   const [loading, setLoading] = useState(true)
-  const [isDarkMode, _setIsDarkMode] = useState(true)
+  const { isDarkMode } = useTheme()
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedMake, setSelectedMake] = useState<string>('')
   const [selectedClass, setSelectedClass] = useState<string>('')

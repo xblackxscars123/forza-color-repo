@@ -18,9 +18,30 @@ function getColorCount(): number {
   }
 }
 
+function getManufacturerCount(): number {
+  try {
+    const filePath = join(process.cwd(), 'public', 'carColors.json')
+    if (!existsSync(filePath)) return 0
+    const raw = readFileSync(filePath, 'utf8')
+    const data = JSON.parse(raw)
+    if (!Array.isArray(data)) return 0
+    const manufacturers = new Set<string>()
+    for (let i = 0; i < data.length; i++) {
+      const entry = data[i] as Record<string, unknown>
+      const make = String(entry.make ?? entry.manufacturer ?? '').trim()
+      if (make) manufacturers.add(make)
+    }
+    return manufacturers.size
+  } catch {
+    return 0
+  }
+}
+
 export default function HomePage() {
   const colorCount = getColorCount()
   const formattedCount = colorCount.toLocaleString()
+  const manufacturerCount = getManufacturerCount()
+  const formattedManufacturerCount = manufacturerCount.toLocaleString()
 
   return (
     <>
@@ -37,7 +58,7 @@ export default function HomePage() {
         <h1>Forza Horizon 5 Paint Color Database — {formattedCount} Colors</h1>
         <p>
           The most complete Forza color reference available. Search {formattedCount} official paint
-          codes from Forza Horizon 5, Forza Motorsport, and 275+ real-world manufacturers.
+          codes from Forza Horizon 5, Forza Motorsport, and {formattedManufacturerCount}+ real-world manufacturers.
           Find HSB values, compare metallic and metal flake paints, and copy color codes
           directly into the Forza paint shop.
         </p>

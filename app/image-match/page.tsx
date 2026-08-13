@@ -8,6 +8,7 @@ import ImageColorExtractor from '@/components/color/ImageColorExtractor'
 import Breadcrumbs from '@/components/layout/Breadcrumbs'
 import { getColorData } from '@/lib/services/colorDataLazy'
 import { ForzaColorMatch, CarColor, ExtractedColor } from '@/types'
+import { useTheme } from '@/hooks/useTheme'
 
 interface SavedScan {
   id: string
@@ -31,6 +32,7 @@ export default function ImageMatchPage() {
 }
 
 function ImageMatchPageInner() {
+  const { isDarkMode } = useTheme()
   const [colors, setColors] = useState<CarColor[]>([])
   const [matches, setMatches] = useState<ForzaColorMatch[]>([])
   const [extracted, setExtracted] = useState<ExtractedColor[]>([])
@@ -122,15 +124,15 @@ function ImageMatchPageInner() {
   }
 
   return (
-    <div className="min-h-screen text-white p-6">
+    <div className={`min-h-screen ${isDarkMode ? 'text-white' : 'text-gray-900'} p-6`}>
       <div className="max-w-6xl mx-auto">
-        <Breadcrumbs isDarkMode={true} />
+        <Breadcrumbs isDarkMode={isDarkMode} />
 
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-4xl font-bold mb-2">🎨 Image-to-Paint Matcher</h1>
-            <p className="text-gray-300">
+            <p className={`${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
               Upload a photo to extract colors and find matching Forza paints
             </p>
           </div>
@@ -158,13 +160,13 @@ function ImageMatchPageInner() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Uploader */}
           <div className="lg:col-span-2">
-            <div className="rounded-xl p-6 shadow-2xl bamboo-surface-dark">
+            <div className={`rounded-xl p-6 shadow-2xl ${isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'}`}>
               <ImageColorExtractor
                 colors={colors}
                 onColorsExtracted={setExtracted}
                 onColorsFound={setMatches}
                 onColorSelect={setSelected}
-                isDarkMode={true}
+                isDarkMode={isDarkMode}
                 showTutorial={false}
                 onImageUpload={handleImageUpload}
               />
@@ -172,13 +174,13 @@ function ImageMatchPageInner() {
 
             {/* Matches */}
             {matches.length > 0 && (
-              <div className="mt-6 rounded-xl p-6 shadow-2xl bamboo-surface-dark">
+              <div className={`mt-6 rounded-xl p-6 shadow-2xl ${isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'}`}>
                 <h2 className="text-2xl font-bold mb-4">🎯 Suggested Paints</h2>
                 <div className="space-y-3">
                   {matches.slice(0, 10).map((m, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center gap-4 p-3 rounded-lg transition-colors cursor-pointer bamboo-surface-dark hover:opacity-95"
+                      className={`flex items-center gap-4 p-3 rounded-lg transition-colors cursor-pointer ${isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'} hover:opacity-95`}
                       onClick={() => setSelected(m.forza)}
                     >
                       <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center font-bold">

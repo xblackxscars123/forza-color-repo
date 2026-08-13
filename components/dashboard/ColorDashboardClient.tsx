@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import { useTheme } from '@/hooks/useTheme'
 import { motion } from 'framer-motion'
 import dynamic from 'next/dynamic'
 import { CarColor, DeviceInfo, ExtractedColor } from '@/types'
@@ -24,7 +25,7 @@ import { useOfflineStorage } from '@/hooks/useOfflineStorage'
 import { useDeviceDetection } from '@/hooks/useDeviceDetection'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
 import { orderColorsForDisplay } from '@/lib/utils/colorListOrder'
-import { loadCarColorsLazy, loadCarColorsProgressive } from '@/lib/services/colorDataStreaming'
+import { loadCarColorsProgressive, getColorStats } from '@/lib/services/colorDataStreaming'
 
 import ProgressiveLoader from '@/components/system/ProgressiveLoader'
 import GamingErrorBoundary from '@/components/error/GamingErrorBoundary'
@@ -74,7 +75,7 @@ export default function ColorDashboardClient() {
   const [colorHistory, setColorHistory] = useState<string[]>([])
   const [selectedHSBColor, setSelectedHSBColor] = useState<CarColor | null>(null)
   const [isOnline, setIsOnline] = useState(true)
-  const [isDarkMode, setIsDarkMode] = useState(true)
+  const { isDarkMode, toggleTheme } = useTheme()
   const [extractedColors, setExtractedColors] = useState<ExtractedColor[]>([])
   const [harmonyColors, setHarmonyColors] = useState<CarColor[]>([])
   const [harmonyMode, setHarmonyMode] = useState('')
@@ -87,6 +88,13 @@ export default function ColorDashboardClient() {
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false)
   const [showInsightsPanel, setShowInsightsPanel] = useState(false)
   const deviceInfo: DeviceInfo = useDeviceDetection()
+
+  const [stats, setStats] = useState<{
+    count: number
+    manufacturerCount: number
+    typeCount: number
+  } | null>(null)
+  const [allManufacturers, setAllManufacturers] = useState<string[]>([])
 
   const { track } = useAnalytics()
   usePerformance()
@@ -204,17 +212,18 @@ export default function ColorDashboardClient() {
           return
         }
 
-        // Lazy load: fetch first chunk only
-        setLoadingProgress(10)
-        const { colors: firstChunk, total } = await loadCarColorsLazy(0, 500)
+        // Load the FULL dataset in one go — the grids handle their own
+        // pagination/virtualization, so chunking here only broke search,
+        // counts, and the manufacturer list.
+        setLoadingProgress(15)
+        const { all: allColorsLoaded } = await loadCarColorsProgressive()
 
-        setLoadingProgress(60)
-        setColors(firstChunk)
-        setAllColors(firstChunk)
-        setTotalColors(total)
+        setAllColors(allColorsLoaded)
+        setColors(allColorsLoaded)
+        setTotalColors(allColorsLoaded.length)
 
-        // Cache initial chunk for faster repeat visits
-        cache.set('color-data', firstChunk, 10 * 60 * 1000)
+        // Cache the full dataset for fast repeat visits.
+        cache.set('color-data', allColorsLoaded, 10 * 60 * 1000)
 
         setLoadingProgress(100)
         setLoading(false)
@@ -231,6 +240,23 @@ export default function ColorDashboardClient() {
 
     loadColors()
   }, []) // Run only on mount
+
+  useEffect(() => {
+    getColorStats().then(setStats).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/manufacturers', { next: { revalidate: 86400 } })
+      .then(res => res.ok ? res.json() : Promise.reject())
+      .then((data: { manufacturers: string[] }) => {
+        if (!cancelled && Array.isArray(data.manufacturers)) {
+          setAllManufacturers(data.manufacturers)
+        }
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
 
   // Fallback timeout — uses ref to avoid stale closure re-runs
   const hasLoadedRef = useRef(false)
@@ -251,9 +277,10 @@ export default function ColorDashboardClient() {
 
   // Memoized data for performance
   const makes = useMemo(() => {
+    if (allManufacturers.length > 0) return allManufacturers
     if (!allColors || !Array.isArray(allColors)) return []
     return Array.from(new Set(allColors.map(c => c.make))).sort()
-  }, [allColors])
+  }, [allColors, allManufacturers])
 
   const colorTypes = useMemo(() => {
     if (!allColors || !Array.isArray(allColors)) return []
@@ -262,18 +289,8 @@ export default function ColorDashboardClient() {
     ).sort()
   }, [allColors])
 
-  // Lazy load more colors when scrolling or interacting
-  const loadMoreColors = useCallback(async () => {
-    if (colors.length >= totalColors) return
-
-    try {
-      const { colors: moreColors } = await loadCarColorsLazy(colors.length, 200)
-      setColors(prev => [...prev, ...moreColors])
-      setAllColors(prev => [...prev, ...moreColors])
-    } catch (err) {
-      // Silently fail lazy loads to not disrupt UX
-    }
-  }, [colors.length, totalColors])
+  // The full dataset is loaded up-front — the grids handle their own
+  // pagination/virtualization, so there is no chunked lazy loading here.
 
   // Load favorites from IndexedDB with localStorage fallback
   useEffect(() => {
@@ -500,7 +517,10 @@ export default function ColorDashboardClient() {
     <>
       <GamingErrorBoundary>
         <GamingSEO isDarkMode={isDarkMode} deviceInfo={deviceInfo} />
-        <ForzaColorSheetSEO colorCount={allColors.length} manufacturerCount={makes.length} />
+        <ForzaColorSheetSEO
+          colorCount={stats?.count ?? allColors.length}
+          manufacturerCount={stats?.manufacturerCount ?? makes.length}
+        />
         <MobileGamingOptimizer deviceInfo={deviceInfo} />
       </GamingErrorBoundary>
       <TokyoBackground isDarkMode={isDarkMode} getSecureAssetUrl={getSecureAssetUrl} />
@@ -515,7 +535,7 @@ export default function ColorDashboardClient() {
           isDarkMode ? 'text-white' : 'text-gray-900'
         }`}
       >
-        <Header isDarkMode={isDarkMode} onToggleTheme={() => setIsDarkMode(!isDarkMode)} />
+        <Header isDarkMode={isDarkMode} onToggleTheme={toggleTheme} />
 
         <OfflineIndicator isOnline={isOnline} />
 
@@ -547,20 +567,20 @@ export default function ColorDashboardClient() {
                 <div className="mb-6">
                   <h2 className="text-2xl md:text-3xl font-heading font-bold tracking-tight mb-2">
                     <span className="text-[color:var(--bamboo-stalk)]">
-                      {allColors.length > 0
-                        ? `${allColors.length.toLocaleString()}+ OEM Paint Codes & In-Game HSB Values`
+                      {(stats?.count ?? totalColors ?? allColors.length) > 0
+                        ? `${(stats?.count ?? totalColors ?? allColors.length).toLocaleString()}+ OEM Paint Codes & In-Game HSB Values`
                         : 'OEM Paint Codes & In-Game HSB Values'}
                     </span>
                   </h2>
                   <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                     Search by manufacturer, hex code, or paint finish. Click any swatch to copy HSB
                     slider coordinates for FH5 & Motorsport.
-                    {makes.length > 0 && (
+                    {(stats?.manufacturerCount ?? makes.length) > 0 && (
                       <span className="block mt-1">
-                        <span className="font-semibold">{makes.length}</span> manufacturers indexed
+                        <span className="font-semibold">{stats?.manufacturerCount ?? makes.length}</span> manufacturers indexed
                         —{' '}
                         <span className="font-semibold">
-                          {allColors.length.toLocaleString()}
+                          {(stats?.count ?? totalColors ?? allColors.length).toLocaleString()}
                         </span>{' '}
                         total swatches.
                       </span>
@@ -713,7 +733,9 @@ export default function ColorDashboardClient() {
                     </span>
                   </div>
                   <div className="text-sm opacity-90">
-                    {allColors.length} colors • {makes.length} manufacturers • {favorites.length}{' '}
+                    {(stats?.count ?? totalColors ?? allColors.length).toLocaleString()} colors •{' '}
+                    {(stats?.manufacturerCount ?? makes.length).toLocaleString()} manufacturers •{' '}
+                    {favorites.length}{' '}
                     favorites
                   </div>
                 </div>
@@ -781,15 +803,7 @@ export default function ColorDashboardClient() {
                       TUNING TOOLS
                     </span>
                   </div>
-                  {colors.length < totalColors && (
-                    <button
-                      type="button"
-                      onClick={loadMoreColors}
-                      className="bamboo-button-ghost px-3 py-2 rounded-lg text-sm font-semibold"
-                    >
-                      Load more colors ({totalColors - colors.length} remaining)
-                    </button>
-                  )}
+                  
                   <GamingErrorBoundary>
                     <div
                       className={`grid gap-3 ${
@@ -1091,7 +1105,7 @@ export default function ColorDashboardClient() {
         />
 
         <KeyboardShortcuts
-          onToggleTheme={() => setIsDarkMode(!isDarkMode)}
+          onToggleTheme={toggleTheme}
           onToggleSearch={() => setShowAdvancedSearch(!showAdvancedSearch)}
           onToggleComparison={() => setShowComparison(!showComparison)}
           isDarkMode={isDarkMode}

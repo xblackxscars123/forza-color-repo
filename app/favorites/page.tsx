@@ -1,8 +1,9 @@
-'use client'
+﻿'use client'
 
 
 
 import { useState, useEffect } from 'react';
+import { useTheme } from '@/hooks/useTheme';
 import ClientOnly from '@/components/system/ClientOnly';
 import { logger } from '@/lib/utils/logger';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -27,11 +28,9 @@ function FavoritesContent() {
   const [myPalettes, setMyPalettes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode, toggleTheme } = useTheme();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'favorites' | 'palettes'>('favorites');
-
-  const toggleTheme = () => setIsDarkMode(!isDarkMode);
 
   useEffect(() => {
     const fetchFavorites = async () => {
@@ -179,7 +178,7 @@ function FavoritesContent() {
               onClick={toggleTheme}
               className="rounded-md p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
             >
-              {isDarkMode ? '🌙' : '☀️'}
+              {isDarkMode ? 'ðŸŒ™' : 'â˜€ï¸'}
             </button>
             <a
               href="/"
@@ -366,7 +365,7 @@ function FavoritesContent() {
 
       <footer className="border-t border-gray-200 bg-white px-4 py-6 dark:border-gray-700 dark:bg-gray-800">
         <div className="container mx-auto text-center text-sm text-gray-600 dark:text-gray-400">
-          <p>© 2025 Forza Color Repo. Not affiliated with Microsoft or Turn 10 Studios.</p>
+          <p>Â© 2025 Forza Color Repo. Not affiliated with Microsoft or Turn 10 Studios.</p>
         </div>
       </footer>
     </div>
@@ -386,4 +385,5 @@ export default function FavoritesPage() {
         <FavoritesPageInner />
       </ClientOnly>;
 }
+
 
