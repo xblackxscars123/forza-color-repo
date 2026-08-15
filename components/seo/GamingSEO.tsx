@@ -53,7 +53,7 @@ export default function GamingSEO({ isDarkMode, deviceInfo }: GamingSEOProps) {
         content:
           'The most accurate Forza color repo for HSB and hex values, community palettes, and real-time color matching.',
       },
-      { property: 'og:image', content: `${appUrl}/icon-512.png` },
+      { property: 'og:image', content: `${appUrl}/logo.svg` },
       { property: 'og:image:width', content: '512' },
       { property: 'og:image:height', content: '512' },
       {
@@ -84,9 +84,9 @@ export default function GamingSEO({ isDarkMode, deviceInfo }: GamingSEOProps) {
           '40,000+ verified Forza automotive paint colors with HSB values, community palettes, and color tools.',
       },
       { name: 'application-name', content: 'Forza Color Repo' },
-      { name: 'msapplication-TileImage', content: `${appUrl}/icon-512.png` },
-      { name: 'msapplication-wide310x150logo', content: `${appUrl}/icon-512.png` },
-      { name: 'msapplication-square310x310logo', content: `${appUrl}/icon-512.png` },
+      { name: 'msapplication-TileImage', content: `${appUrl}/logo.svg` },
+      { name: 'msapplication-wide310x150logo', content: `${appUrl}/logo.svg` },
+      { name: 'msapplication-square310x310logo', content: `${appUrl}/logo.svg` },
       { name: 'gaming:platform', content: 'web' },
       { name: 'gaming:genre', content: 'racing,automotive,design,simulation' },
       { name: 'gaming:rating', content: 'everyone' },

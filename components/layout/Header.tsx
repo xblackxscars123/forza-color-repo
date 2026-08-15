@@ -35,7 +35,7 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
           <span className="text-xl">{isDarkMode ? '☀️' : '🌙'}</span>
         </Button>
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight animate-fade-in-up px-6 py-4 rounded-lg inline-block bamboo-surface-dark font-heading relative">
-          <span className="iridescent-text">Forza Paint Repo</span>
+          <span className="iridescent-text">Forza Color Repo</span>
           <span
             className="sparkle-overlay absolute inset-0 pointer-events-none"
             aria-hidden="true"

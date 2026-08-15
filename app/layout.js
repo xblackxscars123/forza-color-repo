@@ -6,8 +6,8 @@ import AccessibilityController from '@/components/system/AccessibilityController
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'),
   title: {
-    default: 'Forza Paint Repo | OEM Car Paint & HSB Database',
-    template: '%s | Forza Paint Repo',
+    default: 'Forza Color Repo | OEM Car Paint & HSB Database',
+    template: '%s | Forza Color Repo',
   },
   description:
     'Search 10,000+ exact OEM car paint codes, hex values, and HSB slider settings for Forza Horizon 5 and Forza Motorsport.',
@@ -40,28 +40,28 @@ export const metadata = {
   },
   icons: {
     icon: '/favicon.svg',
-    apple: '/icon-192.png',
+    apple: '/logo.svg',
   },
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app',
-    title: 'Forza Paint Repo',
+    title: 'Forza Color Repo',
     description:
       'Exact OEM car paint HSB values for Forza Horizon 5 & Motorsport.',
-    siteName: 'Forza Paint Repo',
+    siteName: 'Forza Color Repo',
     images: [
       {
         url: '/api/og',
         width: 1200,
         height: 630,
-        alt: 'Forza Paint Repo — OEM Car Paint HSB Database',
+        alt: 'Forza Color Repo — OEM Car Paint HSB Database',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Forza Paint Repo',
+    title: 'Forza Color Repo',
     description:
       'Exact OEM car paint HSB values for Forza Horizon 5 & Motorsport.',
     creator: '@ResinRonin',
@@ -71,8 +71,8 @@ export const metadata = {
     canonical: process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app',
   },
   other: {
-    'application-name': 'Forza Paint Repo',
-    'apple-mobile-web-app-title': 'Forza Paint Repo',
+    'application-name': 'Forza Color Repo',
+    'apple-mobile-web-app-title': 'Forza Color Repo',
     'msapplication-TileColor': '#0A0E17',
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-capable': 'yes',
@@ -93,7 +93,7 @@ export default function RootLayout({ children }) {
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Forza Paint Repo',
+    name: 'Forza Color Repo',
     alternateName: 'OEM Car Paint & HSB Database',
     description:
       'Search 10,000+ exact OEM car paint codes, hex values, and HSB slider settings for Forza Horizon 5 and Forza Motorsport.',
@@ -153,7 +153,7 @@ export default function RootLayout({ children }) {
         />
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/icon-192.png" />
+        <link rel="apple-touch-icon" href="/logo.svg" />
 
         {/* Resource hints for faster external resource loading */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

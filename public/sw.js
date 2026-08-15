@@ -128,7 +128,7 @@ self.addEventListener('sync', event => {
     event.waitUntil(
       self.registration.showNotification('Forza Colors', {
         body: 'Your offline changes have been synced!',
-        icon: '/icon-192.png',
+        icon: '/logo.svg',
       })
     )
   }
@@ -138,8 +138,8 @@ self.addEventListener('sync', event => {
 self.addEventListener('push', event => {
   const options = {
     body: event.data ? event.data.text() : 'New colors available!',
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: '/logo.svg',
+    badge: '/logo.svg',
     vibrate: [100, 50, 100],
     data: {
       dateOfArrival: Date.now(),

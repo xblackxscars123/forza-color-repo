@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react'
+import React, { useState, useCallback, useRef, useMemo } from 'react'
 import { createSwatchDataUrl } from '@/lib/utils/swatchRenderer'
 import { isDualTonePaint } from '@/lib/utils/materialModels'
 import { formatSubTick } from '@/lib/utils/forzaSubTick'
@@ -37,26 +37,13 @@ function playNoteForHue(hue: number) {
     osc.start(ctx.currentTime)
     osc.stop(ctx.currentTime + 0.55)
     osc.onended = () => ctx.close()
-  } catch (e) {
-    if (process.env.NODE_ENV === 'development') console.debug('Audio play failed:', e)
+  } catch {
+    if (process.env.NODE_ENV === 'development') console.debug('Audio play failed')
   }
 }
 
 function getNoteEmojiForHue(hue: number): string {
   return NOTE_EMOJIS[Math.floor((hue / 360) * 8) % 8]
-}
-
-const isDualToneFinish = (type?: string) => {
-  if (!type) return false
-  const t = type.toLowerCase()
-  return (
-    t.includes('flake') ||
-    t.includes('pearl') ||
-    t.includes('two-tone') ||
-    t.includes('two tone') ||
-    t.includes('carbon') ||
-    t.includes('kevlar')
-  )
 }
 
 interface ColorCardProps {
@@ -173,14 +160,14 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
 
           {/* Show mini 3D preview on hover for dual-tone paints */}
           {isDual && isHovered && (
-            <div className="absolute inset-0 z-5 animate-fade-in">
+            <div className="absolute inset-0 z-[5] animate-fade-in">
               <MiniSwatch3D color={color} autoRotate={true} />
             </div>
           )}
 
           {/* 3D badge indicator on dual-tone paints */}
           {isDual && (
-            <div className="absolute top-1 right-1 z-15">
+            <div className="absolute top-1 right-1 z-[15]">
               <span
                 className={`inline-flex items-center gap-0.5 text-[8px] font-bold px-1 py-0.5 rounded-full backdrop-blur-sm border transition-all duration-300 ${
                   isHovered

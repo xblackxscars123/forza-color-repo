@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useMemo, useEffect, useState, Suspense } from 'react'
+import React, { useRef, useEffect, useState, Suspense } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -64,6 +64,7 @@ function buildPaintMaterial(
     mat.clearcoat = model.baseClearcoat
     mat.clearcoatRoughness = model.baseClearcoatRoughness
     mat.specularIntensity = color1.s > 0.7 ? 1.0 : color1.s > 0.4 ? 0.6 : color1.s > 0.2 ? 0.3 : 0.1
+    mat.specularColor = new THREE.Color(0xffffff)
   }
 
   return mat
@@ -128,6 +129,10 @@ function SwatchScene({ color, autoRotate }: { color: CarColor; autoRotate: boole
     if (meshRef.current) {
       meshRef.current.material = mat
     }
+    return () => {
+      mat.dispose()
+      paintMatRef.current = null
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -184,7 +189,7 @@ function SwatchScene({ color, autoRotate }: { color: CarColor; autoRotate: boole
 
 export default function MiniSwatch3D({
   color,
-  size = 128,
+  size,
   interactive = false,
   autoRotate = true,
 }: MiniSwatch3DProps) {
