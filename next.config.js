@@ -54,7 +54,7 @@ const nextConfig = {
       },
       // Public static files (images, fonts, etc): cache with revalidation
       {
-        source: '/:all*(svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf|eot)',
+        source: '/:all*(svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf|eot|hdr)',
         headers: [
           {
             key: 'Cache-Control',

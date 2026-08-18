@@ -722,17 +722,17 @@ export default function ColorDashboardClient() {
               <ResponsiveLayout>
                 {/* Garage Stats */}
                 <div
-                  className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
+                  className={`relative mb-8 rounded-xl overflow-hidden p-6 ${
                     isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
                   }`}
                 >
-                  <div className="flex items-center gap-2 mb-3">
+                  <div className="flex items-center gap-3 mb-4">
                     <span className="text-2xl">🏁</span>
-                    <span className="font-bold" style={{ color: 'var(--bamboo-stalk)' }}>
+                    <span className="font-bold text-lg" style={{ color: 'var(--bamboo-stalk)' }}>
                       FORZA GARAGE
                     </span>
                   </div>
-                  <div className="text-sm opacity-90">
+                  <div className="text-base opacity-90">
                     {(stats?.count ?? totalColors ?? allColors.length).toLocaleString()} colors •{' '}
                     {(stats?.manufacturerCount ?? makes.length).toLocaleString()} manufacturers •{' '}
                     {favorites.length}{' '}
@@ -743,13 +743,13 @@ export default function ColorDashboardClient() {
                 {/* Recently Viewed */}
                 {recentColors.length > 0 && (
                   <div
-                    className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
+                    className={`relative mb-8 rounded-xl overflow-hidden p-6 ${
                       isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
                     }`}
                   >
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center gap-3 mb-4">
                       <span className="text-2xl">🕐</span>
-                      <span className="font-bold" style={{ color: 'var(--bamboo-stalk)' }}>
+                      <span className="font-bold text-lg" style={{ color: 'var(--bamboo-stalk)' }}>
                         RECENTLY VIEWED
                       </span>
                     </div>
@@ -892,16 +892,16 @@ export default function ColorDashboardClient() {
 
                 {/* Paint Booth */}
                 <div
-                  className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
+                  className={`relative mb-8 rounded-xl overflow-hidden p-6 ${
                     isDarkMode
                       ? 'bg-gradient-to-r from-green-900/50 to-teal-900/50'
                       : 'bg-gradient-to-r from-green-100 to-teal-100'
                   } border-2 ${isDarkMode ? 'border-green-500/30' : 'border-green-400/40'}`}
                 >
-                  <div className="flex items-center gap-2 mb-3">
+                  <div className="flex items-center gap-3 mb-4">
                     <span className="text-2xl">🎨</span>
                     <span
-                      className={`font-bold ${isDarkMode ? 'text-green-400' : 'text-green-600'}`}
+                      className={`font-bold text-lg ${isDarkMode ? 'text-green-400' : 'text-green-600'}`}
                     >
                       PAINT BOOTH
                     </span>
@@ -919,14 +919,14 @@ export default function ColorDashboardClient() {
                 {/* Advanced Tools + Analytics (collapsible) */}
                 {allColors.length > 0 && (
                   <div
-                    className={`relative mb-6 rounded-xl overflow-hidden p-4 ${
+                    className={`relative mb-8 rounded-xl overflow-hidden p-6 ${
                       isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-3 mb-2">
-                      <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between gap-4 mb-3">
+                      <div className="flex items-center gap-3">
                         <span className="text-2xl">🛠️</span>
-                        <span className="font-bold" style={{ color: 'var(--bamboo-stalk)' }}>
+                        <span className="font-bold text-lg" style={{ color: 'var(--bamboo-stalk)' }}>
                           ADVANCED TOOLS & ANALYTICS
                         </span>
                       </div>
@@ -971,20 +971,20 @@ export default function ColorDashboardClient() {
                 {/* Results Display */}
                 {(extractedColors.length > 0 || harmonyColors.length > 0) && (
                   <div
-                    className={`mb-4 rounded-lg backdrop-blur-sm shadow-lg animate-slide-up ${
+                    className={`mb-6 rounded-lg backdrop-blur-sm shadow-lg animate-slide-up ${
                       isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
-                    } ${deviceInfo.isMobile ? 'p-2' : 'p-3'}`}
+                    } ${deviceInfo.isMobile ? 'p-3' : 'p-5'}`}
                   >
                     {extractedColors.length > 0 && (
-                      <div className={deviceInfo.isMobile ? 'mb-2' : 'mb-3'}>
+                      <div className={deviceInfo.isMobile ? 'mb-3' : 'mb-4'}>
                         <h3
-                          className={`font-semibold mb-2 text-readable ${isDarkMode ? 'text-white' : 'text-gray-900'} ${
-                            deviceInfo.isMobile ? 'text-sm' : 'text-sm'
+                          className={`font-semibold mb-3 text-readable ${isDarkMode ? 'text-white' : 'text-gray-900'} ${
+                            deviceInfo.isMobile ? 'text-base' : 'text-lg'
                           }`}
                         >
                           🎨 Extracted Colors
                         </h3>
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-2">
                           {extractedColors
                             .slice(0, deviceInfo.isMobile ? 6 : 8)
                             .map((color, index) => (
@@ -1046,13 +1046,13 @@ export default function ColorDashboardClient() {
                     {harmonyColors.length > 0 && (
                       <div>
                         <h3
-                          className={`font-semibold mb-2 text-readable ${isDarkMode ? 'text-white' : 'text-gray-900'} ${
-                            deviceInfo.isMobile ? 'text-sm' : 'text-sm'
+                          className={`font-semibold mb-3 text-readable ${isDarkMode ? 'text-white' : 'text-gray-900'} ${
+                            deviceInfo.isMobile ? 'text-base' : 'text-lg'
                           }`}
                         >
                           🎰 Harmony Colors
                         </h3>
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-2">
                           {harmonyColors
                             .slice(0, deviceInfo.isMobile ? 4 : 6)
                             .map((color, index) => (
@@ -1081,6 +1081,46 @@ export default function ColorDashboardClient() {
             </motion.div>
           </ErrorBoundary>
         </main>
+
+        {/* Quick Links to All Tools */}
+        <div className={`max-w-5xl mx-auto px-4 mt-8 mb-4`}>
+          <div className={`p-4 rounded-xl border ${isDarkMode ? 'bamboo-surface-dark border-gray-700' : 'bamboo-surface border-gray-200'}`}>
+            <h2 className="text-sm font-bold mb-3 uppercase tracking-wider" style={{ color: 'var(--bamboo-stalk)' }}>
+              🗺️ All Tools & Pages
+            </h2>
+            <div className="flex flex-wrap gap-2">
+               {[
+                 { href: '/tuneforge', label: '🔧 TuneForge', special: false },
+                 { href: '/garage', label: '🏎️ Garage', special: false },
+                 { href: '/palettes', label: '🎨 Palettes', special: false },
+                 { href: '/community', label: '🤝 Community', special: false },
+                 { href: '/telemetry', label: '⚡ Telemetry', special: true },
+                 { href: '/favorites', label: '⭐ Favorites', special: false },
+                 { href: '/livery-hub', label: '🎭 Livery Hub', special: false },
+                 { href: '/transitions', label: '🌈 Transitions', special: false },
+                 { href: '/mobile-dash', label: '📱 Mobile Dash', special: false },
+                 { href: '/diagnostic-lab', label: '🔬 Diagnostics', special: false },
+                 { href: '/image-match', label: '🖼️ Image Match', special: false },
+                 { href: '/location-finder', label: '📍 Locations', special: false },
+                 { href: '/how-to-use', label: '📖 Guide', special: false },
+                 { href: '/blog', label: '📝 Blog', special: false },
+                 { href: '/sitemap', label: '🗺️ Full Sitemap', special: false },
+               ].map(link => (
+                 <a
+                   key={link.href}
+                   href={link.href}
+                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                     link.special
+                       ? 'bg-green-500/20 text-green-400 border border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.5)] hover:shadow-[0_0_25px_rgba(34,197,94,0.8)] hover:bg-green-500/30 animate-pulse'
+                       : `${isDarkMode ? 'bg-white/5 hover:bg-white/10 text-gray-300' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`
+                   }`}
+                 >
+                   {link.label}
+                 </a>
+              ))}
+            </div>
+          </div>
+        </div>
 
         <Footer isDarkMode={isDarkMode} />
 

@@ -29,6 +29,8 @@ html {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 body {
@@ -40,6 +42,8 @@ body {
   overscroll-behavior-y: auto;
   -webkit-overflow-scrolling: touch;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 /* Font utility classes */

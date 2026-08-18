@@ -1,34 +1,27 @@
 #!/bin/bash
 
 # Turso Database Migration Runner
-# Run this script to set up the scans table
+# Uses Node.js + @libsql/client directly (no Turso CLI required)
 
-echo "🚀 Running Turso database migration..."
+set -e
 
-# Check if turso CLI is installed
-if ! command -v turso &> /dev/null; then
-    echo "❌ Turso CLI not found. Install it first:"
-    echo "   curl -sSfL https://get.tur.so/install.sh | bash"
-    exit 1
+echo "🚀 Running Turso database migrations..."
+
+# Ensure we're in the project root
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+cd "$PROJECT_ROOT"
+
+# Check if node_modules exists
+if [ ! -d "node_modules" ]; then
+    echo "📦 Installing dependencies..."
+    npm install
 fi
 
-# Get database name from environment or use default
-DB_NAME="${TURSO_DB_NAME:-forza-color-repo}"
-
-echo "📊 Database: $DB_NAME"
+echo "📊 Database: $TURSO_DATABASE_URL"
 echo ""
 
-# Run migration
-turso db shell "$DB_NAME" < migrations/001_create_scans_table.sql
+NODE_ENV=development npx tsx scripts/migrate-turso.ts
 
-if [ $? -eq 0 ]; then
-    echo ""
-    echo "✅ Migration completed successfully!"
-    echo ""
-    echo "Verifying tables..."
-    turso db shell "$DB_NAME" "SELECT name FROM sqlite_master WHERE type='table';"
-else
-    echo ""
-    echo "❌ Migration failed. Check your database connection."
-    exit 1
-fi
+echo ""
+echo "✅ Done!"

@@ -1,32 +1,36 @@
 # Turso Database Migration Runner for PowerShell
+# Uses Node.js + @libsql/client directly (no Turso CLI required)
 
-Write-Host "🚀 Running Turso database migration..." -ForegroundColor Cyan
+param(
+    [switch]$SkipVerify = $false
+)
+
+Write-Host "🚀 Running Turso database migrations..." -ForegroundColor Cyan
 Write-Host ""
 
-# Check if turso CLI is installed
-if (-not (Get-Command turso -ErrorAction SilentlyContinue)) {
-    Write-Host "❌ Turso CLI not found. Install it first:" -ForegroundColor Red
-    Write-Host "   irm https://get.tur.so/install.ps1 | iex" -ForegroundColor Yellow
-    exit 1
+# Ensure we're in the project root
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$projectRoot = Split-Path -Parent $scriptDir
+Set-Location $projectRoot
+
+# Check if node_modules exists
+if (-not (Test-Path "node_modules")) {
+    Write-Host "📦 Installing dependencies..." -ForegroundColor Yellow
+    npm install
 }
 
-# Get database name from environment or use default
-$DB_NAME = if ($env:TURSO_DB_NAME) { $env:TURSO_DB_NAME } else { "forza-color-repo" }
-
-Write-Host "📊 Database: $DB_NAME" -ForegroundColor Green
+# Run the Node.js migration script
+Write-Host "📊 Database: $env:TURSO_DATABASE_URL" -ForegroundColor Green
 Write-Host ""
 
-# Run migration
-Get-Content migrations\001_create_scans_table.sql | turso db shell $DB_NAME
+$env:NODE_ENV = "development"
+npx tsx scripts/migrate-turso.ts
 
-if ($LASTEXITCODE -eq 0) {
-    Write-Host ""
-    Write-Host "✅ Migration completed successfully!" -ForegroundColor Green
-    Write-Host ""
-    Write-Host "Verifying tables..." -ForegroundColor Cyan
-    turso db shell $DB_NAME "SELECT name FROM sqlite_master WHERE type='table';"
-} else {
+if ($LASTEXITCODE -ne 0) {
     Write-Host ""
     Write-Host "❌ Migration failed. Check your database connection." -ForegroundColor Red
     exit 1
 }
+
+Write-Host ""
+Write-Host "✅ Done!" -ForegroundColor Green

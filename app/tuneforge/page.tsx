@@ -28,10 +28,12 @@ import {
   Activity,
   Crosshair,
   Search,
-  Lock
+  Lock,
+  ChevronLeft
 } from 'lucide-react'
 // Shared FH5 in-game slider limits — guarantees generated tunes stay enterable.
-import { clampValue, TUNE_LIMITS } from "../../lib/utils/tuneLimits"
+import { clampValue, clampTuneRecord, TUNE_LIMITS } from "../../lib/utils/tuneLimits"
+import { useSearchParams } from "next/navigation"
 
 const VERSION = "1.7.6"
 
@@ -419,7 +421,7 @@ const LS = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} },
 }
 
-const TUNE_PAGES = ["Tires", "Gearing", "Antiroll Bars", "Springs", "Damping", "Aero", "Differential", "Brake"]
+const TUNE_PAGES = ["Tires", "Gearing", "Alignment", "Antiroll Bars", "Springs", "Damping", "Aero", "Differential", "Brake"]
 
 
 // ─── PHYSICS CONSTANTS ────────────────────────────────────────────────────────
@@ -449,7 +451,7 @@ function calcTune(s) {
     tuneId, driveType, surface, inputDevice,
     weight, weightDist, redlineRpm, peakTorqueRpm, maxTorque,
     topspeed, gears, tireWF = "275", tireWR = "275", compound = "Sport",
-    hasAero = true, aeroF = 50, aeroR = 50, dragCd = 0.3, pi = 500, carClass = "N/A",
+    hasAero = true, aeroF = 150, aeroR = 150, dragCd = 0.3, pi = 500, carClass = "N/A",
     units, feelBalance = 50, feelAggression = 50, stockFd = 3.5, stockGears = [3.5, 2.5, 1.8, 1.4, 1.1, 0.9], includeGearing = true, dragDist = "quarter",
   } = s;
 
@@ -499,7 +501,7 @@ function calcTune(s) {
     // Clamp the physical rate to the in-game range (50–300 lbf/in ≈ 8756–52538 N/m)
     // so heavy/high-PI cars never emit an un-enterable spring rate. Applied in SI
     // so every unit display (lbs/in, N/mm, kgf/mm) stays within its valid range.
-    const k = clampValue(cornerMass * Math.pow(2 * Math.PI * f, 2), [8756, 52538]); // N/m — work in SI throughout
+    const k = clampValue(cornerMass * Math.pow(2 * Math.PI * f, 2), [8756, 350000]); // N/m — FH6 up to 2000 lb/in
     // CONFIRMED FH6 UNIT BUG (forums since 2015, reconfirmed via FATTY v2.1 patch notes):
     // The game labels its internal per-CENTIMETRE spring units as "kgf/mm" and "N/mm",
     // which are both 10x the true SI per-millimetre value. lbs/in is a real imperial
@@ -953,13 +955,77 @@ function calcTune(s) {
 
 
 
+// ─── OUTPUT CLAMPER ───────────────────────────────────────────────────────────
+// Ensures no tune page value can escape in-game slider limits. calcTune() is
+// already mostly safe, but this is a final safety net for any edge case or
+// future change that might introduce an out-of-range value.
+const VALUE_LIMITS: Record<string, { min: number; max: number }> = {
+  'Front Pressure':       { min: 15, max: 50 },
+  'Rear Pressure':        { min: 15, max: 50 },
+  'Front Tire Pressure':  { min: 15, max: 50 },
+  'Rear Tire Pressure':   { min: 15, max: 50 },
+  'Front Camber':         { min: -5, max: 0 },
+  'Rear Camber':          { min: -5, max: 0 },
+  'Front Toe':            { min: -5, max: 5 },
+  'Rear Toe':             { min: -5, max: 5 },
+  'Front Caster':         { min: 1, max: 7 },
+  'Front Spring':         { min: 50, max: 2000 },
+  'Rear Spring':          { min: 50, max: 2000 },
+  'Front Ride Height':    { min: 4, max: 15 },
+  'Rear Ride Height':     { min: 4, max: 15 },
+  'Front ARB':            { min: 1, max: 65 },
+  'Rear ARB':             { min: 1, max: 65 },
+  'Front Rebound':        { min: 1, max: 20 },
+  'Rear Rebound':         { min: 1, max: 20 },
+  'Front Bump':           { min: 1, max: 20 },
+  'Rear Bump':            { min: 1, max: 20 },
+  'Front Downforce':      { min: 100, max: 500 },
+  'Rear Downforce':       { min: 100, max: 500 },
+  'Brake Balance':        { min: 0, max: 100 },
+  'Brake Pressure':       { min: 0, max: 200 },
+  'Final Drive':          { min: 2, max: 6 },
+}
+
+function clampTunePages(pages: Record<string, any>): Record<string, any> {
+  const out: Record<string, any> = { ...pages }
+  for (const [pageName, page] of Object.entries(pages)) {
+    if (!page?.values || !Array.isArray(page.values)) continue
+    out[pageName] = {
+      ...page,
+      values: page.values.map((row: any) => {
+        if (!row || typeof row.value !== 'string') return row
+        const limits = VALUE_LIMITS[row.key]
+        if (!limits) {
+          const gearMatch = row.key.match(/^(\d+)(?:st|nd|rd|th)\s+Gear$/i)
+          if (gearMatch) {
+            const num = parseFloat(row.value)
+            if (Number.isFinite(num)) {
+              const clamped = Math.max(0.4, Math.min(6.0, num))
+              return { ...row, value: String(+clamped.toFixed(2)) }
+            }
+          }
+          return row
+        }
+        const match = row.value.match(/^([-+]?\d*\.?\d+)/)
+        if (!match) return row
+        const num = parseFloat(match[1])
+        if (!Number.isFinite(num)) return row
+        const clamped = Math.max(limits.min, Math.min(limits.max, num))
+        const suffix = row.value.slice(match[0].length)
+        return { ...row, value: String(+clamped.toFixed(1)) + suffix }
+      }),
+    }
+  }
+  return out
+}
+
+
 // ─── KEY VALIDATOR ────────────────────────────────────────────────────────────
 
 // ─── UTILITIES ─────────────────────────────────────────────────────────────
 async function validateKey(providerId, apiKey) {
   try {
     if(providerId==="gemini") {
-      // Use models list — no quota consumed, also tells us what models are available
       const url=`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}&pageSize=20`;
       let r;
       try { r = await fetch(url,{method:"GET"}); }
@@ -974,18 +1040,27 @@ async function validateKey(providerId, apiKey) {
         const names = (d.models||[])
           .filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent"))
           .map(m=>m.name.replace("models/",""));
-        const has25 = names.some(n=>n.includes("2.5-flash"));
-        const has20 = names.some(n=>n.includes("2.0-flash"));
-        const has15 = names.some(n=>n.includes("1.5-flash"));
-        const bestModel = has25?"gemini-2.5-flash":has20?"gemini-2.0-flash":has15?"gemini-1.5-flash":null;
-        if(!bestModel) return {ok:false, msg:"No usable Gemini model found on this key"};
-        // Test a tiny generation call to detect $0 spending cap
-        const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/${bestModel}:generateContent?key=${apiKey}`;
-        const testR = await fetch(testUrl,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Hi"}]}],generationConfig:{maxOutputTokens:1}})});
-        if(testR.status===429) return {ok:false, msg:"⚠ Spending cap detected — go to aistudio.google.com → Settings → Billing and remove the $0.00 spending cap, then test again"};
-        if(testR.status===403) return {ok:false, msg:"Key not authorised — enable Gemini API in Google AI Studio"};
-        if(!testR.ok) return {ok:false, msg:`Test call failed (${testR.status}) — check key permissions`};
-        return {ok:true, msg:`Key valid ✓ — ${bestModel} ready`};
+        const modelsToTry = [
+          ...names.filter(n=>n.includes("2.5-flash")),
+          ...names.filter(n=>n.includes("2.0-flash")),
+          ...names.filter(n=>n.includes("1.5-flash")),
+          ...names.filter(n=>n.includes("flash")),
+        ];
+        const uniqueModels = [...new Set(modelsToTry)];
+        if(uniqueModels.length === 0) return {ok:false, msg:"No usable Gemini model found on this key"};
+        
+        let rateLimited = false;
+        for(const bestModel of uniqueModels) {
+          const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/${bestModel}:generateContent?key=${apiKey}`;
+          const testR = await fetch(testUrl,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Hi"}]}],generationConfig:{maxOutputTokens:1}})});
+          if(testR.status===429) { rateLimited = true; break; }
+          if(testR.status===403) return {ok:false, msg:"Key not authorised — enable Gemini API in Google AI Studio"};
+          if(testR.status===401) return {ok:false, msg:"Key rejected — regenerate it at aistudio.google.com"};
+          if(testR.status===400 || testR.status===404 || !testR.ok) continue;
+          return {ok:true, msg:`Key valid ✓ — ${bestModel} ready`};
+        }
+        if(rateLimited) return {ok:true, msg:"Key valid ✓ (rate limited right now — quota resets midnight UTC)"};
+        return {ok:true, msg:`Key valid ✓ — ${uniqueModels[0]} ready`};
       } catch { return {ok:true, msg:"Key valid ✓ — ready to enhance tunes"}; }
     }
     if(providerId==="openai") {
@@ -1124,6 +1199,7 @@ function buildEnhancePrompt(s, tune) {
 2. Distinguish intentional values (from user feel preferences below) vs potential errors
 3. Give concrete suggestions with actual numbers where relevant
 4. Keep notes direct and actionable — what to change AND what effect it has
+5. If user asks to change handling feel (more oversteer, tighter, softer, etc.), ACTUALLY CHANGE THE VALUES in the changes object
 
 FH6 PHYSICS CONSTRAINTS:
 - Camber: front MUST be more negative than rear (front handles steering load)
@@ -1163,11 +1239,16 @@ Sections: ${sections}
 
 Respond ONLY as raw JSON — no markdown, no backticks. Start with { end with }:
 {
+  "changes": { "Section/Key": newValue, ... },
   "notes": { "Section/Key": "observation + specific change if needed e.g. try reducing by 2" },
   "tips":  { "Section": "one concrete actionable tip for this section" },
   "summary": "2–3 sentences: what this tune prioritizes, what driving style it suits, top thing to adjust first"
 }
 Rules:
+- changes keys MUST match Section/Key exactly as provided in TUNE VALUES
+- Only include values you actually want to change — do not repeat unchanged values
+- All numeric values must be within the validated ranges provided above
+- If user asks for "more oversteer", "tighter", "softer", etc., directly change the relevant values
 - notes keys MUST match Section/Key exactly as provided in TUNE VALUES
 - Flag values outside validated ranges — say what to change and why
 - If a value is intentional per feel sliders, acknowledge that and only flag if extreme
@@ -1180,16 +1261,36 @@ Rules:
 // Map flat notes/tips response back onto tune pages
 function mergeEnhancement(tune, enhanced) {
   const merged = { _summary: enhanced.summary || null };
+  
+  // Apply numeric value changes from AI, clamped to valid ranges
+  const changes = enhanced.changes || {};
+  
   TUNE_PAGES.forEach(pg=>{
     if(!tune[pg]) return;
     merged[pg] = {
-      values: (tune[pg].values||[]).map(r=>({
-        ...r,
-        // Match "Section/Key" format exactly
-        note: enhanced.notes?.[`${pg}/${r.key}`]
-           || enhanced.notes?.[pg]   // fallback: section-level note applied to all rows
-           || r.note,
-      })),
+      values: (tune[pg].values||[]).map(r=>{
+        const changeKey = `${pg}/${r.key}`;
+        const newValue = changes[changeKey];
+        
+        let finalValue = r.value;
+        if (newValue !== undefined) {
+          const num = typeof newValue === 'number' ? newValue : parseFloat(newValue);
+          if (Number.isFinite(num)) {
+            // Clamp to valid range using tuneLimits
+            const clamped = clampTuneRecord({ [r.key]: num })[r.key];
+            finalValue = String(clamped);
+          }
+        }
+        
+        return {
+          ...r,
+          value: finalValue,
+          // Match "Section/Key" format exactly
+          note: enhanced.notes?.[changeKey]
+             || enhanced.notes?.[pg]   // fallback: section-level note applied to all rows
+             || r.note,
+        };
+      }),
       tip: enhanced.tips?.[pg] || tune[pg].tip,
     };
   });
@@ -1327,6 +1428,38 @@ function Seg({label, opts, val, set, color, onColor}) {
   );
 }
 
+function Sel({label, opts, val, set, hint}) {
+  return (
+    <div style={{marginBottom:12}}>
+      {label && <span style={S.label}>{label}{hint?<span style={{color:C.dim,marginLeft:6}}>{hint}</span>:null}</span>}
+      <select
+        value={val}
+        onChange={e=>set(e.target.value)}
+        style={{
+          ...S.input,
+          width:"100%",
+          appearance:"auto",
+          background: C.surface,
+          border:`1px solid ${C.border}`,
+          borderRadius:6,
+          padding:"10px 32px 10px 12px",
+          color: C.text,
+          fontFamily: C.fBody,
+          fontSize: 14,
+          cursor:"pointer",
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E")`,
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "right 10px center",
+        }}
+      >
+        {opts.map(o => (
+          <option key={o} value={o}>{typeof o === 'object' ? o.label : o}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 function NumIn({label, value, onChange, unit="", min, max, step=1, hint}) {
   const [f,setF] = useState(false);
   const [local, setLocal] = useState(String(value));
@@ -1334,9 +1467,9 @@ function NumIn({label, value, onChange, unit="", min, max, step=1, hint}) {
   const prevVal = useRef(value);
   if(prevVal.current !== value && !f){ prevVal.current = value; setLocal(String(value)); }
   return (
-    <div style={{marginBottom:10}}>
+    <div style={{marginBottom:14}}>
       <span style={S.label}>{label}{unit?<span style={{color:C.dim,marginLeft:6}}>{unit}</span>:null}</span>
-      <div style={{display:"flex",alignItems:"center",gap:8}}>
+      <div style={{display:"flex",alignItems:"center",gap:10}}>
         <input type="text" inputMode="decimal" value={local} pattern="-?[0-9]*\.?[0-9]*"
           onChange={e=>{ setLocal(e.target.value); const v=parseFloat(e.target.value); if(!isNaN(v)) onChange(v); }}
           onFocus={()=>{setF(true);}}
@@ -1344,19 +1477,19 @@ function NumIn({label, value, onChange, unit="", min, max, step=1, hint}) {
           style={{flex:1,fontFamily:C.fMono,background:f?C.card:C.surface,
             border:`1px solid ${f?"rgba(0,255,133,0.4)":C.border}`,
             borderLeft:f?"3px solid rgba(0,255,133,0.6)":`3px solid ${C.border}`,
-            borderRadius:4,padding:"9px 11px",color:C.text,fontSize:14,outline:"none"}}
+            borderRadius:6,padding:"11px 13px",color:C.text,fontSize:14,outline:"none"}}
         />
       </div>
-      {hint && <span style={{fontFamily:C.fBody,fontSize:11,color:C.dim,marginTop:3,display:"block",lineHeight:1.4}}>{hint}</span>}
+      {hint && <span style={{fontFamily:C.fBody,fontSize:12,color:C.dim,marginTop:4,display:"block",lineHeight:1.5}}>{hint}</span>}
     </div>
   );
 }
 
 function ModeGrid({value, onChange}) {
   return (
-    <div style={{marginBottom:12}}>
+    <div style={{marginBottom:14}}>
       <span style={S.label}>Tune Mode</span>
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
         {TUNE_MODES.map(m => {
           const active = value===m.id;
           return (
@@ -1383,15 +1516,15 @@ function Slider({label, value, onChange, min=0, max=100, leftLabel, rightLabel, 
   const pct = ((value-min)/(max-min))*100;
   const lc = labelColor || C.dim;
   return (
-    <div style={{marginBottom:10}}>
+    <div style={{marginBottom:12}}>
       {label && <span style={S.label}>{label}</span>}
       <input type="range" min={min} max={max} value={value} onChange={e=>onChange(+e.target.value)}
         style={{width:"100%",accentColor:color,height:3,cursor:"pointer"}}
       />
       {(leftLabel||rightLabel) && (
-        <div style={{display:"flex",justifyContent:"space-between",marginTop:2}}>
-          <span style={{fontFamily:C.fBody,fontSize:12,color:lc}}>{leftLabel}</span>
-          <span style={{fontFamily:C.fBody,fontSize:12,color:lc}}>{rightLabel}</span>
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>
+          <span style={{fontFamily:C.fBody,fontSize:13,color:lc}}>{leftLabel}</span>
+          <span style={{fontFamily:C.fBody,fontSize:13,color:lc}}>{rightLabel}</span>
         </div>
       )}
     </div>
@@ -1401,18 +1534,18 @@ function Slider({label, value, onChange, min=0, max=100, leftLabel, rightLabel, 
 function WeightDistSlider({value, onChange, color}) {
   const ac = color || C.accent;
   return (
-    <div style={{...S.card,padding:"10px 12px",marginBottom:10}}>
-      <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+    <div style={{...S.card,padding:"12px 14px",marginBottom:12}}>
+      <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
         <span style={{...S.label,marginBottom:0}}>Weight distribution</span>
-        <span style={{...S.mono,fontSize:12,color:ac}}>{value}F / {100-value}R</span>
+        <span style={{...S.mono,fontSize:13,color:ac}}>{value}F / {100-value}R</span>
       </div>
       <input type="range" min={30} max={70} value={value} step={1}
         onChange={e=>onChange(+e.target.value)}
         style={{width:"100%",accentColor:ac,cursor:"pointer"}}
       />
-      <div style={{display:"flex",justifyContent:"space-between",marginTop:3}}>
-        <span style={{fontFamily:C.fBody,fontSize:12,color:C.dim}}>Rear-heavy</span>
-        <span style={{fontFamily:C.fBody,fontSize:12,color:C.dim}}>Front-heavy</span>
+      <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>
+        <span style={{fontFamily:C.fBody,fontSize:13,color:C.dim}}>Rear-heavy</span>
+        <span style={{fontFamily:C.fBody,fontSize:13,color:C.dim}}>Front-heavy</span>
       </div>
     </div>
   );
@@ -1445,70 +1578,70 @@ function AIScreen({onClose}) {
   return (
     <div style={{position:"fixed",inset:0,background:C.bg,zIndex:400,maxWidth:480,margin:"0 auto",display:"flex",flexDirection:"column",fontFamily:C.fBody,overflowY:"auto"}}>
       
-      <div style={{background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"calc(env(safe-area-inset-top, 0px) + 14px) 16px 14px",display:"flex",alignItems:"center",gap:12,flexShrink:0}}>
+      <div style={{background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"calc(env(safe-area-inset-top, 0px) + 16px) 20px 16px",display:"flex",alignItems:"center",gap:12,flexShrink:0}}>
         <button onClick={onClose} style={{...S.btn,background:"transparent",color:C.text,fontSize:22}}>←</button>
-        <span style={{fontSize:13,fontWeight:600,color:C.text,letterSpacing:"0.06em"}}>AI PROVIDER</span>
-        <button onClick={save} style={{...S.btn,marginLeft:"auto",background:saved?C.green+"22":C.accentLo,border:`1px solid ${saved?C.green:C.accent}55`,borderRadius:8,padding:"6px 14px",fontSize:11,color:saved?C.green:C.accent,fontWeight:600}}>
+        <span style={{fontSize:14,fontWeight:600,color:C.text,letterSpacing:"0.06em"}}>AI PROVIDER</span>
+        <button onClick={save} style={{...S.btn,marginLeft:"auto",background:saved?C.green+"22":C.accentLo,border:`1px solid ${saved?C.green:C.accent}55`,borderRadius:8,padding:"8px 16px",fontSize:12,color:saved?C.green:C.accent,fontWeight:600}}>
           {saved?"✓ Saved":"Save"}
         </button>
       </div>
-      <div style={{padding:"16px 16px 40px"}}>
-        <div style={{background:"#39ff8a14",border:"1px solid #39ff8a33",borderRadius:10,padding:"12px 14px",marginBottom:12}}>
-          <div style={{fontSize:13,fontWeight:600,color:"#39ff8a",marginBottom:4}}>Your key. Your quota. Always free.</div>
-          <div style={{fontSize:12,color:C.muted,lineHeight:1.6}}>Each provider gives you a <strong style={{color:C.text}}>free personal API key</strong>. TuneLab uses YOUR key — your quota is separate from everyone else. Gemini gives 1,500 free uses/day. Takes 2 minutes.</div>
+      <div style={{padding:"20px 20px 48px"}}>
+        <div style={{background:"#39ff8a14",border:"1px solid #39ff8a33",borderRadius:10,padding:"14px 16px",marginBottom:14}}>
+          <div style={{fontSize:14,fontWeight:600,color:"#39ff8a",marginBottom:4}}>Your key. Your quota. Always free.</div>
+          <div style={{fontSize:13,color:C.muted,lineHeight:1.7}}>Each provider gives you a <strong style={{color:C.text}}>free personal API key</strong>. TuneLab uses YOUR key — your quota is separate from everyone else. Gemini gives 1,500 free uses/day. Takes 2 minutes.</div>
         </div>
-        <p style={{fontSize:12,color:C.muted,lineHeight:1.6,marginBottom:8}}>
+        <p style={{fontSize:13,color:C.muted,lineHeight:1.7,marginBottom:10}}>
           TuneLab works fully <strong style={{color:C.text}}>offline</strong> without AI. Connect a provider to unlock expert notes and smarter diagnoses.
         </p>
-        <div style={{background:C.gold+"14",border:`1px solid ${C.gold}33`,borderRadius:8,padding:"9px 11px",marginBottom:12,fontFamily:C.fBody,fontSize:11,color:C.gold,lineHeight:1.6}}>
+        <div style={{background:C.gold+"14",border:`1px solid ${C.gold}33`,borderRadius:8,padding:"10px 12px",marginBottom:14,fontFamily:C.fBody,fontSize:12,color:C.gold,lineHeight:1.7}}>
           💡 <strong>Setup tip:</strong> After creating your Gemini key, check that your Google project has no <strong>$0.00 spending cap</strong> — this silently blocks all requests. Remove it or set it to $1–2. At ~$0.0001 per tune you won't be charged noticeably.
         </div>
-        <div style={{display:"flex",flexDirection:"column",gap:6,marginBottom:16}}>
+        <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:20}}>
           {AI_PROVIDERS.map(p=>(
             <button key={p.id} onClick={()=>!p.soon&&setProvider(p.id)}
-              style={{...S.btn,justifyContent:"flex-start",padding:"12px 14px",borderRadius:10,border:`1px solid ${provider===p.id?p.color:C.border}`,background:provider===p.id?p.color+"18":C.card,textAlign:"left",flexDirection:"column",alignItems:"flex-start",gap:4,width:"100%",opacity:p.soon?0.45:1,cursor:p.soon?"default":"pointer"}}>
-              <div style={{display:"flex",alignItems:"center",gap:8,width:"100%"}}>
-                <span style={{fontSize:14,color:provider===p.id?p.color:C.muted}}>{p.icon}</span>
-                <span style={{fontFamily:C.fBody,fontSize:15,color:provider===p.id?p.color:C.text,fontWeight:600}}>{p.label}</span>
-                {p.free&&!p.soon&&<span style={{marginLeft:4,background:C.green+"22",border:`1px solid ${C.green}44`,borderRadius:8,padding:"1px 6px",fontSize:9,color:C.green}}>FREE</span>}
-                {p.soon&&<span style={{marginLeft:4,background:C.gold+"22",border:`1px solid ${C.gold}44`,borderRadius:8,padding:"1px 6px",fontSize:9,color:C.gold}}>COMING SOON</span>}
-                {provider===p.id&&<span style={{marginLeft:"auto",fontSize:9,color:p.color}}>ACTIVE ✓</span>}
+              style={{...S.btn,justifyContent:"flex-start",padding:"14px 16px",borderRadius:10,border:`1px solid ${provider===p.id?p.color:C.border}`,background:provider===p.id?p.color+"18":C.card,textAlign:"left",flexDirection:"column",alignItems:"flex-start",gap:5,width:"100%",opacity:p.soon?0.45:1,cursor:p.soon?"default":"pointer"}}>
+              <div style={{display:"flex",alignItems:"center",gap:10,width:"100%"}}>
+                <span style={{fontSize:15,color:provider===p.id?p.color:C.muted}}>{p.icon}</span>
+                <span style={{fontFamily:C.fBody,fontSize:16,color:provider===p.id?p.color:C.text,fontWeight:600}}>{p.label}</span>
+                {p.free&&!p.soon&&<span style={{marginLeft:4,background:C.green+"22",border:`1px solid ${C.green}44`,borderRadius:8,padding:"2px 8px",fontSize:10,color:C.green}}>FREE</span>}
+                {p.soon&&<span style={{marginLeft:4,background:C.gold+"22",border:`1px solid ${C.gold}44`,borderRadius:8,padding:"2px 8px",fontSize:10,color:C.gold}}>COMING SOON</span>}
+                {provider===p.id&&<span style={{marginLeft:"auto",fontSize:10,color:p.color}}>ACTIVE ✓</span>}
               </div>
-              <span style={{fontFamily:C.fBody,fontSize:11,color:C.muted,paddingLeft:22}}>
+              <span style={{fontFamily:C.fBody,fontSize:12,color:C.muted,paddingLeft:24}}>
                 {p.id==="none"?"Full tune via formula engine — no internet needed.":p.id==="gemini"?"Free tier: 1,500/day — no credit card needed.":p.id==="openai"?"Paid API — OpenAI platform.":"Paid API — Anthropic console."}
               </span>
             </button>
           ))}
         </div>
         {prov.hint && (
-          <div style={{...S.card,padding:"14px 14px",marginBottom:12}}>
+          <div style={{...S.card,padding:"16px 16px",marginBottom:14}}>
             {/* Privacy warning */}
-            <div style={{background:"#ff444418",border:"1px solid #ff444444",borderRadius:8,padding:"9px 11px",marginBottom:10,display:"flex",gap:8,alignItems:"flex-start"}}>
-              <span style={{fontSize:14,flexShrink:0}}>🔐</span>
-              <div style={{fontFamily:C.fBody,fontSize:11,color:"#ffaaaa",lineHeight:1.6}}>
+            <div style={{background:"#ff444418",border:"1px solid #ff444444",borderRadius:8,padding:"11px 13px",marginBottom:12,display:"flex",gap:10,alignItems:"flex-start"}}>
+              <span style={{fontSize:15,flexShrink:0}}>🔐</span>
+              <div style={{fontFamily:C.fBody,fontSize:12,color:"#ffaaaa",lineHeight:1.7}}>
                 <strong>Keep this key private.</strong> Never share it or screenshot it. Anyone with your key can use your quota. TuneLab stores it only on this device.
               </div>
             </div>
             {/* How to get the key */}
-            <div style={{background:prov.color+"12",border:`1px solid ${prov.color}33`,borderRadius:8,padding:"10px 11px",marginBottom:12}}>
-              <div style={{fontSize:11,fontWeight:600,color:prov.color,marginBottom:4}}>
+            <div style={{background:prov.color+"12",border:`1px solid ${prov.color}33`,borderRadius:8,padding:"11px 13px",marginBottom:14}}>
+              <div style={{fontSize:12,fontWeight:600,color:prov.color,marginBottom:5}}>
                 How to get your free key
               </div>
-              {prov.id==="gemini"&&<div style={{fontSize:11,color:C.muted,lineHeight:1.6}}>
+              {prov.id==="gemini"&&<div style={{fontSize:12,color:C.muted,lineHeight:1.7}}>
                 1. Tap <strong style={{color:C.text}}>Get free key ↗</strong> below<br/>
                 2. Sign in with Google<br/>
                 3. Tap <strong style={{color:C.text}}>"Create API key"</strong><br/>
                 4. Copy and paste it here<br/>
                 <span style={{color:C.green}}>Free tier: 1,500 requests/day · No credit card needed</span>
               </div>}
-              {prov.id==="openai"&&<div style={{fontSize:11,color:C.muted,lineHeight:1.6}}>
+              {prov.id==="openai"&&<div style={{fontSize:12,color:C.muted,lineHeight:1.7}}>
                 1. Tap <strong style={{color:C.text}}>Get key ↗</strong> below<br/>
                 2. Create an OpenAI account<br/>
                 3. Add a small credit ($5 lasts months)<br/>
                 4. Create an API key and paste here<br/>
                 <span style={{color:C.gold}}>~$0.0002 per tune · Requires credit card</span>
               </div>}
-              {prov.id==="claude"&&<div style={{fontSize:11,color:C.muted,lineHeight:1.6}}>
+              {prov.id==="claude"&&<div style={{fontSize:12,color:C.muted,lineHeight:1.7}}>
                 1. Tap <strong style={{color:C.text}}>Get key ↗</strong> below<br/>
                 2. Create an Anthropic account<br/>
                 3. Add a small credit ($5 lasts months)<br/>
@@ -1516,31 +1649,33 @@ function AIScreen({onClose}) {
                 <span style={{color:C.gold}}>~$0.0003 per tune · Requires credit card</span>
               </div>}
               {prov.docs&&<a href={prov.docs} target="_blank" rel="noreferrer"
-                style={{display:"inline-block",marginTop:8,padding:"6px 12px",background:prov.color+"22",border:`1px solid ${prov.color}55`,borderRadius:7,fontSize:11,fontWeight:600,color:prov.color,textDecoration:"none"}}>
+                style={{display:"inline-block",marginTop:10,padding:"8px 14px",background:prov.color+"22",border:`1px solid ${prov.color}55`,borderRadius:8,fontSize:12,fontWeight:600,color:prov.color,textDecoration:"none"}}>
                 Get {prov.id==="gemini"?"free ":""}key ↗
               </a>}
             </div>
 
             <span style={S.label}>Paste your API key</span>
-            <div style={{position:"relative",marginBottom:8}}>
-              <input type={show[prov.id]?"text":"password"} value={keys[prov.id]||""} onChange={e=>{setKeys(k=>({...k,[prov.id]:e.target.value}));setValResult(r=>({...r,[prov.id]:null}));}} placeholder={prov.hint}
-                style={{width:"100%",...S.mono,background:C.surface,border:`1px solid ${valResult[prov.id]?(valResult[prov.id].ok?C.green:C.red):C.border}`,borderRadius:8,padding:"9px 36px 9px 11px",color:C.text,fontSize:12,outline:"none"}}
-              />
-              <button onClick={()=>setShow(s=>({...s,[prov.id]:!s[prov.id]}))} style={{...S.btn,position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",background:"transparent",fontSize:14,color:C.muted}}>
-                {show[prov.id]?"🙈":"👁"}
-              </button>
-            </div>
-
-            {valResult[prov.id]&&(
-              <div style={{fontSize:11,color:valResult[prov.id].ok?C.green:C.red,marginBottom:8,lineHeight:1.4}}>
-                {valResult[prov.id].ok?"✓":"⚠"} {valResult[prov.id].msg}
+            <form onSubmit={e => { e.preventDefault(); testKey() }} style={{marginBottom: 10}}>
+              <div style={{position:"relative"}}>
+                <input type={show[prov.id]?"text":"password"} value={keys[prov.id]||""} onChange={e=>{setKeys(k=>({...k,[prov.id]:e.target.value}));setValResult(r=>({...r,[prov.id]:null}));}} placeholder={prov.hint}
+                  style={{width:"100%",...S.mono,background:C.surface,border:`1px solid ${valResult[prov.id]?(valResult[prov.id].ok?C.green:C.red):C.border}`,borderRadius:8,padding:"11px 38px 11px 13px",color:C.text,fontSize:13,outline:"none"}}
+                />
+                <button type="button" onClick={()=>setShow(s=>({...s,[prov.id]:!s[prov.id]}))} style={{...S.btn,position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",background:"transparent",fontSize:14,color:C.muted}}>
+                  {show[prov.id]?"🙈":"👁"}
+                </button>
               </div>
-            )}
 
-            <button onClick={testKey} disabled={!keys[prov.id]||validating}
-              style={{...S.btn,width:"100%",padding:"11px",background:keys[prov.id]?prov.color+"22":C.surface,border:`1px solid ${keys[prov.id]?prov.color+"55":C.border}`,borderRadius:9,color:keys[prov.id]?prov.color:C.muted,fontFamily:C.fBody,fontSize:12,fontWeight:600}}>
-              {validating?"Testing key…":"Test & save key"}
-            </button>
+              {valResult[prov.id]&&(
+                <div style={{fontSize:12,color:valResult[prov.id].ok?C.green:C.red,marginBottom:10,lineHeight:1.5}}>
+                  {valResult[prov.id].ok?"✓":"⚠"} {valResult[prov.id].msg}
+                </div>
+              )}
+
+              <button type="submit" disabled={!keys[prov.id]||validating}
+                style={{...S.btn,width:"100%",padding:"12px",background:keys[prov.id]?prov.color+"22":C.surface,border:`1px solid ${keys[prov.id]?prov.color+"55":C.border}`,borderRadius:9,color:keys[prov.id]?prov.color:C.muted,fontFamily:C.fBody,fontSize:13,fontWeight:600}}>
+                {validating?"Testing key…":"Test & save key"}
+              </button>
+            </form>
 
           </div>
         )}
@@ -1571,35 +1706,35 @@ function SaveDrawer({appState, tunePages, onLoad, onClose, browseOnly}) {
   return (
     <div style={{position:"fixed",inset:0,background:"#000a",zIndex:300,display:"flex",flexDirection:"column",justifyContent:"flex-end",maxWidth:480,margin:"0 auto"}}>
       {toast&&<Toast msg={toast} onDone={()=>setToast(null)}/>}
-      <div style={{background:C.surface,borderRadius:"16px 16px 0 0",border:`1px solid ${C.border}`,maxHeight:"85vh",display:"flex",flexDirection:"column",fontFamily:C.fBody}}>
-        <div style={{padding:"12px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:`1px solid ${C.border}`,flexShrink:0}}>
-          <span style={{fontSize:12,fontWeight:600,color:C.text,letterSpacing:"0.08em"}}>{browseOnly?"MY TUNES":"SAVE / LOAD"}</span>
+      <div style={{background:C.surface,borderRadius:"20px 20px 0 0",border:`1px solid ${C.border}`,maxHeight:"85vh",display:"flex",flexDirection:"column",fontFamily:C.fBody}}>
+        <div style={{padding:"14px 20px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:`1px solid ${C.border}`,flexShrink:0}}>
+          <span style={{fontSize:13,fontWeight:600,color:C.text,letterSpacing:"0.08em"}}>{browseOnly?"MY TUNES":"SAVE / LOAD"}</span>
           <button onClick={onClose} style={{...S.btn,background:"transparent",fontSize:18,color:C.muted}}>✕</button>
         </div>
-        <div style={{flex:1,overflowY:"auto",padding:"14px 16px 24px"}}>
+        <div style={{flex:1,overflowY:"auto",padding:"18px 22px 32px"}}>
           {!browseOnly && (<>
             <input value={name} onChange={e=>setName(e.target.value)} placeholder="Tune name…"
-              style={{width:"100%",background:C.card,border:`1px solid ${C.border}`,borderRadius:8,padding:"9px 11px",color:C.text,fontFamily:C.fBody,fontSize:13,outline:"none",marginBottom:8}}
+              style={{width:"100%",background:C.card,border:`1px solid ${C.border}`,borderRadius:8,padding:"11px 13px",color:C.text,fontFamily:C.fBody,fontSize:14,outline:"none",marginBottom:10}}
             />
-            <button onClick={doSave} style={{...S.btn,width:"100%",padding:"11px",background:color+"22",border:`1px solid ${color}55`,borderRadius:9,color,fontFamily:C.fBody,fontSize:12,fontWeight:600,marginBottom:16}}>
+            <button onClick={doSave} style={{...S.btn,width:"100%",padding:"13px",background:color+"22",border:`1px solid ${color}55`,borderRadius:9,color,fontFamily:C.fBody,fontSize:13,fontWeight:600,marginBottom:18}}>
               💾 Save current tune
             </button>
           </>)}
-          {saves.length===0 && <div style={{textAlign:"center",padding:"20px",color:C.dim,fontSize:13}}>No saved tunes yet</div>}
+          {saves.length===0 && <div style={{textAlign:"center",padding:"24px",color:C.dim,fontSize:14}}>No saved tunes yet</div>}
           {saves.map(sv=>{
             const sc=TUNE_MODES.find(t=>t.id===sv.appState?.tuneId)?.color||C.accent;
             return (
-              <div key={sv.id} style={{...S.card,padding:"11px 13px",marginBottom:8}}>
-                <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+              <div key={sv.id} style={{...S.card,padding:"13px 15px",marginBottom:10}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
                   <div>
-                    <div style={{fontSize:15,fontWeight:600,color:C.text}}>{sv.name}</div>
-                    <div style={{fontSize:12,color:C.muted,marginTop:2}}>{sv.appState?.carClass} {sv.appState?.pi}PI · {sv.date}</div>
+                    <div style={{fontSize:16,fontWeight:600,color:C.text}}>{sv.name}</div>
+                    <div style={{fontSize:13,color:C.muted,marginTop:3}}>{sv.appState?.carClass} {sv.appState?.pi}PI · {sv.date}</div>
                   </div>
-                  <button onClick={()=>doDelete(sv.id)} style={{...S.btn,background:"transparent",color:C.dim,fontSize:14}}>✕</button>
+                  <button onClick={()=>doDelete(sv.id)} style={{...S.btn,background:"transparent",color:C.dim,fontSize:15}}>✕</button>
                 </div>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:5}}>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6}}>
                   {[{l:"Load",fn:()=>{onLoad(sv);onClose();},c:sc},{l:"Share",fn:()=>doShare(sv),c:C.green},{l:"Copy",fn:()=>doCopy(sv),c:C.muted}].map(b=>(
-                    <button key={b.l} onClick={b.fn} style={{...S.btn,padding:"7px",background:b.c+"18",border:`1px solid ${b.c}33`,borderRadius:7,color:b.c,fontFamily:C.fBody,fontSize:10,fontWeight:600}}>
+                    <button key={b.l} onClick={b.fn} style={{...S.btn,padding:"8px",background:b.c+"18",border:`1px solid ${b.c}33`,borderRadius:7,color:b.c,fontFamily:C.fBody,fontSize:11,fontWeight:600}}>
                       {b.l}
                     </button>
                   ))}
@@ -1650,21 +1785,21 @@ function Wizard({ctx, onClose}) {
   return (
     <div style={{position:"fixed",inset:0,background:C.bg,zIndex:200,maxWidth:480,margin:"0 auto",display:"flex",flexDirection:"column",fontFamily:C.fBody}}>
       
-      <div style={{background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"calc(env(safe-area-inset-top, 0px) + 14px) 16px 14px",display:"flex",alignItems:"center",gap:12,flexShrink:0}}>
+      <div style={{background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"calc(env(safe-area-inset-top, 0px) + 16px) 20px 16px",display:"flex",alignItems:"center",gap:12,flexShrink:0}}>
         <button onClick={step==="problem"?onClose:goBack} style={{...S.btn,background:"transparent",color:C.text,fontSize:22}}>←</button>
-        <span style={{fontSize:13,fontWeight:600,color:C.text,letterSpacing:"0.06em"}}>TUNING WIZARD</span>
-        <span style={{marginLeft:"auto",fontSize:10,color:hasAI?C.green:C.gold}}>{hasAI?"✦ AI active":"⚙ Offline"}</span>
+        <span style={{fontSize:14,fontWeight:600,color:C.text,letterSpacing:"0.06em"}}>TUNING WIZARD</span>
+        <span style={{marginLeft:"auto",fontSize:11,color:hasAI?C.green:C.gold}}>{hasAI?"✦ AI active":"⚙ Offline"}</span>
         <button onClick={onClose} style={{...S.btn,background:"transparent",color:C.muted,fontSize:18}}>⌂</button>
       </div>
-      <div style={{flex:1,overflowY:"auto",padding:"16px 16px 40px"}}>
+      <div style={{flex:1,overflowY:"auto",padding:"24px 24px 56px"}}>
         {step==="problem"&&(
           <>
-            <p style={{fontSize:13,color:C.muted,lineHeight:1.6,marginBottom:16}}>What's the car doing wrong?</p>
+            <p style={{fontSize:15,color:C.muted,lineHeight:1.7,marginBottom:20}}>What's the car doing wrong?</p>
             <div style={{...S.card,overflow:"hidden"}}>
               {PROBLEMS.map((p,i)=>(
-                <div key={p.id} onClick={()=>{setSP(p);setStep("sub");}} style={{padding:"13px 14px",borderBottom:i<PROBLEMS.length-1?`1px solid ${C.border}`:"none",display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer"}}>
-                  <div><div style={{fontSize:16,color:C.text,fontWeight:500}}>{p.icon} {p.label}</div><div style={{fontSize:13,color:C.muted,marginTop:2}}>{p.desc}</div></div>
-                  <span style={{color:C.dim,fontSize:18}}>›</span>
+                <div key={p.id} onClick={()=>{setSP(p);setStep("sub");}} style={{padding:"15px 16px",borderBottom:i<PROBLEMS.length-1?`1px solid ${C.border}`:"none",display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer"}}>
+                  <div><div style={{fontSize:17,color:C.text,fontWeight:500}}>{p.icon} {p.label}</div><div style={{fontSize:14,color:C.muted,marginTop:3}}>{p.desc}</div></div>
+                  <span style={{color:C.dim,fontSize:20}}>›</span>
                 </div>
               ))}
             </div>
@@ -1672,48 +1807,48 @@ function Wizard({ctx, onClose}) {
         )}
         {step==="sub"&&selP&&(
           <>
-            <p style={{fontSize:15,color:C.text,fontWeight:500,marginBottom:4}}>{selP.icon} {selP.label}</p>
-            <p style={{fontSize:13,color:C.muted,marginBottom:16}}>When does it happen?</p>
+            <p style={{fontSize:16,color:C.text,fontWeight:500,marginBottom:6}}>{selP.icon} {selP.label}</p>
+            <p style={{fontSize:14,color:C.muted,marginBottom:20}}>When does it happen?</p>
             <div style={{...S.card,overflow:"hidden"}}>
               {selP.subs.map((s,i)=>(
-                <div key={s.id} onClick={()=>getFix(selP,s)} style={{padding:"13px 14px",borderBottom:i<selP.subs.length-1?`1px solid ${C.border}`:"none",display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer"}}>
-                  <span style={{fontSize:13,color:C.text}}>{s.label}</span>
-                  <span style={{color:C.dim,fontSize:18}}>›</span>
+                <div key={s.id} onClick={()=>getFix(selP,s)} style={{padding:"15px 16px",borderBottom:i<selP.subs.length-1?`1px solid ${C.border}`:"none",display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer"}}>
+                  <span style={{fontSize:14,color:C.text}}>{s.label}</span>
+                  <span style={{color:C.dim,fontSize:20}}>›</span>
                 </div>
               ))}
             </div>
           </>
         )}
         {step==="fixing"&&(
-          <div style={{textAlign:"center",paddingTop:60}}>
-            <div style={{fontSize:13,color:fixColor,letterSpacing:"0.12em",marginBottom:16}}>{hasAI?"Consulting AI…":"Checking knowledge base…"}</div>
-            <div style={{display:"flex",justifyContent:"center",gap:5}}>
-              {[0,1,2,3,4].map(i=><div key={i} style={{width:5,height:5,borderRadius:"50%",background:fixColor,animation:`pulse 1.2s ${i*0.18}s infinite`}}/>)}
+          <div style={{textAlign:"center",paddingTop:80}}>
+            <div style={{fontSize:14,color:fixColor,letterSpacing:"0.12em",marginBottom:20}}>{hasAI?"Consulting AI…":"Checking knowledge base…"}</div>
+            <div style={{display:"flex",justifyContent:"center",gap:6}}>
+              {[0,1,2,3,4].map(i=><div key={i} style={{width:6,height:6,borderRadius:"50%",background:fixColor,animation:`pulse 1.2s ${i*0.18}s infinite`}}/>)}
             </div>
           </div>
         )}
         {step==="result"&&fix&&(
           <>
-            {!hasAI&&<div style={{background:C.gold+"14",border:`1px solid ${C.gold}33`,borderRadius:8,padding:"8px 11px",marginBottom:12,fontSize:11,color:C.gold}}>⚙ Offline analysis — connect AI for car-specific diagnosis</div>}
-            <div style={{fontSize:10,color:fixColor,letterSpacing:"0.1em",marginBottom:6}}>DIAGNOSIS</div>
-            <div style={{...S.card,padding:"12px 13px",marginBottom:12,fontSize:13,color:C.text,lineHeight:1.65}}>{fix.diagnosis}</div>
-            <div style={{fontSize:10,color:fixColor,letterSpacing:"0.1em",marginBottom:6}}>FIXES</div>
-            <div style={{...S.card,overflow:"hidden",marginBottom:12}}>
+            {!hasAI&&<div style={{background:C.gold+"14",border:`1px solid ${C.gold}33`,borderRadius:8,padding:"10px 13px",marginBottom:14,fontSize:12,color:C.gold,lineHeight:1.6}}>⚙ Offline analysis — connect AI for car-specific diagnosis</div>}
+            <div style={{fontSize:11,color:fixColor,letterSpacing:"0.1em",marginBottom:8}}>DIAGNOSIS</div>
+            <div style={{...S.card,padding:"14px 16px",marginBottom:14,fontSize:14,color:C.text,lineHeight:1.7}}>{fix.diagnosis}</div>
+            <div style={{fontSize:11,color:fixColor,letterSpacing:"0.1em",marginBottom:8}}>FIXES</div>
+            <div style={{...S.card,overflow:"hidden",marginBottom:14}}>
               {(fix.fixes||[]).map((f,i)=>(
-                <div key={i} style={{padding:"11px 13px",borderBottom:i<fix.fixes.length-1?`1px solid ${C.border}`:"none",background:i%2===0?C.card:C.surface}}>
-                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
-                    <span style={{fontSize:15,color:C.text,fontWeight:500}}>{f.setting}</span>
-                    <span style={{...S.mono,fontSize:11,color:fixColor}}>{f.change}</span>
+                <div key={i} style={{padding:"13px 15px",borderBottom:i<fix.fixes.length-1?`1px solid ${C.border}`:"none",background:i%2===0?C.card:C.surface}}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                    <span style={{fontSize:16,color:C.text,fontWeight:500}}>{f.setting}</span>
+                    <span style={{...S.mono,fontSize:12,color:fixColor}}>{f.change}</span>
                   </div>
-                  <div style={{fontSize:13,color:C.muted,lineHeight:1.5}}>{f.why}</div>
+                  <div style={{fontSize:14,color:C.muted,lineHeight:1.6}}>{f.why}</div>
                 </div>
               ))}
             </div>
-            {fix.tip&&<div style={{background:fixColor+"0d",border:`1px solid ${fixColor}33`,borderRadius:10,padding:"10px 13px",marginBottom:14}}>
-              <div style={{fontSize:10,color:fixColor,letterSpacing:"0.1em",marginBottom:4}}>DRIVING TIP</div>
-              <div style={{fontSize:13,color:C.text,lineHeight:1.6}}>💡 {fix.tip}</div>
+            {fix.tip&&<div style={{background:fixColor+"0d",border:`1px solid ${fixColor}33`,borderRadius:10,padding:"12px 15px",marginBottom:16}}>
+              <div style={{fontSize:11,color:fixColor,letterSpacing:"0.1em",marginBottom:5}}>DRIVING TIP</div>
+              <div style={{fontSize:14,color:C.text,lineHeight:1.7}}>💡 {fix.tip}</div>
             </div>}
-            <button onClick={()=>{setStep("problem");setSP(null);setFix(null);}} style={{...S.btn,width:"100%",padding:"12px",background:"transparent",border:`1px solid ${C.border}`,borderRadius:10,color:C.muted,fontFamily:C.fBody,fontSize:12}}>
+            <button onClick={()=>{setStep("problem");setSP(null);setFix(null);}} style={{...S.btn,width:"100%",padding:"14px",background:"transparent",border:`1px solid ${C.border}`,borderRadius:10,color:C.muted,fontFamily:C.fBody,fontSize:13}}>
               ← Diagnose another issue
             </button>
           </>
@@ -1732,9 +1867,9 @@ function EnhancingBar({color, icon, label}) {
     return ()=>clearInterval(t);
   },[]);
   return (
-    <div style={{background:color+"18",border:`1px solid ${color}33`,borderRadius:9,padding:"9px 12px",marginBottom:10,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}>
-      <span style={{fontSize:11,color,animation:"pulse 1.5s infinite"}}>{icon} Enhancing with {label}…</span>
-      <span style={{fontFamily:C.fMono,fontSize:10,color:color+"99"}}>{secs}s</span>
+    <div style={{background:color+"18",border:`1px solid ${color}33`,borderRadius:9,padding:"11px 14px",marginBottom:12,display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}>
+      <span style={{fontSize:12,color,animation:"pulse 1.5s infinite"}}>{icon} Enhancing with {label}…</span>
+      <span style={{fontFamily:C.fMono,fontSize:11,color:color+"99"}}>{secs}s</span>
     </div>
   );
 }
@@ -1795,33 +1930,33 @@ function HamburgerMenu({onClose, onNav, isOutputScreen, appState}) {
 // ─── ENHANCE DRAWER ──────────────────────────────────────────────────────────
 function EnhanceDrawer({accentColor, hasAI, prov, onClose, onEnhance}) {
   const [prompt, setPrompt] = useState("");
-  const [locks, setLocks] = useState({Tires:false,Compound:false,Aero:false,Gearing:false,Differential:false,Springs:false});
+  const [locks, setLocks] = useState({Tires:false,Compound:false,Aero:false,Gearing:false,Differential:false,Springs:false,Alignment:false});
   const toggleLock = (k) => setLocks(l=>({...l,[k]:!l[k]}));
   const lockKeys = Object.keys(locks);
   return (
     <div style={{position:"fixed",inset:0,zIndex:50,display:"flex",flexDirection:"column",justifyContent:"flex-end"}} onClick={onClose}>
-      <div style={{background:C.bg,borderTop:`2px solid ${accentColor}30`,borderRadius:"20px 20px 0 0",padding:"16px 14px 32px",maxHeight:"80vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
-        <div style={{width:36,height:3,background:"#333",borderRadius:2,margin:"0 auto 14px"}}/>
-        <div style={{fontFamily:C.fMono,fontSize:10,color:accentColor,letterSpacing:"0.2em",textTransform:"uppercase",marginBottom:12}}>✦ Enhance tune</div>
+      <div style={{background:C.bg,borderTop:`2px solid ${accentColor}30`,borderRadius:"20px 20px 0 0",padding:"20px 18px 40px",maxHeight:"80vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+        <div style={{width:36,height:3,background:"#333",borderRadius:2,margin:"0 auto 16px"}}/>
+         <div style={{fontFamily:C.fMono,fontSize:11,color:accentColor,letterSpacing:"0.2em",textTransform:"uppercase",marginBottom:14}}>✦ AI~Enhanced</div>
 
-        <div style={{fontFamily:C.fMono,fontSize:9,color:C.muted,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:6}}>What do you want to improve? (optional)</div>
+        <div style={{fontFamily:C.fMono,fontSize:10,color:C.muted,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:8}}>What do you want to improve? (optional)</div>
         <textarea value={prompt} onChange={e=>setPrompt(e.target.value)} rows={3}
           placeholder="e.g. I want more rear rotation on corner exit, the car feels too stable under braking..."
-          style={{width:"100%",background:C.surface,border:`1px solid ${C.border}`,borderRadius:6,padding:"9px 10px",color:C.text,fontFamily:C.fBody,fontSize:13,outline:"none",marginBottom:12,resize:"none"}}
+          style={{width:"100%",background:C.surface,border:`1px solid ${C.border}`,borderRadius:8,padding:"11px 12px",color:C.text,fontFamily:C.fBody,fontSize:14,outline:"none",marginBottom:14,resize:"none"}}
         />
 
-        <div style={{fontFamily:C.fMono,fontSize:9,color:C.muted,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:8}}>Lock — AI won't change these</div>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6,marginBottom:14}}>
+        <div style={{fontFamily:C.fMono,fontSize:10,color:C.muted,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:10}}>Lock — AI won't change these</div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:18}}>
           {lockKeys.map(k=>(
-            <button key={k} onClick={()=>toggleLock(k)} style={{...S.btn,padding:"7px 4px",borderRadius:6,border:`1px solid ${locks[k]?accentColor+"40":C.border}`,background:locks[k]?accentColor+"10":"transparent",textAlign:"center"}}>
-              <span style={{display:"block",fontSize:14,marginBottom:2}}>{locks[k]?"🔒":"🔓"}</span>
-              <span style={{fontFamily:C.fMono,fontSize:9,color:locks[k]?accentColor:C.muted,letterSpacing:"0.05em"}}>{k}</span>
+            <button key={k} onClick={()=>toggleLock(k)} style={{...S.btn,padding:"8px 6px",borderRadius:7,border:`1px solid ${locks[k]?accentColor+"40":C.border}`,background:locks[k]?accentColor+"10":"transparent",textAlign:"center"}}>
+              <span style={{display:"block",fontSize:15,marginBottom:3}}>{locks[k]?"🔒":"🔓"}</span>
+              <span style={{fontFamily:C.fMono,fontSize:10,color:locks[k]?accentColor:C.muted,letterSpacing:"0.05em"}}>{k}</span>
             </button>
           ))}
         </div>
 
         <button onClick={()=>onEnhance(prompt, locks)}
-          style={{...S.btn,width:"100%",padding:13,background:`${accentColor}14`,border:`1px solid ${accentColor}44`,borderRadius:6,color:accentColor,fontFamily:C.fMono,fontSize:14,fontWeight:700,letterSpacing:"0.2em",textTransform:"uppercase"}}>
+          style={{...S.btn,width:"100%",padding:14,background:`${accentColor}14`,border:`1px solid ${accentColor}44`,borderRadius:8,color:accentColor,fontFamily:C.fMono,fontSize:15,fontWeight:700,letterSpacing:"0.2em",textTransform:"uppercase"}}>
           ✦ Generate
         </button>
       </div>
@@ -1861,7 +1996,7 @@ function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, uni
 
   // Recalculate tune when feel sliders change — preserve AI notes/tips/summary
   const recalc = useCallback((bal, agg) => {
-    const newTune = calcTune({...appState, feelBalance:bal, feelAggression:agg});
+    const newTune = clampTunePages(calcTune({...appState, feelBalance:bal, feelAggression:agg}));
     setTunePages(prev => {
       const merged = { _summary: prev._summary || newTune._summary };
       Object.keys(newTune).forEach(pg => {
@@ -2822,6 +2957,8 @@ function InputScreen({ appState, setAppState, onGenerate }) {
   const [showModels, setShowModels] = useState(false)
   const [filteredMakes, setFilteredMakes] = useState([])
   const [filteredModels, setFilteredModels] = useState([])
+  const searchParams = useSearchParams()
+  const carParam = searchParams.get("car") || ""
   const [showSettings, setShowSettings] = useState(false)
   const [localUnits, setLocalUnits] = useState(units)
   const [localDevice, setLocalDevice] = useState(inputDevice)
@@ -2837,8 +2974,8 @@ function InputScreen({ appState, setAppState, onGenerate }) {
   const [tireWF, setTireWF] = useState(appState.tireWF || "275/35R19")
   const [tireWR, setTireWR] = useState(appState.tireWR || "275/35R19")
   const [hasAero, setHasAero] = useState(appState.hasAero ?? true)
-  const [aeroF, setAeroF] = useState(appState.aeroF || 50)
-  const [aeroR, setAeroR] = useState(appState.aeroR || 50)
+  const [aeroF, setAeroF] = useState(appState.aeroF || 150)
+  const [aeroR, setAeroR] = useState(appState.aeroR || 150)
   const [dragCd, setDragCd] = useState(appState.dragCd || 0.3)
   const [dragDist, setDragDist] = useState(appState.dragDist || "quarter")
   const [feelBalance, setFeelBalance] = useState(appState.feelBalance || 50)
@@ -2853,6 +2990,25 @@ function InputScreen({ appState, setAppState, onGenerate }) {
     loadCarDb().then((list) => { if (mounted && list && list.length) setDbCars(list) })
     return () => { mounted = false }
   }, [])
+
+  // Handle ?car= query param from garage links
+  useEffect(() => {
+    if (!carParam || !dbCars || !dbCars.length) return
+    const parts = carParam.trim().split(/\s+/)
+    if (parts.length >= 2) {
+      const possibleMake = parts[0]
+      const possibleModel = parts.slice(1).join(" ")
+      const match = dbCars.find(c => 
+        c.make.toLowerCase() === possibleMake.toLowerCase() && 
+        c.model.toLowerCase().includes(possibleModel.toLowerCase())
+      )
+      if (match) {
+        setAppState(prev => ({ ...prev, make: match.make, model: match.model, year: String(match.year || ""), pi: match.pi || 500, driveType: match.drive || "RWD" }))
+        setMakeQuery(match.make)
+        setModelQuery(match.model)
+      }
+    }
+  }, [carParam, dbCars, setAppState, setMakeQuery, setModelQuery])
 
   const allMakes = dbCars && dbCars.length
     ? [...new Set(dbCars.map((c) => c.make))].sort((a, b) => a.localeCompare(b))
@@ -3210,8 +3366,8 @@ function InputScreen({ appState, setAppState, onGenerate }) {
               <NumIn label="Weight Dist %F" value={weightDist} onChange={setWeightDist} min={30} max={70} step={1} unit="%" />
             </div>
 
-            <Seg label="Surface" opts={["Tarmac","Dirt","Snow","Mixed"]} val={surface} set={setSurface} />
-            <Seg label="Compound" opts={["Stock","Street","Sport","Race Semi-Slick","Race Slick","Rally","Off-Road","Drift","Snow","Drag"]} val={compound} set={setCompound} />
+            <Sel label="Surface" opts={["Tarmac","Dirt","Snow","Mixed"]} val={surface} set={setSurface} />
+            <Sel label="Compound" opts={["Stock","Street","Sport","Race Semi-Slick","Race Slick","Rally","Off-Road","Drift","Snow","Drag"]} val={compound} set={setCompound} />
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <NumIn label="Redline RPM" value={redlineRpm} onChange={setRedlineRpm} min={2000} max={12000} step={100} unit="rpm" />
@@ -3268,8 +3424,14 @@ function InputScreen({ appState, setAppState, onGenerate }) {
 
             {hasAero && (
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <NumIn label="Front Downforce" value={aeroF} onChange={setAeroF} min={0} max={500} step={5} unit={localUnits.weight === "lbs" ? "lbs" : "kg"} />
-                <NumIn label="Rear Downforce" value={aeroR} onChange={setAeroR} min={0} max={500} step={5} unit={localUnits.weight === "lbs" ? "lbs" : "kg"} />
+                <Sel label="Front Downforce" opts={["Min","Balanced","High","Max"]} val={aeroF} set={(v) => {
+                  const map = {"Min":100,"Balanced":200,"High":350,"Max":500};
+                  setAeroF(map[v] ?? aeroF);
+                }} />
+                <Sel label="Rear Downforce" opts={["Min","Balanced","High","Max"]} val={aeroR} set={(v) => {
+                  const map = {"Min":100,"Balanced":200,"High":350,"Max":500};
+                  setAeroR(map[v] ?? aeroR);
+                }} />
               </div>
             )}
 
@@ -3380,32 +3542,37 @@ function estimateHp(piValue, accelStat) {
   return Math.max(150, Math.round(((piValue || 500) - 400) * 1.8 + (accelStat || 5) * 18))
 }
 
-// Map a Forza-repo car (from /api/tuneforge/cars) into the Tunelab shape the
-// page already understands, filling in real DB values with safe estimates where
-// the source database lacks them (enrichment only covers ~450 of 902 cars).
+// Map a Tunelab car (from /api/tuneforge/cars) into the shape the
+// page understands. Tunelab provides real stock data: weight (kg), drive,
+// PI class, final drive (fd), and gear ratios.
 function mapApiCar(car) {
-  const type = car.type || ""
-  const cls = (car.pi && car.pi.class) || "N/A"
-  const weightKg = Number(car.weight) > 0 ? Number(car.weight) : estimateWeightKg(type, cls)
-  const drive = car.drivetrain || estimateDrive(type, car.stats)
-  const hp = Number(car.horsepower) > 0 ? Number(car.horsepower)
-    : estimateHp(car.pi && car.pi.value, car.stats && car.stats.acceleration)
-  const frontPct = Number(car.frontPct) > 0 ? Number(car.frontPct)
-    : drive === "FWD" ? 63 : drive === "RWD" ? 47 : 53
+  const make = car.make || car.manufacturer || ""
+  const model = car.model || ""
+  const year = String(car.year || "")
+  const drive = car.drive || car.drivetrain || "RWD"
+  const cls = car.cls || "N/A"
+  const weightKg = Number(car.weight) > 0 ? Number(car.weight) : 1500
+  const pi = Number(car.pi) || 500
+  const fd = Number(car.fd) || 3.5
+  const gears = Array.isArray(car.gears) && car.gears.length > 0 ? car.gears : [3.5, 2.5, 1.8, 1.4, 1.1, 0.9]
+  const frontPct = drive === "FWD" ? 63 : drive === "RWD" ? 47 : 53
+
   return {
-    make: car.manufacturer,
-    model: car.model,
-    year: String(car.year || ""),
+    make,
+    model,
+    year,
     cls,
     drive,
-    pi: (car.pi && car.pi.value) || 500,
-    weightKg,                 // real kg (or estimate)
-    weight: Math.round(weightKg * 2.2046), // lbs — page default unit
+    pi,
+    weightKg,
+    weight: Math.round(weightKg * 2.2046),
     frontPct,
-    engine: { horsepower: hp },
-    stats: car.stats,
-    type,
-    fullName: `${car.year} ${car.manufacturer} ${car.model}`,
+    fd,
+    gears,
+    engine: car.engine || { horsepower: estimateHp(pi, null) },
+    stats: car.stats || null,
+    type: car.type || "",
+    fullName: `${year} ${make} ${model}`,
   }
 }
 
@@ -3424,249 +3591,6 @@ async function loadCarDb() {
 }
 
 // ─── CAR LIST PANEL ────────────────────────────────────────────────────────
-function CarListPanel({ selectedCar, onSelectCar }) {
-  const [cars, setCars] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState("")
-  const [filterCls, setFilterCls] = useState("all")
-  const [filterDrive, setFilterDrive] = useState("all")
-
-  useEffect(() => {
-    const loadCars = async () => {
-      try {
-        const list = await loadCarDb()
-        setCars(list || [])
-      } catch {
-        setCars([])
-      }
-      setLoading(false)
-    }
-    loadCars()
-  }, [])
-
-  const filtered = cars.filter((car) => {
-    const matchesSearch = !search || `${car.make} ${car.model}`.toLowerCase().includes(search.toLowerCase())
-    const matchesCls = filterCls === "all" || car.cls === filterCls
-    const matchesDrive = filterDrive === "all" || car.drive === filterDrive
-    return matchesSearch && matchesCls && matchesDrive
-  })
-
-  const classes = [...new Set(cars.map((c) => c.cls).filter(Boolean))].sort()
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
-      {/* Modern Header */}
-      <div style={{ 
-        padding: "16px 16px 12px", 
-        borderBottom: `1px solid ${C.border}`, 
-        flexShrink: 0,
-        background: `linear-gradient(180deg, ${C.surface} 0%, transparent 100%)`
-      }}>
-        <div style={{ 
-          display: "flex", 
-          alignItems: "center", 
-          gap: 8, 
-          marginBottom: 12 
-        }}>
-          <div style={{
-            background: C.accentLo,
-            border: `1px solid ${C.accent}40`,
-            borderRadius: 8,
-            padding: 6,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center"
-          }}>
-            <Car size={16} color={C.accent} />
-          </div>
-          <span style={{ fontFamily: C.fMono, fontSize: 10, color: C.muted, letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 600 }}>CAR GARAGE</span>
-        </div>
-        
-        {/* Modern Search Input */}
-        <div style={{ position: "relative", marginBottom: 10 }}>
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search vehicles..."
-            style={{
-              width: "100%",
-              background: C.card,
-              border: `1px solid ${C.border}`,
-              borderRadius: 10,
-              padding: "10px 12px 10px 36px",
-              color: C.text,
-              fontFamily: C.fBody,
-              fontSize: 13,
-              outline: "none",
-              transition: "all 0.2s"
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = C.accent;
-              e.target.style.boxShadow = `0 0 0 3px ${C.accentLo}`;
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = C.border;
-              e.target.style.boxShadow = 'none';
-            }}
-          />
-          <Search size={16} color={C.muted} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
-        </div>
-        
-        {/* Modern Filters */}
-        <div style={{ display: "flex", gap: 8 }}>
-          <select
-            value={filterCls}
-            onChange={(e) => setFilterCls(e.target.value)}
-            style={{
-              flex: 1,
-              background: C.card,
-              border: `1px solid ${C.border}`,
-              borderRadius: 8,
-              padding: "8px 10px",
-              color: C.text,
-              fontFamily: C.fBody,
-              fontSize: 12,
-              outline: "none",
-              cursor: "pointer",
-              transition: "all 0.2s"
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = C.accent;
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = C.border;
-            }}
-          >
-            <option value="all">All Classes</option>
-            {classes.map((cls) => (
-              <option key={cls} value={cls}>{cls}</option>
-            ))}
-          </select>
-          <select
-            value={filterDrive}
-            onChange={(e) => setFilterDrive(e.target.value)}
-            style={{
-              flex: 1,
-              background: C.card,
-              border: `1px solid ${C.border}`,
-              borderRadius: 8,
-              padding: "8px 10px",
-              color: C.text,
-              fontFamily: C.fBody,
-              fontSize: 12,
-              outline: "none",
-              cursor: "pointer",
-              transition: "all 0.2s"
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = C.accent;
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = C.border;
-            }}
-          >
-            <option value="all">All Drives</option>
-            <option value="FWD">FWD</option>
-            <option value="RWD">RWD</option>
-            <option value="AWD">AWD</option>
-          </select>
-        </div>
-      </div>
-      <div style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
-        {loading ? (
-          <div style={{ textAlign: "center", padding: "40px 20px", color: C.dim, fontSize: 12 }}>
-            <div style={{ 
-              width: 32, 
-              height: 32, 
-              border: `2px solid ${C.border}`,
-              borderTopColor: C.accent,
-              borderRadius: "50%",
-              animation: "spin 1s linear infinite",
-              margin: "0 auto 12px"
-            }} />
-            <div>Loading vehicles...</div>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "40px 20px", color: C.dim, fontSize: 12 }}>
-            <Car size={32} color={C.dim} style={{ margin: "0 auto 12px", display: "block" }} />
-            <div>No vehicles found</div>
-          </div>
-        ) : (
-          filtered.map((car, i) => {
-            const isSelected = selectedCar?.make === car.make && selectedCar?.model === car.model
-            return (
-              <div
-                key={`${car.make}-${car.model}-${i}`}
-                data-testid="car-link"
-                data-make={car.make}
-                data-model={car.model}
-                onClick={() => onSelectCar(car)}
-                style={{
-                  padding: "12px 14px",
-                  marginBottom: 6,
-                  borderRadius: 10,
-                  cursor: "pointer",
-                  background: isSelected 
-                    ? `linear-gradient(135deg, ${C.accentLo} 0%, ${C.accentMed} 100%)`
-                    : C.card,
-                  border: `1px solid ${isSelected ? C.accent : C.border}`,
-                  transition: "all 0.2s ease",
-                  boxShadow: isSelected ? `0 0 20px ${C.accent}20` : "none"
-                }}
-                onMouseEnter={(e) => {
-                  if (!isSelected) {
-                    e.currentTarget.style.background = C.accentLo;
-                    e.currentTarget.style.borderColor = `${C.accent}40`;
-                    e.currentTarget.style.transform = 'translateX(4px)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isSelected) {
-                    e.currentTarget.style.background = C.card;
-                    e.currentTarget.style.borderColor = C.border;
-                    e.currentTarget.style.transform = 'translateX(0)';
-                  }
-                }}
-              >
-                <div style={{ 
-                  fontSize: 13, 
-                  color: isSelected ? C.accent : C.text, 
-                  fontWeight: isSelected ? 700 : 500, 
-                  marginBottom: 4,
-                  letterSpacing: "0.02em"
-                }}>
-                  {car.make} {car.model}
-                </div>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <span style={{ 
-                    fontFamily: C.fMono, 
-                    fontSize: 10, 
-                    color: C.accent,
-                    background: C.accentLo,
-                    padding: "2px 6px",
-                    borderRadius: 4,
-                    letterSpacing: "0.05em"
-                  }}>
-                    {car.pi}PI
-                  </span>
-                  <span style={{ fontFamily: C.fMono, fontSize: 10, color: C.amber }}>{car.cls}</span>
-                  <span style={{ fontFamily: C.fMono, fontSize: 10, color: C.dim }}>{car.drive}</span>
-                  {car.engine?.horsepower && (
-                    <span style={{ fontFamily: C.fMono, fontSize: 10, color: C.muted }}>
-                      {car.engine.horsepower}hp
-                    </span>
-                  )}
-                </div>
-              </div>
-            )
-          })
-        )}
-      </div>
-    </div>
-  )
-}
-
 // ─── MAIN APP ──────────────────────────────────────────────────────────────
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(true)
@@ -3685,7 +3609,6 @@ export default function App() {
   const [tunePages, setTunePages] = useState({})
   const [toast, setToast] = useState(null)
   const [communityOpen, setCommunityOpen] = useState(false)
-  const [selectedCar, setSelectedCar] = useState(null)
 
   useEffect(() => {
     const saved = localStorage.getItem('theme')
@@ -3703,7 +3626,7 @@ export default function App() {
 
   const handleGenerate = (state) => {
     setAppState(state)
-    const generated = calcTune(state)
+    const generated = clampTunePages(calcTune(state))
     setTunePages(generated)
     setScreen("output")
     window.scrollTo({ top: 0, behavior: "smooth" })
@@ -3723,69 +3646,13 @@ export default function App() {
     })
     setTunePages({})
     setScreen("input")
-    setSelectedCar(null)
   }
-
-  const handleCarSelect = (car) => {
-    // Real values from the 902-car DB (mapped+estimated in mapApiCar). These
-    // flow straight into calcTune so the tune reflects the selected car's actual
-    // weight, drivetrain, PI, and power — not the old 1500kg/RWD defaults.
-    const useKg = (appState.units && appState.units.weight === "kg")
-    const weightLbs = useKg ? car.weightKg || 1500 : car.weight || 1500
-    const hp = (car.engine && car.engine.horsepower) || 400
-    const drive = car.drive || "RWD"
-    const frontPct = Number(car.frontPct) > 0 ? Number(car.frontPct) : (drive === "FWD" ? 63 : drive === "RWD" ? 47 : 53)
-    // Horsepower-based engine estimates (kept editable in the Advanced Specs panel).
-    const redlineRpm = car.cls === "D" || car.cls === "C" ? 6500 : car.cls === "S2" || car.cls === "X" ? 9000 : 7500
-    const peakTorqueRpm = Math.round(redlineRpm * 0.6)
-    const lowHp = hp < 800
-    const state = {
-      make: car.make,
-      model: car.model,
-      year: String(car.year || ""),
-      pi: car.pi || 500,
-      driveType: drive,
-      tuneId: "Balanced",
-      carClass: car.cls || "N/A",
-      units: appState.units,
-      inputDevice: appState.inputDevice,
-      // Real car values (with safe defaults where the DB lacks a figure)
-      surface: "Tarmac",
-      weight: useKg ? Math.round(car.weightKg || 1500) : weightLbs,
-      weightDist: Math.round(frontPct),
-      redlineRpm,
-      peakTorqueRpm,
-      maxTorque: lowHp ? Math.round(hp / 0.8) : Math.round(hp / 1.6),
-      topspeed: Math.round(90 + (car.pi || 500) / 18),
-      gears: 6,
-      tireWF: "275/35R19",
-      tireWR: "275/35R19",
-      compound: "Sport",
-      hasAero: true,
-      aeroF: 50,
-      aeroR: 50,
-      dragCd: 0.3,
-      feelBalance: 50,
-      feelAggression: 50,
-      stockFd: 3.5,
-      stockGears: [3.5, 2.5, 1.8, 1.4, 1.1, 0.9],
-      includeGearing: true,
-      dragDist: "quarter",
-    }
-    setAppState(state)
-    setSelectedCar(car)
-    const generated = calcTune(state)
-    setTunePages(generated)
-    setScreen("output")
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }
-
   const handleSaveUnits = (units, device) => {
     setAppState((prev) => ({ ...prev, units, inputDevice: device }))
   }
 
   const handleGoToPaintLab = () => {
-    window.location.href = "/paintlab"
+    window.location.href = "/"
   }
 
   return (
@@ -3905,24 +3772,6 @@ export default function App() {
           position: "relative",
         }}
       >
-        {/* Modern Car List Panel with Glass Effect */}
-        <div
-          data-testid="car-gallery"
-          style={{
-            width: 340,
-            flexShrink: 0,
-            borderRight: `1px solid ${C.border}`,
-            background: `linear-gradient(180deg, ${C.surface} 0%, rgba(20,24,29,0.98) 100%)`,
-            backdropFilter: 'blur(10px)',
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-            boxShadow: '4px 0 20px rgba(0,0,0,0.2)'
-          }}
-        >
-          <CarListPanel selectedCar={selectedCar} onSelectCar={handleCarSelect} />
-        </div>
-
         {/* Main Content Area */}
         <div
           data-testid={screen === "output" ? "tune-results" : "tune-input"}

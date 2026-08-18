@@ -2,10 +2,10 @@
 
 import React, { useState, useCallback, useRef, useMemo } from 'react'
 import { createSwatchDataUrl } from '@/lib/utils/swatchRenderer'
-import { isDualTonePaint } from '@/lib/utils/materialModels'
+import { isDualTonePaint, getMetalFlakeVariant } from '@/lib/utils/materialModels'
 import { formatSubTick } from '@/lib/utils/forzaSubTick'
 import { CarColor } from '@/types'
-import { BadgeCheck, Layers, Rotate3D } from 'lucide-react'
+import { BadgeCheck, Rotate3D } from 'lucide-react'
 import dynamic from 'next/dynamic'
 
 // Lazy-load the Mini 3D Swatch — only loaded when user hovers over a dual-tone swatch
@@ -38,7 +38,7 @@ function playNoteForHue(hue: number) {
     osc.stop(ctx.currentTime + 0.55)
     osc.onended = () => ctx.close()
   } catch {
-    if (process.env.NODE_ENV === 'development') console.debug('Audio play failed')
+    // Audio play failed silently
   }
 }
 
@@ -54,7 +54,7 @@ interface ColorCardProps {
   onToggleFavorite?: () => void
   isTrending?: boolean
   isCommunityChoice?: boolean
-  isDarkMode?: boolean
+  _isDarkMode?: boolean
 }
 
 type PaintFinish =
@@ -82,10 +82,11 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
     onToggleFavorite,
     isTrending = false,
     isCommunityChoice = false,
-    isDarkMode = true,
+    _isDarkMode = true,
   }) => {
     const finish = React.useMemo(() => getFinishFromColorType(color.colorType), [color.colorType])
     const isDual = isDualTonePaint(color.colorType)
+    const metalFlakeVariant = getMetalFlakeVariant(color)
     const [noteAnim, setNoteAnim] = useState<{
       id: number
       emoji: string
@@ -136,7 +137,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
         onMouseLeave={handleMouseLeave}
       >
         <div
-          className={`w-full h-20 sm:h-24 relative overflow-hidden ${
+          className={`w-full h-16 sm:h-20 md:h-24 relative overflow-hidden cursor-pointer ${
             finish === 'matte' ? '' : 'shadow-inner'
           } ${finish === 'chrome' || finish === 'pearlescent' ? 'glow-effect' : ''}`}
           style={{
@@ -146,6 +147,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
           }}
           role="img"
           aria-label={`Color preview for ${color.colorName}`}
+          onClick={handleSwatchClick}
         >
           {/* Use enhanced 2D swatch as default background */}
           <div
@@ -185,7 +187,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
           {/* Color name overlay at top */}
           <div className="absolute top-0 left-0 right-0 px-2 py-1 bg-gradient-to-b from-black/60 to-transparent pointer-events-none z-10">
             <div
-              className="text-[10px] sm:text-xs font-semibold text-white truncate leading-tight flex items-center"
+              className="text-xs sm:text-sm font-semibold text-white truncate leading-snug flex items-center"
               title={color.colorName}
             >
               {color.colorName}
@@ -194,29 +196,23 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
                   title={`Validated against Paintlib (${color.original_hex})`}
                   className="ml-1 shrink-0 inline-flex items-center"
                 >
-                  <BadgeCheck className="w-3.5 h-3.5 text-green-500" />
+                  <BadgeCheck className="w-4 h-4 text-green-500" />
                 </span>
               )}
             </div>
             <div className="flex gap-1 mt-1">
               {isTrending && (
-                <span className="bg-red-600 text-[8px] font-black px-1.5 py-0.5 rounded text-white italic tracking-tighter">
+                <span className="bg-red-600 text-[10px] font-black px-1.5 py-0.5 rounded text-white italic tracking-tight">
                   TRENDING 🔥
                 </span>
               )}
               {isCommunityChoice && (
-                <span className="bg-blue-600 text-[8px] font-black px-1.5 py-0.5 rounded text-white italic tracking-tighter">
+                <span className="bg-blue-600 text-[10px] font-black px-1.5 py-0.5 rounded text-white italic tracking-tight">
                   COMMUNITY CHOICE 🏆
                 </span>
               )}
             </div>
           </div>
-          <button
-            type="button"
-            className="absolute inset-0 z-20"
-            onClick={handleSwatchClick}
-            aria-label={`Select ${color.colorName}`}
-          />
           {noteAnim && (
             <span
               key={noteAnim.id}
@@ -227,22 +223,34 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
             </span>
           )}
         </div>
-        <div className="px-2 pb-2 pt-1 flex justify-between items-center w-full relative z-10">
-          <div className="truncate mr-2">
+        <div className="px-1.5 sm:px-2 pb-1.5 sm:pb-2 pt-0.5 sm:pt-1 flex justify-between items-center w-full relative z-10">
+          <div className="truncate mr-2 min-w-0">
             {color.colorType ? (
               <div className="flex flex-col">
-                <div className="text-[10px] text-gray-400 opacity-90 uppercase tracking-wider font-semibold flex items-center gap-1">
-                  <span>{color.colorType}</span>
+                <div className="text-[11px] sm:text-xs text-gray-400 opacity-90 uppercase tracking-wider font-semibold flex items-center gap-1 flex-wrap">
+                  <span className="truncate">{color.colorType}</span>
                   {isDual && (
                     <span
-                      className="text-[9px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-1 rounded border border-emerald-500/30"
+                      className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-1 rounded border border-emerald-500/30"
                       title="Dual HSB Paint (Base Coat + Flake/Highlight)"
                     >
                       DUAL HSB
                     </span>
                   )}
+                  {metalFlakeVariant && (
+                    <span
+                      className={`text-[10px] sm:text-xs font-mono font-bold px-1 rounded border ${
+                        metalFlakeVariant === 'high'
+                          ? 'text-amber-300 bg-amber-950/60 border-amber-500/40'
+                          : 'text-sky-300 bg-sky-950/60 border-sky-500/40'
+                      }`}
+                      title={`Recommended in-game metal flake intensity: ${metalFlakeVariant.toUpperCase()}`}
+                    >
+                      {metalFlakeVariant === 'high' ? 'HIGH FLAKE' : 'LOW FLAKE'}
+                    </span>
+                  )}
                 </div>
-                <div className="text-[9px] font-mono opacity-70 truncate">
+                <div className="text-[10px] sm:text-xs font-mono opacity-70 truncate">
                   {isDual && color.color2 ? (
                     <span
                       title={`Base: ${formatSubTick(color.color1?.h)} ${formatSubTick(color.color1?.s)} ${formatSubTick(color.color1?.b)} | Flake: ${formatSubTick(color.color2?.h)} ${formatSubTick(color.color2?.s)} ${formatSubTick(color.color2?.b)}`}
@@ -263,7 +271,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
               <div className="text-[10px] opacity-0">―</div>
             )}
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
             {onToggleFavorite && (
               <button
                 type="button"
@@ -272,12 +280,12 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
                   e.stopPropagation()
                   onToggleFavorite()
                 }}
-                className={`transition-colors p-2 sm:p-1.5 rounded-full min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center bamboo-button-ghost relative z-10 active:scale-95 ${
+                className={`transition-colors p-1.5 sm:p-2 rounded-full min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center bamboo-button-ghost relative z-10 active:scale-95 ${
                   isFavorite ? 'text-red-500' : ''
                 }`}
                 aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               >
-                <span className="text-xl sm:text-base">{isFavorite ? '❤️' : '🤍'}</span>
+                <span className="text-lg sm:text-xl">{isFavorite ? '❤️' : '🤍'}</span>
               </button>
             )}
             <button
@@ -291,10 +299,10 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
                   onSelect(color)
                 }
               }}
-              className="transition-colors p-2 sm:p-1.5 rounded-full min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center bamboo-button-ghost relative z-10 active:scale-95"
+              className="transition-colors p-1.5 sm:p-2 rounded-full min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center bamboo-button-ghost relative z-10 active:scale-95"
               aria-label={`Learn more about ${color.colorName}`}
             >
-              <span className="text-xl sm:text-base">ℹ️</span>
+              <span className="text-lg sm:text-xl">ℹ️</span>
             </button>
           </div>
         </div>

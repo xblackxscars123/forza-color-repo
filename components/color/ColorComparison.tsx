@@ -169,7 +169,7 @@ const ColorComparison: React.FC<ColorComparisonProps> = ({
                       <ColorCard
                         color={color}
                         onSelect={() => {}}
-                        isDarkMode={isDarkMode}
+                        _isDarkMode={isDarkMode}
                       />
                     </div>
                   ) : (

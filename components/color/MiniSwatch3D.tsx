@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useEffect, useState, Suspense } from 'react'
+import React, { useRef, useEffect, useState, Suspense, Component } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -70,9 +70,34 @@ function buildPaintMaterial(
   return mat
 }
 
-// ─── Curved Panel Mesh ───────────────────────────────────────────────────────
+// ─── Paint Material Builder (shared logic from WebGLPaintPreview) ────────────
 // Instead of a plain sphere, we use a curved panel shape that looks like
 // a section of a car body — it shows the reflection better.
+
+class EnvErrorBoundary extends Component<
+  { children: React.ReactNode; fallback?: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode; fallback?: React.ReactNode }) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error: Error) {
+    console.warn('HDRI environment failed to load, falling back to lights only:', error)
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback || null
+    }
+    return this.props.children
+  }
+}
 
 function CurvedPanel() {
   const meshRef = useRef<THREE.Mesh>(null)
@@ -226,10 +251,12 @@ export default function MiniSwatch3D({
         <directionalLight position={[-3, 2, 3]} intensity={0.5} />
         <directionalLight position={[2, -1, -4]} intensity={0.3} />
 
-        {/* HDR environment for reflections */}
-        <Suspense fallback={null}>
-          <Environment preset="studio" />
-        </Suspense>
+        {/* HDR environment for reflections — load local file to avoid CDN fetch errors */}
+        <EnvErrorBoundary fallback={<CurvedPanel />}>
+          <Suspense fallback={null}>
+            <Environment files="/hdri/studio_small_03_1k.hdr" background={false} />
+          </Suspense>
+        </EnvErrorBoundary>
 
         <Suspense fallback={<CurvedPanel />}>
           <SwatchScene color={color} autoRotate={autoRotate} />

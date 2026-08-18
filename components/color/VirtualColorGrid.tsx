@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { FixedSizeGrid as Grid } from 'react-window'
 import ColorCard from '@/components/color/ColorCard'
 import { CarColor } from '@/types'
+import { useDeviceDetection } from '@/hooks/useDeviceDetection'
 
 interface VirtualColorGridProps {
   colors: CarColor[]
@@ -29,26 +30,26 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
   const [gridHeight, setGridHeight] = useState(600)
   const containerRef = useRef<HTMLDivElement>(null)
+  const deviceInfo = useDeviceDetection()
 
-  // Smaller, denser cards to maximize swatches visible on screen
-  const CARD_WIDTH = 190
-  const CARD_HEIGHT = 160
-  const GAP = 6
+  const isMobile = deviceInfo.isMobile || deviceInfo.screenWidth < 640
+
+  const CARD_WIDTH = isMobile ? 150 : 190
+  const CARD_HEIGHT = isMobile ? 130 : 160
+  const GAP = isMobile ? 8 : 10
 
   const columnsCount = Math.max(1, Math.floor((containerSize.width + GAP) / (CARD_WIDTH + GAP)))
   const rowsCount = Math.ceil(colors.length / columnsCount)
 
-  // Set grid height based on viewport so it fills the visible area
   useEffect(() => {
     const updateHeight = () => {
-      setGridHeight(Math.max(420, window.innerHeight - 220))
+      setGridHeight(Math.max(320, window.innerHeight - (isMobile ? 160 : 220)))
     }
     updateHeight()
     window.addEventListener('resize', updateHeight)
     return () => window.removeEventListener('resize', updateHeight)
-  }, [])
+  }, [isMobile])
 
-  // Resize observer for responsive column count
   useEffect(() => {
     const resizeObserver = new ResizeObserver(entries => {
       for (const entry of entries) {
@@ -64,7 +65,6 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
     return () => resizeObserver.disconnect()
   }, [])
 
-  // Memoized cell renderer for performance
   const Cell = useCallback(
     ({ columnIndex, rowIndex, style }: { columnIndex: number; rowIndex: number; style: React.CSSProperties }) => {
       const index = rowIndex * columnsCount + columnIndex
@@ -86,13 +86,13 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
               onToggleFavorite={() => onToggleFavorite(colorId)}
               isTrending={trendingIds?.has(colorId)}
               isCommunityChoice={communityChoiceIds?.has(colorId)}
-              isDarkMode={isDarkMode}
+              _isDarkMode={isDarkMode}
             />
           </div>
         </div>
       )
     },
-    [colors, favorites, onColorSelect, onShowInfo, onToggleFavorite, isDarkMode, columnsCount, trendingIds, communityChoiceIds]
+    [colors, favorites, onColorSelect, onShowInfo, onToggleFavorite, isDarkMode, columnsCount, GAP, trendingIds, communityChoiceIds]
   )
 
   if (colors.length === 0) {
@@ -113,8 +113,8 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
           rowCount={rowsCount}
           rowHeight={CARD_HEIGHT + GAP}
           width={containerSize.width}
-          overscanRowCount={3}
-          overscanColumnCount={2}
+          overscanRowCount={isMobile ? 2 : 3}
+          overscanColumnCount={isMobile ? 1 : 2}
         >
           {Cell}
         </Grid>

@@ -234,6 +234,36 @@ async function aiTuneHandler(req: Request) {
   const limiter = getAiRateLimiter()
   let retryAfterMs: number | undefined
 
+  const FALLBACK_MODELS = [
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-2.0-flash',
+    'gemini-1.5-flash',
+  ]
+
+  async function callGemini(apiKey: string, model: string, body: object): Promise<{ ok: boolean; text?: string; status?: number; errorText?: string }> {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+    )
+
+    let errorText = ''
+    if (!res.ok) {
+      errorText = await res.text()
+      console.error(`Gemini API error for ${model}:`, res.status, errorText)
+      return { ok: false, status: res.status, errorText }
+    }
+
+    const data = await res.json()
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
+    return { ok: !!text, text }
+  }
+
   try {
     const permit = await limiter.acquire(retryAfterMs)
     if (!permit.proceed) {
@@ -262,40 +292,32 @@ async function aiTuneHandler(req: Request) {
         },
       }
 
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(geminiBody),
-        },
-      )
+      let lastErrorStatus: number | undefined
 
-      if (!response.ok) {
-        const errorText = await response.text()
-        console.error('Gemini API error:', response.status, errorText)
+      for (const model of FALLBACK_MODELS) {
+        const result = await callGemini(apiKey, model, geminiBody)
 
-        if (response.status === 429) {
-          const retryMatch = errorText.match(/"retry_after_seconds"\s*:\s*(\d+)/i)
+        if (result.ok && result.text) {
+          return NextResponse.json({ response: result.text, model })
+        }
+
+        lastErrorStatus = result.status
+
+        if (result.status === 429) {
+          const retryMatch = (result.errorText || '').match(/"retry_after_seconds"\s*:\s*(\d+)/i)
           const retrySeconds = retryMatch ? parseInt(retryMatch[1], 10) : 30
           retryAfterMs = Math.min(retrySeconds * 1000, 60_000)
-
           limiter.markRateLimited(retryAfterMs)
           return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
         }
 
-        // Other non-ok responses fall back instead of surfacing an error
-        return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+        if (result.status === 404 || result.status === 403 || result.status === 400) {
+          continue
+        }
       }
 
-      const data = await response.json()
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
-
-      if (!text) {
-        return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
-      }
-
-      return NextResponse.json({ response: text })
+      console.error('All Gemini models failed. Last status:', lastErrorStatus)
+      return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
     } finally {
       limiter.release()
     }

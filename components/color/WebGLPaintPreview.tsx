@@ -32,6 +32,15 @@ if (typeof window !== 'undefined') {
     }
     return origTextureLoad.call(this, url, ...(args as [any, any, any]))
   } as unknown as typeof THREE.TextureLoader.prototype.load
+
+  // Suppress noisy GLTFLoader texture warnings for blob/data URLs that
+  // are common in production builds and don't affect rendering.
+  const origWarn = console.warn
+  console.warn = function (...args: any[]) {
+    const msg = typeof args[0] === 'string' ? args[0] : ''
+    if (msg.includes("GLTFLoader: Couldn't load texture blob:")) return
+    origWarn.apply(console, args)
+  } as unknown as typeof console.warn
 }
 
 // hook retained for compatibility; no extra patching needed because the
@@ -61,7 +70,17 @@ class HDRIErrorBoundary extends React.Component<
     console.warn('HDRI environment failed to load:', error)
   }
   render() {
-    if (this.state.hasError) return <Environment files="/hdri/studio_small_03_1k.hdr" />
+    if (this.state.hasError) {
+      return (
+        <>
+          <ambientLight intensity={0.5} />
+          <directionalLight position={[5, 5, 5]} intensity={1.5} />
+          <directionalLight position={[-3, 2, 3]} intensity={0.5} />
+          <directionalLight position={[2, -1, -4]} intensity={0.3} />
+          <directionalLight position={[0, 8, 0]} intensity={0.25} />
+        </>
+      )
+    }
     return this.props.children
   }
 }

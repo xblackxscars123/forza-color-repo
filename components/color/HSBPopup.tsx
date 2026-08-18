@@ -87,7 +87,7 @@ const HSBPopup: React.FC<HSBPopupProps> = ({ color, isOpen, onClose, isDarkMode 
       onClose={onClose}
       titleId="hsb-popup-title"
       initialFocusRef={closeButtonRef}
-      overlayClassName="fixed inset-0 z-[999999] overflow-y-auto bg-black/60 flex justify-center items-start sm:items-center p-4"
+      overlayClassName="fixed inset-0 z-[999999] overflow-y-auto bg-black/60 flex justify-center items-center p-4"
       panelClassName={`p-4 rounded-xl max-w-md w-full shadow-2xl border-2 max-h-[90vh] sm:max-h-[85vh] overflow-y-auto ${
         isDarkMode
           ? 'bg-[#12141F] border-[rgba(255,255,255,0.08)] text-[#F8FAFC] shadow-[0_0_60px_rgba(0,0,0,0.7)]'

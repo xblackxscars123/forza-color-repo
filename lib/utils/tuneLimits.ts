@@ -25,22 +25,22 @@ export interface TuneLimits {
   brakePressure: readonly [number, number] // %
 }
 
-/** Canonical FH5 in-game slider ranges. */
+/** Canonical in-game slider ranges covering FH5 + FH6. */
 export const TUNE_LIMITS: TuneLimits = {
   tirePressure: [15, 50],
   camber: [-5, 0],
-  toe: [-3, 3],
-  caster: [4, 7],
-  springsLbIn: [50, 300],
+  toe: [-5, 5],
+  caster: [1, 7],
+  springsLbIn: [50, 2000],
   rideHeightCm: [4, 15],
   arb: [1, 65],
   damping: [1, 20],
   differential: [0, 100],
   finalDrive: [2, 6],
   gearRatio: [0.4, 6],
-  aero: [0, 500],
+  aero: [100, 500],
   brakeBalance: [0, 100],
-  brakePressure: [0, 100],
+  brakePressure: [0, 200],
 }
 
 /** Clamp a number into a [min,max] range (NaN-safe: defaults to the min). */

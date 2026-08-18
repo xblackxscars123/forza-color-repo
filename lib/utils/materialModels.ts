@@ -421,3 +421,24 @@ export function getPaintCategory(colorType?: string): PaintCategory {
 export function isDualTonePaint(colorType?: string): boolean {
   return getMaterialModel(colorType).isDualTone
 }
+
+/**
+ * Recommendation for Metal Flake / Metallic colors:
+ * whether to use the in-game "High" or "Low" metal flake variant.
+ *
+ * Rule of thumb (community-tested for Forza Horizon):
+ *   - Darker + saturated colours benefit from High Metal Flake
+ *     (sparkle reads better against a rich base).
+ *   - Lighter / desaturated colours should use Low Metal Flake
+ *     (too much sparkle washes out pale tints).
+ */
+export function getMetalFlakeVariant(color?: { color1: { h: number; s: number; b: number } }): 'high' | 'low' | null {
+  if (!color?.color1) return null
+  const { b, s } = color.color1
+
+  if (b < 0.35) return 'high'
+  if (b < 0.55 && s > 0.55) return 'high'
+  if (b > 0.70) return 'low'
+  if (b > 0.55 && s < 0.35) return 'low'
+  return b < 0.55 ? 'high' : 'low'
+}

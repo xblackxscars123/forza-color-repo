@@ -35,19 +35,16 @@ const SimpleColorGrid: React.FC<SimpleColorGridProps> = ({
 
   // Dynamic grid classes based on zoom level
   const getGridClasses = () => {
-    // Use faster transitions on mobile, skip transitions on touch for better performance
     const transitionClass = zoomInfo.isMobile || zoomInfo.isTouch 
       ? 'transition-none' 
       : 'transition-all duration-500 ease-out'
     
-    const baseClasses = `grid ${transitionClass} p-2`
+    const baseClasses = `grid ${transitionClass} p-2 sm:p-3`
     
-    // Mobile-optimized: use simpler grid on touch devices
     if (zoomInfo.isMobile || zoomInfo.isTouch) {
-      return `${baseClasses} grid-cols-2 sm:grid-cols-3 gap-3`
+      return `${baseClasses} grid-cols-2 gap-2`
     }
     
-    // Adjust columns based on zoom scale for desktop — goes to screen edge
     const columnClasses = {
       xs: 'grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 xl:grid-cols-14 2xl:grid-cols-16',
       sm: 'grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 2xl:grid-cols-14',
@@ -58,12 +55,12 @@ const SimpleColorGrid: React.FC<SimpleColorGridProps> = ({
     }
 
     const gapClasses = {
-      xs: 'gap-2',
-      sm: 'gap-3',
-      md: 'gap-5',
-      lg: 'gap-6',
-      xl: 'gap-7',
-      xxl: 'gap-8',
+      xs: 'gap-3',
+      sm: 'gap-4',
+      md: 'gap-6',
+      lg: 'gap-7',
+      xl: 'gap-8',
+      xxl: 'gap-10',
     }
 
     return `${baseClasses} ${columnClasses[zoomInfo.scale]} ${gapClasses[zoomInfo.scale]}`
@@ -125,7 +122,7 @@ const SimpleColorGrid: React.FC<SimpleColorGridProps> = ({
               onToggleFavorite={() => onToggleFavorite(colorId)}
               isTrending={trendingIds?.has(colorId)}
               isCommunityChoice={communityChoiceIds?.has(colorId)}
-              isDarkMode={isDarkMode}
+              _isDarkMode={isDarkMode}
             />
           )
         })}

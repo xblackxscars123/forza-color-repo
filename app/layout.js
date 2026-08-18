@@ -2,6 +2,8 @@ import './globals.css'
 import './wrench-scrollbar.css'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
 import AccessibilityController from '@/components/system/AccessibilityController'
+import TutorialPopup from '@/components/tutorial/TutorialPopup'
+import SprayPaintLoader from '@/components/animations/SprayPaintLoader'
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'),
@@ -141,7 +143,7 @@ export default function RootLayout({ children }) {
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              (function(){try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark')}else if(t==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.toggle('dark',window.matchMedia('(prefers-color-scheme: dark)').matches)}})();
+              (function(){try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark')}else if(t==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.toggle('dark',window.matchMedia('(prefers-color-scheme: dark)').matches)}}catch(e){}})();
             `,
           }}
         />
@@ -266,6 +268,8 @@ export default function RootLayout({ children }) {
         <AccessibilityController />
         <Analytics />
         <SpeedInsights />
+        <SprayPaintLoader />
+        <TutorialPopup />
       </body>
     </html>
   )

@@ -1,6 +1,6 @@
 import { CarColor } from '@/types'
 
-const PYTHON_API_BASE = process.env.NEXT_PUBLIC_PYTHON_API_URL || 'http://localhost:8000/api'
+export const PYTHON_API_BASE = process.env.NEXT_PUBLIC_PYTHON_API_URL || 'http://localhost:8000/api'
 
 export async function processImageWithML(imageData: string, colors: CarColor[]) {
   const response = await fetch(`${PYTHON_API_BASE}/process-image`, {
@@ -83,4 +83,42 @@ export async function isPythonApiAvailable(): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+// ─── Telemetry API ────────────────────────────────────────────────────────────
+
+export async function getTelemetrySnapshot() {
+  const response = await fetch('/api/telemetry/snapshot')
+  if (!response.ok) throw new Error('Failed to fetch telemetry snapshot')
+  return response.json()
+}
+
+export async function getTelemetrySessions() {
+  const response = await fetch('/api/telemetry/sessions')
+  if (!response.ok) throw new Error('Failed to fetch telemetry sessions')
+  return response.json()
+}
+
+export async function getSessionSummary(sessionName: string, goal = 'balanced') {
+  const response = await fetch(`/api/telemetry/sessions/${encodeURIComponent(sessionName)}/summary?goal=${encodeURIComponent(goal)}`)
+  if (!response.ok) throw new Error('Failed to fetch session summary')
+  return response.json()
+}
+
+export async function getBuildRecommendations(sessionName: string) {
+  const response = await fetch(`/api/telemetry/sessions/${encodeURIComponent(sessionName)}/build`)
+  if (!response.ok) throw new Error('Failed to fetch build recommendations')
+  return response.json()
+}
+
+export async function getDriverCoaching(sessionName: string) {
+  const response = await fetch(`/api/telemetry/sessions/${encodeURIComponent(sessionName)}/coach`)
+  if (!response.ok) throw new Error('Failed to fetch driver coaching')
+  return response.json()
+}
+
+export async function compareLaps(sessionName: string, lapA: string, lapB: string) {
+  const response = await fetch(`/api/telemetry/sessions/${encodeURIComponent(sessionName)}/compare?lap_a=${encodeURIComponent(lapA)}&lap_b=${encodeURIComponent(lapB)}`)
+  if (!response.ok) throw new Error('Failed to compare laps')
+  return response.json()
 }

@@ -1,0 +1,15 @@
+{
+  "name": "forza-telemetry-bridge",
+  "version": "1.0.0",
+  "description": "Forza Horizon telemetry bridge - UDP to WebSocket",
+  "main": "forza-telemetry-bridge.js",
+  "scripts": {
+    "start": "node forza-telemetry-bridge.js"
+  },
+  "dependencies": {
+    "ws": "^8.16.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
