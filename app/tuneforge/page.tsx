@@ -421,7 +421,7 @@ const LS = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} },
 }
 
-const TUNE_PAGES = ["Tires", "Gearing", "Alignment", "Antiroll Bars", "Springs", "Damping", "Aero", "Differential", "Brake"]
+const TUNE_PAGES = ["Tires", "Gearing", "Alignment", "Antiroll Bars", "Springs", "Damping", "Aero", "Differential", "Brake", "Build"]
 
 
 // ─── PHYSICS CONSTANTS ────────────────────────────────────────────────────────
@@ -446,6 +446,1594 @@ const PHYSICS = {
   casterPIScale:    900,
 };
 
+const CAR_PRIORS = {
+  "Porsche 911": {
+    bias: "neutral",
+    arbFront: -2,
+    arbRear: +2,
+    camberFront: -0.2,
+    camberRear: -0.1,
+    rideHeightFront: -0.5,
+    rideHeightRear: -0.3,
+    note: "Rear-engine: extra rear ride height and ARB prevents snap oversteer."
+  },
+  "Porsche 911 turbo": {
+    bias: "neutral",
+    arbFront: -2,
+    arbRear: +2,
+    camberFront: -0.2,
+    camberRear: -0.1,
+    rideHeightFront: -0.5,
+    rideHeightRear: -0.3,
+    note: "Rear-engine AWD: extra rear ride height and ARB prevents snap oversteer."
+  },
+  "Porsche 911 gt3": {
+    bias: "neutral",
+    arbFront: -2,
+    arbRear: +2,
+    camberFront: -0.2,
+    camberRear: -0.1,
+    rideHeightFront: -0.5,
+    rideHeightRear: -0.3,
+    note: "Rear-engine track weapon: extra rear ride height and ARB prevents snap oversteer."
+  },
+  "Porsche 911 gt2": {
+    bias: "neutral",
+    arbFront: -2,
+    arbRear: +2,
+    camberFront: -0.2,
+    camberRear: -0.1,
+    rideHeightFront: -0.5,
+    rideHeightRear: -0.3,
+    note: "Rear-engine monster: extra rear ride height and ARB prevents snap oversteer."
+  },
+  "Porsche 911 rsr": {
+    bias: "neutral",
+    arbFront: -2,
+    arbRear: +2,
+    camberFront: -0.3,
+    camberRear: -0.2,
+    rideHeightFront: -1.0,
+    rideHeightRear: -0.5,
+    note: "Rear-engine race car: maximum rear ride height and ARB for stability."
+  },
+  "Porsche cayman": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Mid-engine RWD: balanced, slight front camber for turn-in."
+  },
+  "Porsche boxster": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Mid-engine RWD: balanced, slight front camber for turn-in."
+  },
+  "Porsche panamera": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine AWD sedan: tends to push, soften front ARB."
+  },
+  "Porsche macan": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +1,
+    camberFront: -0.2,
+    note: "SUV AWD: tall and heavy, soften front ARB for turn-in."
+  },
+  "Porsche cayenne": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +1,
+    camberFront: -0.2,
+    note: "SUV AWD: tall and heavy, soften front ARB for turn-in."
+  },
+  "Ferrari": {
+    bias: "neutral",
+    arbFront: -1,
+    arbRear: +1,
+    camberFront: -0.2,
+    camberRear: -0.1,
+    note: "Mid/rear-engine: balanced setup with slight rear stability bias."
+  },
+  "Ferrari 458": {
+    bias: "neutral",
+    arbFront: -1,
+    arbRear: +1,
+    camberFront: -0.2,
+    camberRear: -0.1,
+    note: "Mid-engine V8: balanced, slight rear stability bias."
+  },
+  "Ferrari 488": {
+    bias: "neutral",
+    arbFront: -1,
+    arbRear: +1,
+    camberFront: -0.2,
+    camberRear: -0.1,
+    note: "Mid-engine turbo V8: balanced, slight rear stability bias."
+  },
+  "Ferrari f40": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Rear-engine turbo: prone to lift-off oversteer, reduce rear ARB."
+  },
+  "Ferrari f50": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Rear-engine V12: prone to lift-off oversteer, reduce rear ARB."
+  },
+  "Ferrari enzo": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Mid-engine V12: balanced, slight front camber for turn-in."
+  },
+  "Ferrari laferrari": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Mid-engine hybrid: balanced, slight front camber for turn-in."
+  },
+  "Ferrari sf90": {
+    bias: "understeer",
+    arbFront: +1,
+    arbRear: -1,
+    camberFront: -0.2,
+    note: "AWD hybrid: tends to understeer, soften front ARB for rotation."
+  },
+  "Lamborghini": {
+    bias: "understeer",
+    arbFront: +2,
+    arbRear: -1,
+    camberFront: -0.3,
+    note: "AWD/Lambo tends to understeer: soften front ARB, add front camber."
+  },
+  "Lamborghini aventador": {
+    bias: "understeer",
+    arbFront: +2,
+    arbRear: -1,
+    camberFront: -0.3,
+    note: "AWD V12: tends to understeer, soften front ARB, add front camber."
+  },
+  "Lamborghini huracan": {
+    bias: "understeer",
+    arbFront: +2,
+    arbRear: -1,
+    camberFront: -0.3,
+    note: "AWD V10: tends to understeer, soften front ARB, add front camber."
+  },
+  "Lamborghini countach": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -2,
+    camberRear: -0.3,
+    note: "Rear-engine wedge: extreme lift-off oversteer, reduce rear ARB significantly."
+  },
+  "Lamborghini diablo": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -2,
+    camberRear: -0.3,
+    note: "Rear-engine wedge: extreme lift-off oversteer, reduce rear ARB significantly."
+  },
+  "Lamborghini gallardo": {
+    bias: "understeer",
+    arbFront: +2,
+    arbRear: -1,
+    camberFront: -0.3,
+    note: "AWD V10: tends to understeer, soften front ARB, add front camber."
+  },
+  "Lamborghini murcielago": {
+    bias: "understeer",
+    arbFront: +2,
+    arbRear: -1,
+    camberFront: -0.3,
+    note: "AWD V12: tends to understeer, soften front ARB, add front camber."
+  },
+  "Lamborghini reventon": {
+    bias: "understeer",
+    arbFront: +2,
+    arbRear: -1,
+    camberFront: -0.3,
+    note: "AWD V12: tends to understeer, soften front ARB, add front camber."
+  },
+  "Lamborghini sian": {
+    bias: "understeer",
+    arbFront: +2,
+    arbRear: -1,
+    camberFront: -0.3,
+    note: "AWD hybrid V12: tends to understeer, soften front ARB, add front camber."
+  },
+  "Lamborghini urus": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +1,
+    camberFront: -0.2,
+    note: "SUV AWD: tall and heavy, soften front ARB for turn-in."
+  },
+  "Nissan skyline": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -2,
+    camberRear: -0.2,
+    note: "RWD ATTESSA: rear-biased handling, reduce rear ARB for rotation."
+  },
+  "Nissan gt-r": {
+    bias: "understeer",
+    arbFront: +1,
+    arbRear: -1,
+    camberFront: -0.2,
+    note: "AWD supercar: tends to understeer, soften front ARB for rotation."
+  },
+  "Nissan silvia": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "RWD drift legend: prone to lift-off oversteer, reduce rear ARB."
+  },
+  "Nissan 180sx": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "RWD drift legend: prone to lift-off oversteer, reduce rear ARB."
+  },
+  "Nissan 240sx": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "RWD drift legend: prone to lift-off oversteer, reduce rear ARB."
+  },
+  "Nissan 350z": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    camberRear: -0.1,
+    note: "RWD sports car: balanced but can snap, reduce rear ARB slightly."
+  },
+  "Nissan 370z": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    camberRear: -0.1,
+    note: "RWD sports car: balanced but can snap, reduce rear ARB slightly."
+  },
+  "Mazda rx-7": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Front-mid engine RWD: prone to lift-off oversteer, increase rear toe-in."
+  },
+  "Mazda rx-8": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    camberRear: -0.1,
+    note: "Front-mid engine RWD: balanced, slight front camber for turn-in."
+  },
+  "Mazda mx-5": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    camberRear: -0.1,
+    note: "Lightweight RWD: balanced, slight front camber for turn-in."
+  },
+  "Toyota supra": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.2,
+    note: "Front-engine RWD: tends to push, soften front ARB for rotation."
+  },
+  "Toyota ae86": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Lightweight RWD: prone to lift-off oversteer, reduce rear ARB."
+  },
+  "Toyota mr2": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine RWD: prone to lift-off oversteer, reduce rear ARB."
+  },
+  "Toyota celica": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "FWD/RWD sports coupe: balanced, slight front camber for turn-in."
+  },
+  "Toyota corolla": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    camberRear: -0.1,
+    note: "FWD: reduce understeer with less front ARB, more rear camber."
+  },
+  "Toyota yaris": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    camberRear: -0.1,
+    note: "FWD: reduce understeer with less front ARB, more rear camber."
+  },
+  "Toyota hilux": {
+    bias: "understeer",
+    arbFront: 0,
+    arbRear: 0,
+    rideFront: 2,
+    rideRear: 2,
+    note: "Truck: prioritize ground clearance and stability, soft ARB."
+  },
+  "Ford mustang": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine RWD muscle car: reduce understeer with softer front ARB."
+  },
+  "Ford gt": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Mid-engine RWD supercar: balanced, slight front camber for turn-in."
+  },
+  "Ford focus": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    camberRear: -0.1,
+    note: "FWD: reduce understeer with less front ARB, more rear camber."
+  },
+  "Ford fiesta": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    camberRear: -0.1,
+    note: "FWD: reduce understeer with less front ARB, more rear camber."
+  },
+  "Honda civic": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    camberRear: -0.1,
+    note: "FWD: reduce understeer with less front ARB, more rear camber."
+  },
+  "Honda civic type r": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    camberRear: -0.1,
+    note: "FWD hot hatch: reduce understeer with softer front ARB, more rear camber."
+  },
+  "Honda nsx": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "Mid-engine AWD: balanced, slight front camber for turn-in."
+  },
+  "Honda s2000": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    camberRear: -0.1,
+    note: "RWD roadster: balanced but can snap, reduce rear ARB slightly."
+  },
+  "Honda integra": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    camberRear: -0.1,
+    note: "FWD: reduce understeer with less front ARB, more rear camber."
+  },
+  "BMW m3": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Balanced RWD: slight front camber for turn-in, standard ARB split."
+  },
+  "BMW m4": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Balanced RWD: slight front camber for turn-in, standard ARB split."
+  },
+  "BMW m5": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine RWD sedan: tends to push, soften front ARB."
+  },
+  "BMW m6": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine RWD GT: tends to push, soften front ARB."
+  },
+  "BMW m2": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Balanced RWD: slight front camber for turn-in, standard ARB split."
+  },
+  "BMW m1": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Mid-engine RWD: balanced, slight front camber for turn-in."
+  },
+  "Subaru impreza": {
+    bias: "neutral",
+    arbFront: -1,
+    arbRear: +1,
+    note: "AWD: balanced setup, slight rear bias for stability."
+  },
+  "Subaru wrx": {
+    bias: "neutral",
+    arbFront: -1,
+    arbRear: +1,
+    note: "AWD rally: balanced setup, slight rear bias for stability."
+  },
+  "Subaru brz": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "RWD sports car: balanced, slight front camber for turn-in."
+  },
+  "McLaren": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine carbon tub: very responsive, reduce rear ARB to prevent snap."
+  },
+  "McLaren 720s": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine carbon tub: very responsive, reduce rear ARB to prevent snap."
+  },
+  "McLaren 570s": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine carbon tub: very responsive, reduce rear ARB to prevent snap."
+  },
+  "McLaren p1": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine hybrid hypercar: extremely responsive, reduce rear ARB to prevent snap."
+  },
+  "McLaren senna": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine track weapon: extremely responsive, reduce rear ARB to prevent snap."
+  },
+  "Aston martin": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "GT cruiser: balanced, prioritize stability over ultimate turn-in."
+  },
+  "Aston martin vantage": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "Front-engine RWD GT: balanced, slight front camber for turn-in."
+  },
+  "Aston martin db11": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "Front-engine RWD GT: balanced, slight front camber for turn-in."
+  },
+  "Aston martin valhalla": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "Mid-engine hybrid: balanced, slight front camber for turn-in."
+  },
+  "Mercedes amg gt": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine V8: tends to push, soften front ARB for rotation."
+  },
+  "Mercedes a 45": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    note: "Hot hatch FWD: reduce understeer with softer front ARB, more rear camber."
+  },
+  "Mercedes c 63": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine V8 sedan: tends to push, soften front ARB."
+  },
+  "Mercedes sls": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    camberRear: -0.1,
+    note: "Front-mid engine RWD: balanced but can snap, reduce rear ARB slightly."
+  },
+  "Audi r8": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "Mid-engine AWD: balanced, slight front camber for turn-in."
+  },
+  "Audi tt": {
+    bias: "understeer",
+    arbFront: +1,
+    arbRear: -1,
+    camberFront: -0.2,
+    note: "AWD sports car: tends to understeer, soften front ARB."
+  },
+  "Audi rs6": {
+    bias: "understeer",
+    arbFront: +1,
+    arbRear: -1,
+    camberFront: -0.2,
+    note: "AWD super sedan: tends to understeer, soften front ARB for rotation."
+  },
+  "Audi rs7": {
+    bias: "understeer",
+    arbFront: +1,
+    arbRear: -1,
+    camberFront: -0.2,
+    note: "AWD super sedan: tends to understeer, soften front ARB for rotation."
+  },
+  "Chevrolet corvette": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    camberRear: -0.1,
+    note: "Front-mid engine RWD: balanced but can snap, reduce rear ARB slightly."
+  },
+  "Chevrolet camaro": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine RWD muscle: tends to push, soften front ARB."
+  },
+  "Chevrolet chevelle": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine RWD muscle: tends to push, soften front ARB."
+  },
+  "Chevrolet nova": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine RWD muscle: tends to push, soften front ARB."
+  },
+  "Dodge challenger": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine RWD muscle: heavy front end, soften front ARB."
+  },
+  "Dodge charger": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine RWD sedan: tends to push, soften front ARB."
+  },
+  "Dodge viper": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -2,
+    camberRear: -0.2,
+    note: "Front-engine V10 RWD: extreme power, reduce rear ARB for traction."
+  },
+  "Mitsubishi evo": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "AWD rally legend: balanced, slight front camber for turn-in."
+  },
+  "Mitsubishi eclipse": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "AWD/FWD sports coupe: balanced, slight front camber for turn-in."
+  },
+  "Mitsubishi lancer": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "AWD sedan: balanced, slight front camber for turn-in."
+  },
+  "Lexus lfa": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "Mid-engine V10: balanced, slight front camber for turn-in."
+  },
+  "Lexus rc f": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine V8 coupe: tends to push, soften front ARB."
+  },
+  "Koenigsegg": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine hypercar: extremely responsive, reduce rear ARB to prevent snap."
+  },
+  "Koenigsegg jesko": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine hypercar: extremely responsive, reduce rear ARB to prevent snap."
+  },
+  "Koenigsegg agera": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine hypercar: extremely responsive, reduce rear ARB to prevent snap."
+  },
+  "Pagani": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    camberRear: -0.1,
+    note: "Mid-engine手工: balanced but can be twitchy, slight rear ARB reduction."
+  },
+  "Pagani huayra": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    camberRear: -0.1,
+    note: "Mid-engine手工: balanced but can be twitchy, slight rear ARB reduction."
+  },
+  "Bugatti": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "AWD hypercar: heavy, tends to understeer, soften front ARB."
+  },
+  "Bugatti chiron": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "AWD hypercar: heavy, tends to understeer, soften front ARB."
+  },
+  "Bugatti veyron": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "AWD hypercar: heavy, tends to understeer, soften front ARB."
+  },
+  "Hennessey": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    note: "Extreme power RWD: reduce rear ARB to manage traction."
+  },
+  "Hennessey venom": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -1,
+    note: "Extreme power RWD: reduce rear ARB to manage traction."
+  },
+  "Rimac": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "AWD EV: heavy battery, tends to understeer, soften front ARB."
+  },
+  "Rimac c_two": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "AWD EV: heavy battery, tends to understeer, soften front ARB."
+  },
+  "Lotus": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Lightweight mid-engine RWD: extremely agile, reduce rear ARB to prevent snap."
+  },
+  "Lotus elise": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Lightweight mid-engine RWD: extremely agile, reduce rear ARB to prevent snap."
+  },
+  "Lotus exige": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Lightweight mid-engine RWD: extremely agile, reduce rear ARB to prevent snap."
+  },
+  "Lotus evija": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Mid-engine EV hypercar: extremely agile, reduce rear ARB to prevent snap."
+  },
+  "Alfa romeo giulia": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Front-engine RWD sedan: balanced, slight front camber for turn-in."
+  },
+  "Alfa romeo 4c": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Mid-engine RWD: balanced, slight front camber for turn-in."
+  },
+  "Maserati": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "GT cruiser: balanced, prioritize stability over ultimate turn-in."
+  },
+  "Bentley": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine AWD luxury GT: tends to push, soften front ARB."
+  },
+  "Bentley continental": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine AWD luxury GT: tends to push, soften front ARB."
+  },
+  "Rolls-royce": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +1,
+    camberFront: -0.2,
+    note: "Luxury sedan: prioritize comfort, soft ARB, slight front camber."
+  },
+  "Cadillac cts-v": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +2,
+    camberFront: -0.2,
+    note: "Front-engine V8 sedan: tends to push, soften front ARB."
+  },
+  "Cadillac ats-v": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Front-engine V6 sedan: balanced, slight front camber for turn-in."
+  },
+  "Infiniti q60": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "Front-engine RWD coupe: balanced, slight front camber for turn-in."
+  },
+  "Acura nsx": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.1,
+    note: "Mid-engine AWD: balanced, slight front camber for turn-in."
+  },
+  "Acura integra": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    camberRear: -0.1,
+    note: "FWD: reduce understeer with less front ARB, more rear camber."
+  },
+  "Hyundai veloster": {
+    bias: "understeer",
+    arbFront: -2,
+    arbRear: +1,
+    camberFront: -0.3,
+    note: "FWD hot hatch: reduce understeer with softer front ARB, more rear camber."
+  },
+  "Hyundai genesis": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +1,
+    camberFront: -0.2,
+    note: "RWD coupe: tends to push, soften front ARB for rotation."
+  },
+  "Kia stinger": {
+    bias: "understeer",
+    arbFront: -1,
+    arbRear: +1,
+    camberFront: -0.2,
+    note: "RWD sedan: tends to push, soften front ARB for rotation."
+  },
+  "Formula drift": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -2,
+    camberRear: -0.3,
+    rideHeightFront: -0.5,
+    rideHeightRear: -0.5,
+    note: "Drift build: maximum rear camber, soft front ARB for initiation."
+  },
+  "Formula dr": {
+    bias: "oversteer",
+    arbFront: +1,
+    arbRear: -2,
+    camberRear: -0.3,
+    rideHeightFront: -0.5,
+    rideHeightRear: -0.5,
+    note: "Drift build: maximum rear camber, soft front ARB for initiation."
+  },
+  "Ariel": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Lightweight RWD track car: extremely agile, reduce rear ARB to prevent snap."
+  },
+  "BAC": {
+    bias: "neutral",
+    arbFront: 0,
+    arbRear: 0,
+    camberFront: -0.2,
+    note: "Lightweight RWD track car: balanced, slight front camber for turn-in."
+  },
+  "Caterham": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Lightweight RWD track car: extremely agile, reduce rear ARB to prevent snap."
+  },
+  "Donkervoort": {
+    bias: "oversteer",
+    arbFront: +2,
+    arbRear: -1,
+    camberRear: -0.2,
+    note: "Lightweight RWD track car: extremely agile, reduce rear ARB to prevent snap."
+  },
+};
+
+const BUILD_TIPS = {
+  D: "Start with tires → brakes → weight reduction. Power upgrades are last.",
+  C: "Tire compound upgrade to semi-slick gives biggest grip gain. Follow with weight reduction.",
+  B: "Race tires + weight reduction are top priority. Engine/aspiration follows.",
+  A: "Balance power and grip: wider tires, brake upgrades, then engine.",
+  S1: "Max tire width front + rear. Weight reduction before power. Aero helps high-speed.",
+  S2: "Every PI point counts. Front tire width is often the cheapest grip gain. Max weight reduction.",
+  R: "Full race build: max tire compound/width, full weight reduction, race aero, then power.",
+  X: "Street legal limit: optimize within stock parts. Focus on alignment and aero balance."
+};
+
+function getCarPrior(make, model, cls, drive, weight) {
+  const key = `${make} ${model}`.toLowerCase();
+  const makeLower = make.toLowerCase();
+  const modelLower = model.toLowerCase();
+
+  // 1) Exact match
+  for (const [name, prior] of Object.entries(CAR_PRIORS)) {
+    if (key === name.toLowerCase()) return prior;
+  }
+
+  // 2) Partial match
+  for (const [name, prior] of Object.entries(CAR_PRIORS)) {
+    if (key.includes(name.toLowerCase())) return prior;
+  }
+
+  // 3) Make-level pattern matching for remaining 500+ cars
+  let bias = 'neutral';
+  let arbFront = 0, arbRear = 0;
+  let camberFront = -0.2, camberRear = 0;
+  let rideFront = 0, rideRear = 0;
+  let note = '';
+
+  // Supercar / Hypercar makes (mid-engine, AWD, neutral to oversteer)
+  if (makeLower.includes('koenigsegg') || makeLower.includes('pagani') || makeLower.includes('rimac')) {
+    bias = 'oversteer';
+    arbFront = +2; arbRear = -1;
+    camberRear = -0.2;
+    note = 'Mid-engine hypercar: extremely responsive, reduce rear ARB to prevent snap.';
+  }
+  // McLaren (all mid-engine, carbon tub, oversteer prone)
+  else if (makeLower.includes('mclaren')) {
+    bias = 'oversteer';
+    arbFront = +2; arbRear = -1;
+    camberRear = -0.2;
+    note = 'Mid-engine carbon tub: very responsive, reduce rear ARB to prevent snap.';
+  }
+  // Ferrari (mid/rear-engine, mostly RWD, some AWD)
+  else if (makeLower.includes('ferrari')) {
+    if (modelLower.includes('sf90') || modelLower.includes('f8') && modelLower.includes('tributo') === false) {
+      bias = 'understeer';
+      arbFront = +1; arbRear = -1;
+      camberFront = -0.2;
+      note = 'AWD hybrid: tends to understeer, soften front ARB for rotation.';
+    } else if (modelLower.includes('f40') || modelLower.includes('f50')) {
+      bias = 'oversteer';
+      arbFront = +1; arbRear = -2;
+      camberRear = -0.2;
+      note = 'Rear-engine turbo: prone to lift-off oversteer, reduce rear ARB.';
+    } else {
+      bias = 'neutral';
+      arbFront = -1; arbRear = +1;
+      camberFront = -0.2; camberRear = -0.1;
+      note = 'Mid/rear-engine: balanced setup with slight rear stability bias.';
+    }
+  }
+  // Lamborghini (all AWD except older rear-engine, understeer prone)
+  else if (makeLower.includes('lamborghini')) {
+    if (modelLower.includes('countach') || modelLower.includes('diablo') || modelLower.includes('miura')) {
+      bias = 'oversteer';
+      arbFront = +1; arbRear = -2;
+      camberRear = -0.3;
+      note = 'Rear-engine wedge: extreme lift-off oversteer, reduce rear ARB significantly.';
+    } else {
+      bias = 'understeer';
+      arbFront = +2; arbRear = -1;
+      camberFront = -0.3;
+      note = 'AWD V10/V12: tends to understeer, soften front ARB, add front camber.';
+    }
+  }
+  // Porsche (mix of rear/mid-engine, 911 is rear-engine special case)
+  else if (makeLower.includes('porsche')) {
+    if (modelLower.includes('911') || modelLower.includes('gt1') || modelLower.includes('gt2') || modelLower.includes('gt3') || modelLower.includes('rsr')) {
+      bias = 'neutral';
+      arbFront = -2; arbRear = +2;
+      camberFront = -0.2; camberRear = -0.1;
+      rideFront = -0.5; rideRear = -0.3;
+      note = 'Rear-engine: extra rear ride height and ARB prevents snap oversteer.';
+    } else if (modelLower.includes('cayman') || modelLower.includes('boxster') || modelLower.includes('718')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Mid-engine RWD: balanced, slight front camber for turn-in.';
+    } else if (modelLower.includes('panamera')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +2;
+      camberFront = -0.2;
+      note = 'Front-engine AWD sedan: tends to push, soften front ARB.';
+    } else if (modelLower.includes('macan') || modelLower.includes('cayenne')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +1;
+      camberFront = -0.2;
+      note = 'SUV AWD: tall and heavy, soften front ARB for turn-in.';
+    } else if (modelLower.includes('taycan')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +1;
+      camberFront = -0.2;
+      note = 'AWD EV sedan: tends to understeer, soften front ARB for turn-in.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.1;
+      note = 'Porsche: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Nissan (mix of RWD sports and AWD rally)
+  else if (makeLower.includes('nissan')) {
+    if (modelLower.includes('skyline') || modelLower.includes('r32') || modelLower.includes('r33') || modelLower.includes('r34') || modelLower.includes('r35')) {
+      bias = 'oversteer';
+      arbFront = +1; arbRear = -2;
+      camberRear = -0.2;
+      note = 'RWD ATTESSA: rear-biased handling, reduce rear ARB for rotation.';
+    } else if (modelLower.includes('gt-r') || modelLower.includes('gtr')) {
+      bias = 'understeer';
+      arbFront = +1; arbRear = -1;
+      camberFront = -0.2;
+      note = 'AWD supercar: tends to understeer, soften front ARB for rotation.';
+    } else if (modelLower.includes('silvia') || modelLower.includes('180sx') || modelLower.includes('240sx') || modelLower.includes('s15')) {
+      bias = 'oversteer';
+      arbFront = +2; arbRear = -1;
+      camberRear = -0.2;
+      note = 'RWD drift legend: prone to lift-off oversteer, reduce rear ARB.';
+    } else if (modelLower.includes('350z') || modelLower.includes('370z') || modelLower.includes('fairlady')) {
+      bias = 'oversteer';
+      arbFront = +1; arbRear = -1;
+      camberRear = -0.1;
+      note = 'RWD sports car: balanced but can snap, reduce rear ARB slightly.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Nissan: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Toyota (mix of RWD sports, FWD daily, and trucks)
+  else if (makeLower.includes('toyota')) {
+    if (modelLower.includes('supra')) {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.2;
+      note = 'Front-engine RWD: tends to push, soften front ARB for rotation.';
+    } else if (modelLower.includes('ae86') || modelLower.includes('ae85') || modelLower.includes('corolla levin') || modelLower.includes('corolla trueno')) {
+      bias = 'oversteer';
+      arbFront = +2; arbRear = -1;
+      camberRear = -0.2;
+      note = 'Lightweight RWD: prone to lift-off oversteer, reduce rear ARB.';
+    } else if (modelLower.includes('mr2')) {
+      bias = 'oversteer';
+      arbFront = +2; arbRear = -1;
+      camberRear = -0.2;
+      note = 'Mid-engine RWD: prone to lift-off oversteer, reduce rear ARB.';
+    } else if (modelLower.includes('gr yaris') || modelLower.includes('gr supra') || modelLower.includes('gr')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'AWD rally: balanced setup, slight front camber for turn-in.';
+    } else if (modelLower.includes('hilux') || modelLower.includes('tacoma') || modelLower.includes('tundra')) {
+      bias = 'understeer';
+      arbFront = 0; arbRear = 0;
+      rideFront = 2; rideRear = 2;
+      note = 'Truck: prioritize ground clearance and stability, soft ARB.';
+    } else if (modelLower.includes('civic') || modelLower.includes('corolla') || modelLower.includes('yaris') || modelLower.includes('gr corolla')) {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3; camberRear = -0.1;
+      note = 'FWD: reduce understeer with less front ARB, more rear camber.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Toyota: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Mazda (RWD sports, RX-7 oversteer, MX-5 neutral)
+  else if (makeLower.includes('mazda')) {
+    if (modelLower.includes('rx-7') || modelLower.includes('rx7') || modelLower.includes('fc') || modelLower.includes('fd')) {
+      bias = 'oversteer';
+      arbFront = +2; arbRear = -1;
+      camberRear = -0.2;
+      note = 'Front-mid engine RWD: prone to lift-off oversteer, increase rear toe-in.';
+    } else if (modelLower.includes('rx-8') || modelLower.includes('rx8')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2; camberRear = -0.1;
+      note = 'Front-mid engine RWD: balanced, slight front camber for turn-in.';
+    } else if (modelLower.includes('mx-5') || modelLower.includes('miata') || modelLower.includes('mx5')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2; camberRear = -0.1;
+      note = 'Lightweight RWD: balanced, slight front camber for turn-in.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Mazda: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Honda (mostly FWD understeer, NSX/RWD neutral)
+  else if (makeLower.includes('honda')) {
+    if (modelLower.includes('nsx') || modelLower.includes('nsx')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.1;
+      note = 'Mid-engine AWD: balanced, slight front camber for turn-in.';
+    } else if (modelLower.includes('s2000')) {
+      bias = 'oversteer';
+      arbFront = +1; arbRear = -1;
+      camberRear = -0.1;
+      note = 'RWD roadster: balanced but can snap, reduce rear ARB slightly.';
+    } else if (modelLower.includes('civic') || modelLower.includes('crx') || modelLower.includes('del sol') || modelLower.includes('integra') || modelLower.includes('prelude') || modelLower.includes('s2000') === false) {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3; camberRear = -0.1;
+      note = 'FWD: reduce understeer with less front ARB, more rear camber.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Honda: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // BMW (mostly RWD, M cars neutral, sedans understeer)
+  else if (makeLower.includes('bmw')) {
+    if (modelLower.includes('m3') || modelLower.includes('m4') || modelLower.includes('m2') || modelLower.includes('m1')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Balanced RWD: slight front camber for turn-in, standard ARB split.';
+    } else if (modelLower.includes('m5') || modelLower.includes('m6') || modelLower.includes('m8')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +2;
+      camberFront = -0.2;
+      note = 'Front-engine RWD sedan/GT: tends to push, soften front ARB.';
+    } else if (modelLower.includes('z4')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'RWD roadster: balanced, slight front camber for turn-in.';
+    } else if (modelLower.includes('i8')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.1;
+      note = 'Mid-engine AWD hybrid: balanced, slight front camber for turn-in.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.1;
+      note = 'BMW: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Subaru (AWD, neutral)
+  else if (makeLower.includes('subaru')) {
+    bias = 'neutral';
+    arbFront = -1; arbRear = +1;
+    note = 'AWD: balanced setup, slight rear bias for stability.';
+  }
+  // Mitsubishi (AWD rally, Evo neutral)
+  else if (makeLower.includes('mitsubishi')) {
+    if (modelLower.includes('evo') || modelLower.includes('lancer') || modelLower.includes('outlander')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'AWD rally: balanced, slight front camber for turn-in.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Mitsubishi: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Ford (mix of RWD muscle, AWD rally, FWD hot hatches)
+  else if (makeLower.includes('ford')) {
+    if (modelLower.includes('mustang') || modelLower.includes('gt') || modelLower.includes('shelby') || modelLower.includes('cobra') || modelLower.includes('gt40') || modelLower.includes('gt500')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +2;
+      camberFront = -0.2;
+      note = 'Front-engine RWD muscle: tends to push, soften front ARB.';
+    } else if (modelLower.includes('focus') || modelLower.includes('fiesta') || modelLower.includes('escort')) {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3; camberRear = -0.1;
+      note = 'FWD hot hatch: reduce understeer with softer front ARB, more rear camber.';
+    } else if (modelLower.includes('raptor') || modelLower.includes('f-150') || modelLower.includes('f150') || modelLower.includes('bronco')) {
+      bias = 'understeer';
+      arbFront = 0; arbRear = 0;
+      rideFront = 2; rideRear = 2;
+      note = 'Truck/SUV: prioritize ground clearance and stability, soft ARB.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Ford: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Chevrolet (RWD muscle, Corvette oversteer)
+  else if (makeLower.includes('chevrolet') || makeLower.includes('chevy')) {
+    if (modelLower.includes('corvette')) {
+      bias = 'oversteer';
+      arbFront = +1; arbRear = -1;
+      camberRear = -0.1;
+      note = 'Front-mid engine RWD: balanced but can snap, reduce rear ARB slightly.';
+    } else if (modelLower.includes('camaro') || modelLower.includes('chevelle') || modelLower.includes('nova') || modelLower.includes('impala') || modelLower.includes('bel air')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +2;
+      camberFront = -0.2;
+      note = 'Front-engine RWD muscle: tends to push, soften front ARB.';
+    } else if (modelLower.includes('camaro') === false && (modelLower.includes('silverado') || modelLower.includes(' Colorado') || modelLower.includes('blazer'))) {
+      bias = 'understeer';
+      arbFront = 0; arbRear = 0;
+      rideFront = 2; rideRear = 2;
+      note = 'Truck/SUV: prioritize ground clearance and stability, soft ARB.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Chevrolet: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Dodge (RWD muscle, Viper extreme)
+  else if (makeLower.includes('dodge')) {
+    if (modelLower.includes('viper')) {
+      bias = 'oversteer';
+      arbFront = +1; arbRear = -2;
+      camberRear = -0.2;
+      note = 'Front-engine V10 RWD: extreme power, reduce rear ARB for traction.';
+    } else if (modelLower.includes('challenger') || modelLower.includes('charger') || modelLower.includes('hellcat') || modelLower.includes('demon')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +2;
+      camberFront = -0.2;
+      note = 'Front-engine RWD muscle: heavy front end, soften front ARB.';
+    } else if (modelLower.includes('ram') || modelLower.includes('durango')) {
+      bias = 'understeer';
+      arbFront = 0; arbRear = 0;
+      rideFront = 2; rideRear = 2;
+      note = 'Truck/SUV: prioritize ground clearance and stability, soft ARB.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Dodge: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Audi (AWD, understeer prone, R8 mid-engine neutral)
+  else if (makeLower.includes('audi')) {
+    if (modelLower.includes('r8')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.1;
+      note = 'Mid-engine AWD: balanced, slight front camber for turn-in.';
+    } else if (modelLower.includes('tt') || modelLower.includes('tt rs')) {
+      bias = 'understeer';
+      arbFront = +1; arbRear = -1;
+      camberFront = -0.2;
+      note = 'AWD sports car: tends to understeer, soften front ARB.';
+    } else if (modelLower.includes('rs6') || modelLower.includes('rs7') || modelLower.includes('rs q8') || modelLower.includes('rs e-tron')) {
+      bias = 'understeer';
+      arbFront = +1; arbRear = -1;
+      camberFront = -0.2;
+      note = 'AWD super sedan: tends to understeer, soften front ARB for rotation.';
+    } else if (modelLower.includes('q8') || modelLower.includes('q7') || modelLower.includes('q5') || modelLower.includes('q3')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +1;
+      camberFront = -0.2;
+      note = 'SUV AWD: tall and heavy, soften front ARB for turn-in.';
+    } else {
+      bias = 'understeer';
+      arbFront = +1; arbRear = -1;
+      camberFront = -0.2;
+      note = 'AWD sedan: tends to understeer, soften front ARB for rotation.';
+    }
+  }
+  // Mercedes-Benz (mix of RWD AMG and AWD sedans)
+  else if (makeLower.includes('mercedes') || makeLower.includes('mercedes-benz') || makeLower.includes('mercedes-amg')) {
+    if (modelLower.includes('amg gt') || modelLower.includes('sls') || modelLower.includes('slr')) {
+      if (modelLower.includes('sls')) {
+        bias = 'oversteer';
+        arbFront = +1; arbRear = -1;
+        camberRear = -0.1;
+        note = 'Front-mid engine RWD: balanced but can snap, reduce rear ARB slightly.';
+      } else {
+        bias = 'understeer';
+        arbFront = -1; arbRear = +2;
+        camberFront = -0.2;
+        note = 'Front-engine V8: tends to push, soften front ARB for rotation.';
+      }
+    } else if (modelLower.includes('a 45') || modelLower.includes('a45') || modelLower.includes('a-class')) {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3;
+      note = 'Hot hatch FWD: reduce understeer with softer front ARB, more rear camber.';
+    } else if (modelLower.includes('c 63') || modelLower.includes('c63') || modelLower.includes('e 63') || modelLower.includes('e63')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +2;
+      camberFront = -0.2;
+      note = 'Front-engine V8 sedan: tends to push, soften front ARB.';
+    } else if (modelLower.includes('g-class') || modelLower.includes('g wagon') || modelLower.includes('g-wagon') || modelLower.includes('g500') || modelLower.includes('g63')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +1;
+      camberFront = -0.2;
+      rideFront = 2; rideRear = 2;
+      note = 'SUV: tall and heavy, soften front ARB, prioritize ground clearance.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.1;
+      note = 'Mercedes: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Aston Martin (front-engine RWD GT, neutral)
+  else if (makeLower.includes('aston martin')) {
+    bias = 'neutral';
+    arbFront = 0; arbRear = 0;
+    camberFront = -0.1;
+    note = 'GT cruiser: balanced, prioritize stability over ultimate turn-in.';
+  }
+  // Jaguar (front-engine RWD GT, neutral)
+  else if (makeLower.includes('jaguar')) {
+    bias = 'neutral';
+    arbFront = 0; arbRear = 0;
+    camberFront = -0.1;
+    note = 'GT cruiser: balanced, prioritize stability over ultimate turn-in.';
+  }
+  // Lotus (lightweight mid-engine, oversteer prone)
+  else if (makeLower.includes('lotus')) {
+    bias = 'oversteer';
+    arbFront = +2; arbRear = -1;
+    camberRear = -0.2;
+    note = 'Lightweight mid-engine RWD: extremely agile, reduce rear ARB to prevent snap.';
+  }
+  // Alfa Romeo (FWD understeer, 4C neutral)
+  else if (makeLower.includes('alfa romeo') || makeLower.includes('alfa')) {
+    if (modelLower.includes('4c') || modelLower.includes('8c')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Mid-engine RWD: balanced, slight front camber for turn-in.';
+    } else {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3; camberRear = -0.1;
+      note = 'FWD: reduce understeer with less front ARB, more rear camber.';
+    }
+  }
+  // Maserati (GT cruiser, neutral)
+  else if (makeLower.includes('maserati')) {
+    bias = 'neutral';
+    arbFront = 0; arbRear = 0;
+    camberFront = -0.1;
+    note = 'GT cruiser: balanced, prioritize stability over ultimate turn-in.';
+  }
+  // Bentley / Rolls-Royce (luxury, understeer)
+  else if (makeLower.includes('bentley') || makeLower.includes('rolls-royce')) {
+    bias = 'understeer';
+    arbFront = -1; arbRear = +2;
+    camberFront = -0.2;
+    note = 'Luxury GT: tends to push, soften front ARB for rotation.';
+  }
+  // Cadillac (RWD V sedan understeer, ATS neutral)
+  else if (makeLower.includes('cadillac')) {
+    if (modelLower.includes('cts-v') || modelLower.includes('ct5-v') || modelLower.includes('ct4-V') || modelLower.includes('escalade')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +2;
+      camberFront = -0.2;
+      note = 'Front-engine V8 sedan/SUV: tends to push, soften front ARB.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Cadillac: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Lexus (FWD/RWD luxury, RC F understeer)
+  else if (makeLower.includes('lexus')) {
+    if (modelLower.includes('rc f') || modelLower.includes('lc 500') || modelLower.includes('gs f')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +2;
+      camberFront = -0.2;
+      note = 'Front-engine V8: tends to push, soften front ARB.';
+    } else if (modelLower.includes('lfa')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.1;
+      note = 'Mid-engine V10: balanced, slight front camber for turn-in.';
+    } else {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +1;
+      camberFront = -0.2;
+      note = 'FWD/AWD luxury: balanced, prioritize stability and comfort.';
+    }
+  }
+  // Infiniti (RWD/AWD luxury, neutral)
+  else if (makeLower.includes('infiniti')) {
+    bias = 'neutral';
+    arbFront = 0; arbRear = 0;
+    camberFront = -0.1;
+    note = 'Luxury sedan: balanced, prioritize stability and comfort.';
+  }
+  // Acura (AWD NSX neutral, FWD Integra understeer)
+  else if (makeLower.includes('acura')) {
+    if (modelLower.includes('nsx')) {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.1;
+      note = 'Mid-engine AWD: balanced, slight front camber for turn-in.';
+    } else if (modelLower.includes('integra') || modelLower.includes('civic') || modelLower.includes('rsx')) {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3; camberRear = -0.1;
+      note = 'FWD: reduce understeer with less front ARB, more rear camber.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.1;
+      note = 'Acura: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Hyundai (FWD understeer, Genesis RWD)
+  else if (makeLower.includes('hyundai')) {
+    if (modelLower.includes('genesis') || modelLower.includes('genesis coupe')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +1;
+      camberFront = -0.2;
+      note = 'RWD coupe: tends to push, soften front ARB for rotation.';
+    } else {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3;
+      note = 'FWD: reduce understeer with softer front ARB, more rear camber.';
+    }
+  }
+  // Kia (FWD understeer, Stinger RWD)
+  else if (makeLower.includes('kia')) {
+    if (modelLower.includes('stinger') || modelLower.includes('stinger gt')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +1;
+      camberFront = -0.2;
+      note = 'RWD sedan: tends to push, soften front ARB for rotation.';
+    } else {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3; camberRear = -0.1;
+      note = 'FWD: reduce understeer with less front ARB, more rear camber.';
+    }
+  }
+  // Volkswagen (FWD understeer, Golf GTI/R hot hatches)
+  else if (makeLower.includes('volkswagen') || makeLower.includes('vw')) {
+    if (modelLower.includes('golf') || modelLower.includes('gti') || modelLower.includes('r32') || modelLower.includes('scirocco')) {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3; camberRear = -0.1;
+      note = 'FWD hot hatch: reduce understeer with less front ARB, more rear camber.';
+    } else if (modelLower.includes('arteon') || modelLower.includes('passat') || modelLower.includes('jetta')) {
+      bias = 'understeer';
+      arbFront = -1; arbRear = +1;
+      camberFront = -0.2;
+      note = 'FWD sedan: tends to understeer, soften front ARB for rotation.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'Volkswagen: balanced setup, slight front camber for turn-in.';
+    }
+  }
+  // Formula Drift (all drift builds, oversteer)
+  else if (makeLower.includes('formula drift') || makeLower.includes('formula dr')) {
+    bias = 'oversteer';
+    arbFront = +1; arbRear = -2;
+    camberRear = -0.3;
+    rideFront = -0.5; rideRear = -0.5;
+    note = 'Drift build: maximum rear camber, soft front ARB for initiation.';
+  }
+  // Ariel / BAC / Caterham / Donkervoort (lightweight track cars, oversteer)
+  else if (makeLower.includes('ariel') || makeLower.includes('caterham') || makeLower.includes('donkervoort')) {
+    bias = 'oversteer';
+    arbFront = +2; arbRear = -1;
+    camberRear = -0.2;
+    note = 'Lightweight RWD track car: extremely agile, reduce rear ARB to prevent snap.';
+  }
+  else if (makeLower.includes('bac')) {
+    bias = 'neutral';
+    arbFront = 0; arbRear = 0;
+    camberFront = -0.2;
+    note = 'Lightweight RWD track car: balanced, slight front camber for turn-in.';
+  }
+  // Hot Wheels / Lego / Special makes
+  else if (makeLower.includes('hot wheels') || makeLower.includes('lego') || makeLower.includes('playground')) {
+    bias = 'neutral';
+    arbFront = 0; arbRear = 0;
+    camberFront = -0.2;
+    note = 'Special vehicle: balanced setup for fun driving.';
+  }
+  // Default drivetrain-based rules
+  else {
+    if (drive === 'FWD') {
+      bias = 'understeer';
+      arbFront = -2; arbRear = +1;
+      camberFront = -0.3; camberRear = -0.1;
+      note = 'FWD: reduce understeer with less front ARB, more rear camber.';
+    } else if (drive === 'AWD') {
+      bias = 'understeer';
+      arbFront = +1; arbRear = -1;
+      camberFront = -0.2;
+      note = 'AWD: tends to understeer, soften front ARB for rotation.';
+    } else {
+      bias = 'neutral';
+      arbFront = 0; arbRear = 0;
+      camberFront = -0.2;
+      note = 'RWD: balanced setup, slight front camber for turn-in.';
+    }
+  }
+
+  // Class-based adjustments
+  if (cls === 'R' || cls === 'S2') {
+    if (bias === 'neutral') {
+      arbFront += 1; arbRear -= 1;
+      camberRear -= 0.1;
+    }
+    note += ' High PI class: extra stability for extreme performance.';
+  } else if (cls === 'D' || cls === 'C') {
+    if (bias === 'neutral') {
+      camberFront -= 0.1;
+    }
+    note += ' Lower PI class: prioritize grip over ultimate response.';
+  }
+
+  // Weight-based adjustments
+  if (weight > 2000) {
+    rideFront += 0.5; rideRear += 0.5;
+    note += ' Heavy: extra ride height for compliance.';
+  } else if (weight < 1000) {
+    rideFront -= 0.3; rideRear -= 0.3;
+    note += ' Light: lower ride height for aero/platform.';
+  }
+
+  return {
+    bias,
+    arbFront: Math.round(arbFront * 10) / 10,
+    arbRear: Math.round(arbRear * 10) / 10,
+    camberFront: Math.round(camberFront * 10) / 10,
+    camberRear: Math.round(camberRear * 10) / 10,
+    rideHeightFront: Math.round(rideFront * 10) / 10,
+    rideHeightRear: Math.round(rideRear * 10) / 10,
+    note: note.trim()
+  };
+}
+
+function getBuildTips(cls) {
+  return BUILD_TIPS[cls] || BUILD_TIPS["A"];
+}
+
 function calcTune(s) {
   const {
     tuneId, driveType, surface, inputDevice,
@@ -453,7 +2041,10 @@ function calcTune(s) {
     topspeed, gears, tireWF = "275", tireWR = "275", compound = "Sport",
     hasAero = true, aeroF = 150, aeroR = 150, dragCd = 0.3, pi = 500, carClass = "N/A",
     units, feelBalance = 50, feelAggression = 50, stockFd = 3.5, stockGears = [3.5, 2.5, 1.8, 1.4, 1.1, 0.9], includeGearing = true, dragDist = "quarter",
+    make = "", model = "",
   } = s;
+
+  const prior = getCarPrior(make, model);
 
   const wKg        = units.weight === "lbs" ? weight / 2.205 : weight;
   const speedKmh   = units.speed  === "mph" ? topspeed * 1.609 : topspeed;
@@ -524,8 +2115,13 @@ function calcTune(s) {
   // Ride height in cm (native Forza unit) — validated against in-game suspension screen
   // Ride height — game minimum is 15cm. Drag nose-down via rear bias not front lowering.
   // Clamped to the in-game 4.0–15.0 cm slider range so off-road/rally values stay enterable.
-  const fRide = clampValue(isDrift ? 15.5 : isRally ? 20.0 : isSnow ? 22.0 : isDrag ? 15.0 : 15.0, TUNE_LIMITS.rideHeightCm); // cm
-  const rRide = clampValue(isDrift ? 15.0 : isRally ? 19.0 : isSnow ? 21.0 : isDrag ? 17.0 : 15.0, TUNE_LIMITS.rideHeightCm); // cm
+  let fRide = clampValue(isDrift ? 15.5 : isRally ? 20.0 : isSnow ? 22.0 : isDrag ? 15.0 : 15.0, TUNE_LIMITS.rideHeightCm); // cm
+  let rRide = clampValue(isDrift ? 15.0 : isRally ? 19.0 : isSnow ? 21.0 : isDrag ? 17.0 : 15.0, TUNE_LIMITS.rideHeightCm); // cm
+
+  if (prior) {
+    if (prior.rideHeightFront) fRide = clampValue(fRide + prior.rideHeightFront, TUNE_LIMITS.rideHeightCm);
+    if (prior.rideHeightRear)  rRide = clampValue(rRide + prior.rideHeightRear, TUNE_LIMITS.rideHeightCm);
+  }
 
   // ── DAMPING (critical damping ratio method)
   // Rebound ≈ 0.65–0.75 × critical, Bump ≈ 0.5–0.6 × critical
@@ -608,6 +2204,13 @@ function calcTune(s) {
   fARB = +Math.max(1, Math.min(65, fARB - arbFeel)).toFixed(1);
   rARB = +Math.max(1, Math.min(65, rARB + arbFeel)).toFixed(1);
 
+  if (prior) {
+    const pa = prior.arbFront || 0;
+    const pb = prior.arbRear || 0;
+    fARB = +Math.max(1, Math.min(65, (+fARB + pa)).toFixed(1));
+    rARB = +Math.max(1, Math.min(65, (+rARB + pb)).toFixed(1));
+  }
+
   // ── ALIGNMENT
   // Camber: FH6 uses 0 to -2° range — real-world aggressive camber doesn't work here
   // Community standard: RWD more front than rear, FWD more rear than front, AWD close together
@@ -631,6 +2234,11 @@ function calcTune(s) {
     fCamber = +(avg - 0.1).toFixed(1);
     rCamber = +(avg + 0.1).toFixed(1);
     if (fCamber >= rCamber) rCamber = +(fCamber + 0.3).toFixed(1);
+  }
+
+  if (prior) {
+    if (prior.camberFront) fCamber = Math.max(fCamber + prior.camberFront, -2.5);
+    if (prior.camberRear)  rCamber = Math.max(rCamber + prior.camberRear, -2.5);
   }
   // Toe: max ±0.3°, prefer small front out for agility, rear in for stability
   let fToe = isDrag ? 0.0 : isDrift ? 0.2 : isRally ? 0.0 : -0.1; // slight out for rotation
@@ -950,6 +2558,18 @@ function calcTune(s) {
       {key:"Drag Cd",         value:dragCd.toFixed(2)},
       {key:"Aero Balance",    value:aeroF+aeroR>0?`${Math.round(aeroF/(aeroF+aeroR)*100)}% F / ${Math.round(aeroR/(aeroF+aeroR)*100)}% R`:"N/A"},
     ], tip: isDrag?"Drag tune: minimise front downforce, run max rear for straight-line stability. Cd matters more than balance.":isWangan?"High speed: raise rear downforce first for stability, match front to taste.":"Rear-heavy aero balance (40F/60R) keeps the car planted without inducing understeer. Increase rear if fast corners feel loose." } : null,
+
+    Build: {
+      values: [
+        {key:"Priority",     value: getBuildTips(carClass)},
+        {key:"Car Note",     value: prior ? prior.note : "No specific prior for this car — using physics defaults."},
+        {key:"Stock Gears",  value: `FD${stockFd} [${(stockGears||[]).join(",")}]`},
+        {key:"Tune Source",  value: "Physics-derived + car priors"},
+      ],
+      tip: "Upgrade order: Tires → Brakes → Weight reduction → Power. Tune sliders don't change PI."
+    },
+
+    _priorNote: prior ? prior.note : "",
   };
 }
 
@@ -1260,7 +2880,7 @@ Rules:
 
 // Map flat notes/tips response back onto tune pages
 function mergeEnhancement(tune, enhanced) {
-  const merged = { _summary: enhanced.summary || null };
+  const merged = { _summary: enhanced.summary || null, _priorNote: tune._priorNote || null };
   
   // Apply numeric value changes from AI, clamped to valid ranges
   const changes = enhanced.changes || {};
@@ -1335,16 +2955,17 @@ function formatTuneText(s, pages) {
   TUNE_PAGES.forEach(pg => {
     const d = pages[pg]; if(!d) return;
     out.push(`\n${pg}`);
-    // values only — no notes/tooltips in shared output
     (d.values||[]).forEach(r => out.push(`  ${r.key.padEnd(22)} ${r.value}`));
+    if (d.tip) out.push(`  Tip: ${d.tip}`);
   });
+  if (pages.Build?._priorNote) {
+    out.push(`\n─────────────────────────────`);
+    out.push(`Car Note: ${pages.Build._priorNote}`);
+  }
   out.push(`\n─────────────────────────────`);
   out.push(`Tuned with TuneLab — free FH6 tuning calculator`);
   if(PLAY_STORE) out.push(`Get it: ${PLAY_STORE}`);
   out.push(`Support the dev: ${KOFI_URL}`);
-  // Hidden machine-readable config — invisible in normal reading, but lets
-  // TuneLab reconstruct the exact tune if this text is pasted back in.
-  // Zero-width-joiner wrapped so it doesn't visually clutter Discord/Reddit.
   const cfg = encodeShareConfig(s);
   if (cfg) out.push(`\n<!--TL:${cfg}:LT-->`);
   return out.join("\n");
@@ -1998,17 +3619,15 @@ function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, uni
   const recalc = useCallback((bal, agg) => {
     const newTune = clampTunePages(calcTune({...appState, feelBalance:bal, feelAggression:agg}));
     setTunePages(prev => {
-      const merged = { _summary: prev._summary || newTune._summary };
+      const merged = { _summary: prev._summary || newTune._summary, _priorNote: prev._priorNote || newTune._priorNote };
       Object.keys(newTune).forEach(pg => {
-        if(pg === '_summary') return;
+        if(pg.startsWith('_')) return;
         merged[pg] = {
           ...newTune[pg],
-          // Preserve AI notes on each value row
           values: (newTune[pg]?.values||[]).map((row, i) => ({
             ...row,
             note: prev[pg]?.values?.[i]?.note || row.note,
           })),
-          // Preserve AI tip if present
           tip: prev[pg]?.tip || newTune[pg]?.tip,
         };
       });
@@ -2362,9 +3981,29 @@ IMPORTANT — do NOT change these settings: ${lockList.join(", ")}.` : "";
               {tunePages._summary}
             </div>
           </div>
+         )}
+ 
+        {!aiEnhancing&&tunePages._priorNote&&(
+          <div style={{
+            background:`linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)`,
+            border:`1px solid ${C.border}`,
+            borderLeft:`2px solid ${C.amber}`,
+            borderRadius:10,
+            padding:"10px 14px",
+            marginBottom:12,
+            display:"flex",
+            alignItems:"flex-start",
+            gap:8
+          }}>
+            <Car size={13} color={C.amber} style={{marginTop:1,flexShrink:0}} />
+            <div>
+              <div style={{fontFamily:C.fMono,fontSize:8,color:C.amber,letterSpacing:"0.2em",marginBottom:4}}>CAR PRIOR</div>
+              <div style={{fontFamily:C.fBody,fontSize:11,fontWeight:300,color:C.ice2,lineHeight:1.6}}>{tunePages._priorNote}</div>
+            </div>
+          </div>
         )}
 
-                {data ? (
+        {data ? (
           <>
             <div style={{
               ...S.card,
@@ -3003,9 +4642,10 @@ function InputScreen({ appState, setAppState, onGenerate }) {
         c.model.toLowerCase().includes(possibleModel.toLowerCase())
       )
       if (match) {
-        setAppState(prev => ({ ...prev, make: match.make, model: match.model, year: String(match.year || ""), pi: match.pi || 500, driveType: match.drive || "RWD" }))
+        setAppState(prev => ({ ...prev, make: match.make, model: match.model, year: String(match.year || ""), pi: match.pi || 500, driveType: match.drive || "RWD", carClass: match.cls || "N/A", stockFd: match.fd || 3.5, stockGears: match.gears || [3.5, 2.5, 1.8, 1.4, 1.1, 0.9] }))
         setMakeQuery(match.make)
         setModelQuery(match.model)
+        if (match.weightKg) setWeight(Math.round(match.weightKg * 2.2046))
       }
     }
   }, [carParam, dbCars, setAppState, setMakeQuery, setModelQuery])
@@ -3068,6 +4708,8 @@ function InputScreen({ appState, setAppState, onGenerate }) {
       pi: found ? found.pi : 500,
       driveType: found ? found.drive : "RWD",
       carClass: found ? found.cls : "N/A",
+      stockFd: found ? found.fd : 3.5,
+      stockGears: found && found.gears ? found.gears : [3.5, 2.5, 1.8, 1.4, 1.1, 0.9],
     }))
     if (found) {
       setWeight(found.weightKg ? Math.round(found.weightKg * 2.2046) : 1500)
@@ -3112,8 +4754,8 @@ function InputScreen({ appState, setAppState, onGenerate }) {
       dragDist,
       feelBalance,
       feelAggression,
-      stockFd: 3.5,
-      stockGears: [3.5, 2.5, 1.8, 1.4, 1.1, 0.9],
+      stockFd: found ? found.fd : 3.5,
+      stockGears: found && found.gears ? found.gears : [3.5, 2.5, 1.8, 1.4, 1.1, 0.9],
       includeGearing: true,
     }
     setAppState(finalState)

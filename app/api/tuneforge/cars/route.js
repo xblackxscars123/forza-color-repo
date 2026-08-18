@@ -18,6 +18,8 @@ export async function GET() {
         cls: car.cls,
         weight: car.weight,
         weightKg: car.weight,
+        fd: car.fd,
+        gears: car.gears,
         frontPct: null,
         horsepower: null,
         engine: null,
