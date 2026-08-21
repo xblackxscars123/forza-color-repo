@@ -11,11 +11,13 @@ function seededRandom(seed: number): number {
 }
 
 function getCacheKey(
-  color1: { h: number; s: number; b: number },
-  color2?: { h: number; s: number; b: number } | null,
+  color1: { h: number; s: number; b: number } | null | undefined,
+  color2?: { h: number; s: number; b: number } | null | undefined,
   colorType?: string
 ): string {
-  const c1 = `${color1.h.toFixed(3)}_${color1.s.toFixed(3)}_${color1.b.toFixed(3)}`
+  const c1 = color1
+    ? `${color1.h.toFixed(3)}_${color1.s.toFixed(3)}_${color1.b.toFixed(3)}`
+    : 'none'
   const c2 = color2
     ? `${color2.h.toFixed(3)}_${color2.s.toFixed(3)}_${color2.b.toFixed(3)}`
     : 'none'
@@ -336,8 +338,8 @@ function drawPearlescentShift(
 }
 
 export function createSwatchDataUrl(
-  color1: { h: number; s: number; b: number },
-  color2?: { h: number; s: number; b: number } | null,
+  color1: { h: number; s: number; b: number } | null | undefined,
+  color2?: { h: number; s: number; b: number } | null | undefined,
   colorType?: string
 ): string {
   const key = getCacheKey(color1, color2, colorType)
