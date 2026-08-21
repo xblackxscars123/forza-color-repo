@@ -15,12 +15,9 @@ function getCacheKey(
   color2?: { h: number; s: number; b: number } | null | undefined,
   colorType?: string
 ): string {
-  const c1 = color1
-    ? `${color1.h.toFixed(3)}_${color1.s.toFixed(3)}_${color1.b.toFixed(3)}`
-    : 'none'
-  const c2 = color2
-    ? `${color2.h.toFixed(3)}_${color2.s.toFixed(3)}_${color2.b.toFixed(3)}`
-    : 'none'
+  const safe = (v: unknown) => (typeof v === 'number' && isFinite(v) ? v.toFixed(3) : '0.000')
+  const c1 = color1 ? `${safe(color1.h)}_${safe(color1.s)}_${safe(color1.b)}` : 'none'
+  const c2 = color2 ? `${safe(color2.h)}_${safe(color2.s)}_${safe(color2.b)}` : 'none'
   const t = colorType || 'none'
   return `${c1}|${c2}|${t}`
 }
@@ -353,8 +350,9 @@ export function createSwatchDataUrl(
   if (!ctx) return ''
 
   const model = getMaterialModel(colorType)
-  const c1 = color1 || { h: 0, s: 0, b: 0 }
-  const c2 = color2 || c1
+  const safe = (v: unknown) => (typeof v === 'number' && isFinite(v) ? v : 0)
+  const c1 = color1 ? { h: safe(color1.h), s: safe(color1.s), b: safe(color1.b) } : { h: 0, s: 0, b: 0 }
+  const c2 = color2 ? { h: safe(color2.h), s: safe(color2.s), b: safe(color2.b) } : c1
 
   const rgb1 = hsbToRgb(c1.h, c1.s, c1.b)
   const rgb2 = hsbToRgb(c2.h, c2.s, c2.b)
