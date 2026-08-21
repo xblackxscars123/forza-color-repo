@@ -16823,42 +16823,6 @@
   },
   {
     "make": "Alpina",
-    "colorName": "Frozen Pure Grey Metallic (C5A)",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0,
-      "s": 0,
-      "b": 0.5
-    },
-    "color2": {
-      "h": 0.12,
-      "s": 0.1,
-      "b": 0.6
-    },
-    "comment": "BMW INDIVIDUAL MANUFAKTUR"
-  },
-  {
-    "make": "Alpina",
-    "colorName": "Frozen Tanzanite Blue Metallic (X1G)",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.6,
-      "s": 0.8,
-      "b": 0.7
-    },
-    "color2": {
-      "h": 0.72,
-      "s": 0.98,
-      "b": 0.78
-    },
-    "comment": "BMW INDIVIDUAL MANUFAKTUR"
-  },
-  {
-    "make": "Alpina",
     "colorName": "Mineral White Metallic (A96)",
     "colorType": "Metal Flake",
     "model": "",
@@ -31230,29 +31194,6 @@
   },
   {
     "make": "BMW",
-    "colorName": "BMW Frozen Portimao Blue",
-    "colorType": "Special",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.615,
-      "s": 0.75,
-      "b": 0.33
-    },
-    "color2": {
-      "h": 0.615,
-      "s": 0.7,
-      "b": 0.23
-    },
-    "original_hsb": {
-      "h": 0.9897,
-      "s": 0.7714,
-      "b": 0.8235
-    },
-    "original_hex": "#152954"
-  },
-  {
-    "make": "BMW",
     "colorName": "BMW M Black Caliper",
     "colorType": "Brake Caliper",
     "model": "",
@@ -31409,24 +31350,6 @@
       "b": 0.8431
     },
     "original_hex": "#112139"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW i Frozen Blue",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.56,
-      "s": 0.84,
-      "b": 0.63
-    },
-    "color2": {
-      "h": 0.68,
-      "s": 1,
-      "b": 0.715
-    },
-    "original_hex": "#1A72A1"
   },
   {
     "make": "BMW",
@@ -33232,434 +33155,6 @@
       "b": 0.005
     },
     "original_hex": "#010101"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Arctic Grey",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.17,
-      "b": 0.35
-    },
-    "color2": {
-      "h": 0.69,
-      "s": 0.15,
-      "b": 0.16
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Barcelona Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.59,
-      "s": 0.71,
-      "b": 0.435
-    },
-    "color2": {
-      "h": 0.71,
-      "s": 0.88,
-      "b": 0.54
-    },
-    "original_hex": "#20446f"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Brands Hatch Grey Metallic",
-    "colorType": "Two-Tone Semigloss",
-    "model": "BMW M3",
-    "year": null,
-    "color1": {
-      "h": 0.605,
-      "s": 0.17,
-      "b": 0.37
-    },
-    "color2": {
-      "h": 0.725,
-      "s": 0.285,
-      "b": 0.485
-    },
-    "original_hex": "#4e545e"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Brilliant White (X16)",
-    "colorType": "Matte",
-    "model": "M4",
-    "year": 2025,
-    "color1": {
-      "h": 0,
-      "s": 0,
-      "b": 0.89
-    },
-    "color2": {
-      "h": 0,
-      "s": 0,
-      "b": 0.96
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Bronze",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.07,
-      "s": 0.22,
-      "b": 0.45
-    },
-    "color2": {
-      "h": 0.06,
-      "s": 0.17,
-      "b": 0.19
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Bronze Metallic (X11)",
-    "colorType": "Two Tone Matte",
-    "model": "X Series",
-    "year": 2020,
-    "color1": {
-      "h": 0.09,
-      "s": 0.25,
-      "b": 0.35
-    },
-    "color2": {
-      "h": 0.09,
-      "s": 0.26,
-      "b": 0.33
-    },
-    "comment": "BMW INDIVIDUAL MANUFAKTUR Basic: Sepang Bronze metallic"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Cashmere Silver",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.075,
-      "s": 0.155,
-      "b": 0.225
-    },
-    "color2": {
-      "h": 0.195,
-      "s": 0.27,
-      "b": 0.355
-    },
-    "original_hex": "#3A3531"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Cashmere Silver Metallic (P63) BMW INDIVIDUAL MANUFAKTUR Basic: Cashmere Silver metallic",
-    "colorType": "Normal",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0,
-      "s": 0.1,
-      "b": 0.7
-    },
-    "color2": {
-      "h": 0,
-      "s": 0,
-      "b": 0.3
-    },
-    "comment": "Frozen Cashmere Silver Metallic (P63) BMW INDIVIDUAL MANUFAKTUR Basic: Cashmere Silver metallic",
-    "original_hsb": {
-      "h": 0,
-      "s": 0,
-      "b": 0.3
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Dark Blue II",
-    "colorType": "Gloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.595,
-      "s": 0.495,
-      "b": 0.34
-    },
-    "color2": {
-      "h": 0.595,
-      "s": 0.495,
-      "b": 0.34
-    },
-    "original_hex": "#2C3E57"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Dark Grey",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.125,
-      "b": 0.435
-    },
-    "color2": {
-      "h": 0.69,
-      "s": 0.24,
-      "b": 0.54
-    },
-    "original_hex": "#61696F"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Dark Red",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.04,
-      "s": 0.95,
-      "b": 0.7
-    },
-    "color2": {
-      "h": 0,
-      "s": 0.9,
-      "b": 0.61
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Deep Grey Metallic (X1F)",
-    "colorType": "Matte",
-    "model": "M5",
-    "year": 2025,
-    "color1": {
-      "h": 0.55,
-      "s": 0.02,
-      "b": 0.28
-    },
-    "color2": {
-      "h": 0.55,
-      "s": 0.02,
-      "b": 0.35
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Grey Metallic",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.61,
-      "s": 0.06,
-      "b": 0.94
-    },
-    "color2": {
-      "h": 0.61,
-      "s": 0.11,
-      "b": 0.86
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Grey Metallic (U83)",
-    "colorType": "Two Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.06,
-      "b": 0.45
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.07,
-      "b": 0.39
-    },
-    "comment": "BMW INDIVIDUAL MANUFAKTUR Basic: Space Grey metallic"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Macao Blue",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.62,
-      "s": 0.39,
-      "b": 0.52
-    },
-    "color2": {
-      "h": 0.63,
-      "s": 0.35,
-      "b": 0.29
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Marina Bay Blue",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.575,
-      "s": 0.985,
-      "b": 0.51
-    },
-    "color2": {
-      "h": 0.695,
-      "s": 1,
-      "b": 0.61
-    },
-    "original_hex": "#024782"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Marina Bay Blue Metallic (P5T)",
-    "colorType": "Two Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.65,
-      "s": 0.38,
-      "b": 0.32
-    },
-    "color2": {
-      "h": 0.65,
-      "s": 0.42,
-      "b": 0.27
-    },
-    "comment": "BMW INDIVIDUAL MANUFAKTUR BMW INDIVIDUAL MANUFAKTUR July 2014"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Orange (P7Z)",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.08,
-      "s": 0.9,
-      "b": 0.85
-    },
-    "color2": {
-      "h": 0.2,
-      "s": 1,
-      "b": 0.915
-    },
-    "comment": "BMW INDIVIDUAL MANUFAKTUR BMW INDIVIDUAL MANUFAKTUR Color in 2023- 2024"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Orange Metallic (X31)",
-    "colorType": "Matte",
-    "model": "M3",
-    "year": 2025,
-    "color1": {
-      "h": 0.08,
-      "s": 0.95,
-      "b": 0.88
-    },
-    "color2": {
-      "h": 0.08,
-      "s": 0.9,
-      "b": 0.95
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Portimao Blue (X1E)",
-    "colorType": "Two-Tone Matte",
-    "model": "X Series",
-    "year": 2020,
-    "color1": {
-      "h": 0.57,
-      "s": 0.99,
-      "b": 0.5
-    },
-    "color2": {
-      "h": 0.58,
-      "s": 1,
-      "b": 0.44
-    },
-    "comment": "2023 BMW Color Lineup From BMW INDIVIDUAL VISUALIZER"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Tampa Bay Green Metallic (P9B)",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.25,
-      "s": 0.41,
-      "b": 0.58
-    },
-    "color2": {
-      "h": 0.25,
-      "s": 0.38,
-      "b": 0.54
-    },
-    "comment": "BMW INDIVIDUAL MANUFAKTUR BMW INDIVIDUAL MANUFAKTUR Color in 2023"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Tanzanite Blue Metallic",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.63,
-      "s": 0.675,
-      "b": 0.28
-    },
-    "color2": {
-      "h": 0.75,
-      "s": 0.845,
-      "b": 0.4
-    },
-    "original_hex": "#172247"
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Tanzanite Blue Metallic (X3E)",
-    "colorType": "Matte",
-    "model": "M3",
-    "year": 2025,
-    "color1": {
-      "h": 0.62,
-      "s": 0.85,
-      "b": 0.42
-    },
-    "color2": {
-      "h": 0.62,
-      "s": 0.8,
-      "b": 0.55
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Tulum Blue",
-    "colorType": "Two-Tone Semigloss",
-    "model": "BMW M3",
-    "year": null,
-    "color1": {
-      "h": 0.52,
-      "s": 0.71,
-      "b": 0.66
-    },
-    "color2": {
-      "h": 0.64,
-      "s": 0.88,
-      "b": 0.745
-    },
-    "original_hex": "#3199A8"
   },
   {
     "make": "BMW",
@@ -83317,23 +82812,6 @@
   },
   {
     "make": "Ford",
-    "colorName": "Frozen White",
-    "colorType": "Normal",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.17,
-      "s": 0.01,
-      "b": 0.95
-    },
-    "color2": {
-      "h": 0.17,
-      "s": 0.01,
-      "b": 0.95
-    }
-  },
-  {
-    "make": "Ford",
     "colorName": "Galleon Green",
     "colorType": "Normal",
     "model": "",
@@ -107092,23 +106570,6 @@
   },
   {
     "make": "Forza",
-    "colorName": "BMW BMW i Frozen Blue Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.58,
-      "s": 0.7,
-      "b": 0.94
-    },
-    "color2": {
-      "h": 0.58,
-      "s": 0.7,
-      "b": 0.94
-    }
-  },
-  {
-    "make": "Forza",
     "colorName": "BMW Bahama Beige Metallic Metal Flake",
     "colorType": "Body",
     "model": "Body",
@@ -108567,295 +108028,6 @@
       "h": 0,
       "s": 0.86,
       "b": 0.32
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Arctic Grey Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.17,
-      "b": 0.35
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.17,
-      "b": 0.35
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Brands Hatch Grey Metallic Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.59,
-      "s": 0.11,
-      "b": 0.68
-    },
-    "color2": {
-      "h": 0.59,
-      "s": 0.11,
-      "b": 0.68
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Bronze Metallic (X11) Two Tone Matte",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.09,
-      "s": 0.25,
-      "b": 0.35
-    },
-    "color2": {
-      "h": 0.09,
-      "s": 0.25,
-      "b": 0.35
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Bronze Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.07,
-      "s": 0.22,
-      "b": 0.45
-    },
-    "color2": {
-      "h": 0.07,
-      "s": 0.22,
-      "b": 0.45
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Cashmere Silver Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.08,
-      "s": 0.1,
-      "b": 0.66
-    },
-    "color2": {
-      "h": 0.08,
-      "s": 0.1,
-      "b": 0.66
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Dark Blue II Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.65,
-      "s": 0.78,
-      "b": 0.55
-    },
-    "color2": {
-      "h": 0.65,
-      "s": 0.78,
-      "b": 0.55
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Dark Grey Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.62,
-      "s": 0.05,
-      "b": 0.55
-    },
-    "color2": {
-      "h": 0.62,
-      "s": 0.05,
-      "b": 0.55
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Dark Red Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.04,
-      "s": 0.95,
-      "b": 0.7
-    },
-    "color2": {
-      "h": 0.04,
-      "s": 0.95,
-      "b": 0.7
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Grey Metallic (U83) Two Tone Matte",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.06,
-      "b": 0.45
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.06,
-      "b": 0.45
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Grey Metallic Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.61,
-      "s": 0.06,
-      "b": 0.94
-    },
-    "color2": {
-      "h": 0.61,
-      "s": 0.06,
-      "b": 0.94
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Macao Blue Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.62,
-      "s": 0.39,
-      "b": 0.52
-    },
-    "color2": {
-      "h": 0.62,
-      "s": 0.39,
-      "b": 0.52
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Marina Bay Blue Metallic (P5T) Two Tone Matte",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.65,
-      "s": 0.38,
-      "b": 0.32
-    },
-    "color2": {
-      "h": 0.65,
-      "s": 0.38,
-      "b": 0.32
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Marina Bay Blue Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.63,
-      "s": 0.42,
-      "b": 0.65
-    },
-    "color2": {
-      "h": 0.63,
-      "s": 0.42,
-      "b": 0.65
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Portimao Blue (X1E) Two-tone matte",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.99,
-      "b": 0.5
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.99,
-      "b": 0.5
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Tampa Bay Green Metallic (P9B) Two-tone Matte",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.25,
-      "s": 0.41,
-      "b": 0.58
-    },
-    "color2": {
-      "h": 0.25,
-      "s": 0.41,
-      "b": 0.58
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Tanzanite Blue Metallic Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.66,
-      "s": 0.5,
-      "b": 0.78
-    },
-    "color2": {
-      "h": 0.66,
-      "s": 0.5,
-      "b": 0.78
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "BMW Frozen Tulum Blue Two-Tone Semigloss",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.53,
-      "s": 1,
-      "b": 0.35
-    },
-    "color2": {
-      "h": 0.53,
-      "s": 1,
-      "b": 0.35
     }
   },
   {
@@ -142442,23 +141614,6 @@
       "h": 0.54,
       "s": 0.5,
       "b": 0.75
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "Ford Frozen White Normal",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.17,
-      "s": 0.01,
-      "b": 0.95
-    },
-    "color2": {
-      "h": 0.17,
-      "s": 0.01,
-      "b": 0.95
     }
   },
   {
@@ -202815,40 +201970,6 @@
   },
   {
     "make": "Forza",
-    "colorName": "Porsche Frozen Berry Metallic Metal Flake",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.98,
-      "s": 0.17,
-      "b": 0.76
-    },
-    "color2": {
-      "h": 0.98,
-      "s": 0.17,
-      "b": 0.76
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "Porsche Frozen Blue Metallic Metal Flake",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.56,
-      "s": 0.32,
-      "b": 0.89
-    },
-    "color2": {
-      "h": 0.56,
-      "s": 0.32,
-      "b": 0.89
-    }
-  },
-  {
-    "make": "Forza",
     "colorName": "Porsche GT-Silber Metallic Metal Flake",
     "colorType": "Body",
     "model": "Body",
@@ -217656,23 +216777,6 @@
   },
   {
     "make": "Forza",
-    "colorName": "Toyota Frozen Blue Metallic Metal Flake",
-    "colorType": "Body",
-    "model": "Body",
-    "year": null,
-    "color1": {
-      "h": 0.56,
-      "s": 0.32,
-      "b": 0.36
-    },
-    "color2": {
-      "h": 0.56,
-      "s": 0.32,
-      "b": 0.36
-    }
-  },
-  {
-    "make": "Forza",
     "colorName": "Toyota Galactic Aqua Mica Metal Flake",
     "colorType": "Body",
     "model": "Body",
@@ -228138,23 +227242,6 @@
   },
   {
     "make": "Forza",
-    "colorName": "my own custom paints Frozen Berry Metal Flake",
-    "colorType": "Aftermarket",
-    "model": "Aftermarket",
-    "year": null,
-    "color1": {
-      "h": 0.51,
-      "s": 0.23,
-      "b": 1
-    },
-    "color2": {
-      "h": 0.5,
-      "s": 0.18,
-      "b": 1
-    }
-  },
-  {
-    "make": "Forza",
     "colorName": "my own custom paints Hulk Green Simgloss matte",
     "colorType": "Aftermarket",
     "model": "Aftermarket",
@@ -228202,23 +227289,6 @@
       "h": 0.13,
       "s": 0.68,
       "b": 0.57
-    }
-  },
-  {
-    "make": "Forza",
-    "colorName": "my own custom paints Porsche Frozen Berry Metallic Metal Flake",
-    "colorType": "Aftermarket",
-    "model": "Aftermarket",
-    "year": null,
-    "color1": {
-      "h": 0.05,
-      "s": 0.06,
-      "b": 0.67
-    },
-    "color2": {
-      "h": 0.82,
-      "s": 0.1,
-      "b": 0.79
     }
   },
   {
@@ -291900,28 +290970,6 @@
   },
   {
     "make": "McLaren",
-    "colorName": "Frozen Diamond Silver",
-    "colorType": "Metal Flake",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0,
-      "s": 0.02,
-      "b": 0.93
-    },
-    "color2": {
-      "h": 0.6,
-      "s": 0.17,
-      "b": 0.88
-    },
-    "original_hsb": {
-      "h": 0,
-      "s": 0.02,
-      "b": 0.93
-    }
-  },
-  {
-    "make": "McLaren",
     "colorName": "Fusion Green Pearl 3",
     "colorType": "Metal Flake",
     "model": "",
@@ -308310,24 +307358,6 @@
       "b": 0.3
     },
     "comment": "Gray (M)"
-  },
-  {
-    "make": "Nissan",
-    "colorName": "Frozen Vanilla Pearl (HAK) ROOX",
-    "colorType": "Normal",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0,
-      "s": 0.03,
-      "b": 0.04
-    },
-    "color2": {
-      "h": 0,
-      "s": 0,
-      "b": 0.3
-    },
-    "comment": "Frozen Vanilla Pearl (HAK) ROOX"
   },
   {
     "make": "Nissan",
@@ -326427,40 +325457,6 @@
   },
   {
     "make": "Porsche",
-    "colorName": "Frozen Berry Metallic",
-    "colorType": "Matte",
-    "model": "Taycan",
-    "year": 2025,
-    "color1": {
-      "h": 0.95,
-      "s": 0.42,
-      "b": 0.45
-    },
-    "color2": {
-      "h": 0.95,
-      "s": 0.38,
-      "b": 0.55
-    }
-  },
-  {
-    "make": "Porsche",
-    "colorName": "Frozen Blue Metallic",
-    "colorType": "Matte",
-    "model": "Taycan",
-    "year": 2025,
-    "color1": {
-      "h": 0.58,
-      "s": 0.65,
-      "b": 0.58
-    },
-    "color2": {
-      "h": 0.58,
-      "s": 0.58,
-      "b": 0.72
-    }
-  },
-  {
-    "make": "Porsche",
     "colorName": "GT Silver",
     "colorType": "Metal Flake",
     "model": "Porsche 911 GT2",
@@ -331416,42 +330412,6 @@
       "h": 0.6,
       "s": 0.8,
       "b": 0.6
-    },
-    "source": "Internet Deep Dive Pt 2"
-  },
-  {
-    "make": "Rare Colors",
-    "model": "BMW",
-    "year": "Special",
-    "colorName": "Frozen Marina Bay Blue (BMW)",
-    "colorType": "Matte",
-    "color1": {
-      "h": 0.62,
-      "s": 0.9,
-      "b": 0.5
-    },
-    "color2": {
-      "h": 0.62,
-      "s": 0.9,
-      "b": 0.4
-    },
-    "source": "Internet Deep Dive Pt 2"
-  },
-  {
-    "make": "Rare Colors",
-    "model": "BMW",
-    "year": "Special",
-    "colorName": "Frozen Portimao Blue (BMW)",
-    "colorType": "Matte",
-    "color1": {
-      "h": 0.6,
-      "s": 0.8,
-      "b": 0.6
-    },
-    "color2": {
-      "h": 0.6,
-      "s": 0.8,
-      "b": 0.5
     },
     "source": "Internet Deep Dive Pt 2"
   },
@@ -375658,23 +374618,6 @@
   },
   {
     "make": "Toyota",
-    "colorName": "Frozen Blue Metallic",
-    "colorType": "Metal Flake",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.56,
-      "s": 0.32,
-      "b": 0.36
-    },
-    "color2": {
-      "h": 0.55,
-      "s": 0.27,
-      "b": 0.72
-    }
-  },
-  {
-    "make": "Toyota",
     "colorName": "Galactic Aqua Mica",
     "colorType": "Metal Flake",
     "model": "",
@@ -404952,222 +403895,6 @@
       "b": 0.425
     },
     "original_hex": "#6d010e"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Black",
-    "colorType": "Normal",
-    "model": "U91",
-    "year": null,
-    "color1": {
-      "h": 0.54,
-      "s": 0.095,
-      "b": 0.165
-    },
-    "color2": {
-      "h": 0.54,
-      "s": 0.095,
-      "b": 0.165
-    },
-    "original_hex": "#26292A"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Bluestone",
-    "colorType": "Normal",
-    "model": "WX1D / X1D",
-    "year": null,
-    "color1": {
-      "h": 0.54,
-      "s": 0.16,
-      "b": 0.51
-    },
-    "color2": {
-      "h": 0.54,
-      "s": 0.16,
-      "b": 0.51
-    },
-    "original_hex": "#6d7d82"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Dark Brown",
-    "colorType": "Normal",
-    "model": "P6A",
-    "year": null,
-    "color1": {
-      "h": 0.06,
-      "s": 0.105,
-      "b": 0.305
-    },
-    "color2": {
-      "h": 0.06,
-      "s": 0.105,
-      "b": 0.305
-    },
-    "original_hex": "#4E4946"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Dark Silver",
-    "colorType": "Normal",
-    "model": "P67",
-    "year": null,
-    "color1": {
-      "h": 0.25,
-      "s": 0.025,
-      "b": 0.665
-    },
-    "color2": {
-      "h": 0.25,
-      "s": 0.025,
-      "b": 0.665
-    },
-    "original_hex": "#A7A9A5"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Deep Gray",
-    "colorType": "Normal",
-    "model": "P7X",
-    "year": null,
-    "color1": {
-      "h": 0.03,
-      "s": 0.09,
-      "b": 0.26
-    },
-    "color2": {
-      "h": 0.03,
-      "s": 0.09,
-      "b": 0.26
-    },
-    "original_hex": "#423d3c"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Grey",
-    "colorType": "Normal",
-    "model": "U83",
-    "year": null,
-    "color1": {
-      "h": 0.5,
-      "s": 0.04,
-      "b": 0.575
-    },
-    "color2": {
-      "h": 0.5,
-      "s": 0.04,
-      "b": 0.575
-    },
-    "original_hex": "#8C9292"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Grey II",
-    "colorType": "Normal",
-    "model": "C37",
-    "year": null,
-    "color1": {
-      "h": 0.625,
-      "s": 0.12,
-      "b": 0.52
-    },
-    "color2": {
-      "h": 0.625,
-      "s": 0.12,
-      "b": 0.52
-    },
-    "original_hex": "#757985"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Pure Gray",
-    "colorType": "Normal",
-    "model": "C5A",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.075,
-      "b": 0.355
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.075,
-      "b": 0.355
-    },
-    "original_hex": "#54585b"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Pure Gray II",
-    "colorType": "Normal",
-    "model": "X1F",
-    "year": null,
-    "color1": {
-      "h": 0.53,
-      "s": 0.055,
-      "b": 0.425
-    },
-    "color2": {
-      "h": 0.53,
-      "s": 0.055,
-      "b": 0.425
-    },
-    "original_hex": "#666b6c"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Red",
-    "colorType": "Normal",
-    "model": "P53",
-    "year": null,
-    "color1": {
-      "h": 0.015,
-      "s": 0.72,
-      "b": 0.715
-    },
-    "color2": {
-      "h": 0.015,
-      "s": 0.72,
-      "b": 0.715
-    },
-    "original_hex": "#B64033"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Red 2",
-    "colorType": "Normal",
-    "model": "P5E",
-    "year": null,
-    "color1": {
-      "h": 0.01,
-      "s": 0.905,
-      "b": 0.675
-    },
-    "color2": {
-      "h": 0.01,
-      "s": 0.905,
-      "b": 0.675
-    },
-    "original_hex": "#ac1910"
-  },
-  {
-    "make": "BMW",
-    "colorName": "BMW Frozen Silver",
-    "colorType": "Normal",
-    "model": "W07",
-    "year": null,
-    "color1": {
-      "h": 0.51,
-      "s": 0.085,
-      "b": 0.805
-    },
-    "color2": {
-      "h": 0.51,
-      "s": 0.085,
-      "b": 0.805
-    },
-    "original_hex": "#BCCCCD"
   },
   {
     "make": "BMW",
@@ -448836,24 +447563,6 @@
       "b": 0.41
     },
     "original_hex": "#1D3E68"
-  },
-  {
-    "make": "Ford",
-    "colorName": "Ford Europe Frozen White",
-    "colorType": "Normal",
-    "model": "7VTAWWA",
-    "year": null,
-    "color1": {
-      "h": 0.49,
-      "s": 0.055,
-      "b": 0.975
-    },
-    "color2": {
-      "h": 0.49,
-      "s": 0.055,
-      "b": 0.975
-    },
-    "original_hex": "#EAF8F7"
   },
   {
     "make": "Ford",
@@ -528795,42 +527504,6 @@
   },
   {
     "make": "Porsche",
-    "colorName": "Porsche Frozen Berry",
-    "colorType": "Normal",
-    "model": "M4T",
-    "year": null,
-    "color1": {
-      "h": 0.92,
-      "s": 0.155,
-      "b": 0.385
-    },
-    "color2": {
-      "h": 0.92,
-      "s": 0.155,
-      "b": 0.385
-    },
-    "original_hex": "#62535a"
-  },
-  {
-    "make": "Porsche",
-    "colorName": "Porsche Frozen Blue",
-    "colorType": "Normal",
-    "model": "K5J",
-    "year": null,
-    "color1": {
-      "h": 0.565,
-      "s": 0.395,
-      "b": 0.845
-    },
-    "color2": {
-      "h": 0.565,
-      "s": 0.395,
-      "b": 0.845
-    },
-    "original_hex": "#83B7D8"
-  },
-  {
-    "make": "Porsche",
     "colorName": "Porsche Gabun Grau",
     "colorType": "Normal",
     "model": "Y7A",
@@ -552375,24 +551048,6 @@
   },
   {
     "make": "Toyota",
-    "colorName": "Toyota Frozen Blue",
-    "colorType": "Normal",
-    "model": "8W8",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.255,
-      "b": 0.795
-    },
-    "color2": {
-      "h": 0.55,
-      "s": 0.255,
-      "b": 0.795
-    },
-    "original_hex": "#97BBCB"
-  },
-  {
-    "make": "Toyota",
     "colorName": "Toyota Galaxy Blue",
     "colorType": "Normal",
     "model": "8M2",
@@ -571373,24 +570028,6 @@
   },
   {
     "make": "Custom Paints",
-    "colorName": "Frozen Berry",
-    "colorType": "Metal Flake",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.51,
-      "s": 0.23,
-      "b": 1
-    },
-    "color2": {
-      "h": 0.5,
-      "s": 0.18,
-      "b": 1
-    },
-    "comment": ""
-  },
-  {
-    "make": "Custom Paints",
     "colorName": "Deep Sea",
     "colorType": "Metal Flake",
     "model": "",
@@ -571532,24 +570169,6 @@
       "b": 1
     },
     "comment": ""
-  },
-  {
-    "make": "Custom Paints",
-    "colorName": "Porsche Frozen Berry Metallic",
-    "colorType": "Metal Flake",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.05,
-      "s": 0.06,
-      "b": 0.67
-    },
-    "color2": {
-      "h": 0.82,
-      "s": 0.1,
-      "b": 0.79
-    },
-    "comment": "Individual Paint from Porsche"
   },
   {
     "make": "Custom Paints",
@@ -574672,23 +573291,6 @@
       "h": 0.45,
       "s": 0.745,
       "b": 0.69
-    }
-  },
-  {
-    "make": "BMW",
-    "colorName": "Frozen Deep Green Metallic",
-    "colorType": "Two-Tone Semigloss",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.225,
-      "s": 0.36,
-      "b": 0.575
-    },
-    "color2": {
-      "h": 0.385,
-      "s": 0.415,
-      "b": 0.35
     }
   },
   {
@@ -592930,6 +591532,5463 @@
       "h": 0,
       "s": 0,
       "b": 0.78
+    }
+  },
+  {
+    "make": "AC Cars",
+    "colorName": "AC Cars Frost Grey Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.02,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.03,
+      "b": 0.99
+    }
+  },
+  {
+    "make": "Alpina",
+    "colorName": "Alpina Frost Black Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.02,
+      "b": 0.96
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.02,
+      "b": 1
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frost Orange Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.01,
+      "s": 0.03,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.01,
+      "b": 1
+    }
+  },
+  {
+    "make": "Brabham",
+    "colorName": "Brabham Frost Graphite Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.03,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.03,
+      "b": 1
+    }
+  },
+  {
+    "make": "Caterham",
+    "colorName": "Caterham Frost Arctic Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.03,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.02,
+      "b": 1
+    }
+  },
+  {
+    "make": "Cupra",
+    "colorName": "Cupra Frost Grey Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.01,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.02,
+      "b": 1
+    }
+  },
+  {
+    "make": "Ferrari",
+    "colorName": "Ferrari Frost Black Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.03,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.02,
+      "b": 1
+    }
+  },
+  {
+    "make": "Hennessey",
+    "colorName": "Hennessey Frost Orange Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.03,
+      "b": 0.96
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.02,
+      "b": 1
+    }
+  },
+  {
+    "make": "Jaguar",
+    "colorName": "Jaguar Frost Graphite Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.02,
+      "b": 0.96
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.01,
+      "b": 0.99
+    }
+  },
+  {
+    "make": "Lamborghini",
+    "colorName": "Lamborghini Frost Arctic Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.02,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.01,
+      "b": 1
+    }
+  },
+  {
+    "make": "Lotus",
+    "colorName": "Lotus Frost Grey Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.02,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.03,
+      "b": 1
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frost Black Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.01,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.01,
+      "b": 1
+    }
+  },
+  {
+    "make": "Mitsubishi",
+    "colorName": "Mitsubishi Frost Orange Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.02,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.01,
+      "b": 0.99
+    }
+  },
+  {
+    "make": "Peugeot",
+    "colorName": "Peugeot Frost Graphite Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.01,
+      "s": 0.03,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.01,
+      "b": 1
+    }
+  },
+  {
+    "make": "Pontiac",
+    "colorName": "Pontiac Frost Arctic Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.01,
+      "s": 0.02,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.03,
+      "b": 0.99
+    }
+  },
+  {
+    "make": "Rimac",
+    "colorName": "Rimac Frost Grey Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.01,
+      "b": 0.96
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.01,
+      "b": 1
+    }
+  },
+  {
+    "make": "Suzuki",
+    "colorName": "Suzuki Frost Black Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.01,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.02,
+      "b": 1
+    }
+  },
+  {
+    "make": "Zenvo",
+    "colorName": "Zenvo Frost Orange Red",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.03,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.03,
+      "b": 1
+    }
+  },
+  {
+    "make": "AC Schnitzer",
+    "colorName": "AC Schnitzer Frost Graphite Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.11,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Alpine",
+    "colorName": "Alpine Frost Arctic Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.07,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.1,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "BAC",
+    "colorName": "BAC Frost Grey Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.06,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.1,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Bugatti",
+    "colorName": "Bugatti Frost Black Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.06,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.11,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Chevrolet",
+    "colorName": "Chevrolet Frost Orange Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.07,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.11,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Dacia",
+    "colorName": "Dacia Frost Graphite Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.05,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.12,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Fiat",
+    "colorName": "Fiat Frost Arctic Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.07,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.1,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Honda",
+    "colorName": "Honda Frost Grey Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.05,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.12,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Jeep",
+    "colorName": "Jeep Frost Black Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.05,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.12,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Lancia",
+    "colorName": "Lancia Frost Orange Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.11,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Maserati",
+    "colorName": "Maserati Frost Graphite Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.05,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.12,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Mercedes-AMG",
+    "colorName": "Mercedes-AMG Frost Arctic Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.07,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.1,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Nissan",
+    "colorName": "Nissan Frost Grey Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.05,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.12,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Plymouth",
+    "colorName": "Plymouth Frost Black Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.12,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Porsche",
+    "colorName": "Porsche Frost Orange Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.05,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.1,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Rolls-Royce",
+    "colorName": "Rolls-Royce Frost Graphite Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.05,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.11,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Toyota",
+    "colorName": "Toyota Frost Arctic Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.07,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.1,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Zundapp",
+    "colorName": "Zundapp Frost Grey Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.07,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.1,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Acura",
+    "colorName": "Acura Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.11,
+      "b": 0.17
+    },
+    "color2": {
+      "h": 0.55,
+      "s": 0.06,
+      "b": 0.31
+    }
+  },
+  {
+    "make": "Ariel",
+    "colorName": "Ariel Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.09,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.04,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Bentley",
+    "colorName": "Bentley Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.09,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.55,
+      "s": 0.06,
+      "b": 0.31
+    }
+  },
+  {
+    "make": "Buick",
+    "colorName": "Buick Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.11,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.05,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "Chrysler",
+    "colorName": "Chrysler Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.09,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.55,
+      "s": 0.05,
+      "b": 0.31
+    }
+  },
+  {
+    "make": "Datsun",
+    "colorName": "Datsun Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.09,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.53,
+      "s": 0.04,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Ford",
+    "colorName": "Ford Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.1,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.04,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Hyundai",
+    "colorName": "Hyundai Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.09,
+      "b": 0.16
+    },
+    "color2": {
+      "h": 0.55,
+      "s": 0.06,
+      "b": 0.31
+    }
+  },
+  {
+    "make": "Kia",
+    "colorName": "Kia Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.11,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.55,
+      "s": 0.05,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Land Rover",
+    "colorName": "Land Rover Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.11,
+      "b": 0.16
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.04,
+      "b": 0.31
+    }
+  },
+  {
+    "make": "Mazda",
+    "colorName": "Mazda Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.11,
+      "b": 0.16
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.06,
+      "b": 0.31
+    }
+  },
+  {
+    "make": "MG",
+    "colorName": "MG Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.11,
+      "b": 0.16
+    },
+    "color2": {
+      "h": 0.55,
+      "s": 0.05,
+      "b": 0.31
+    }
+  },
+  {
+    "make": "Opel",
+    "colorName": "Opel Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.09,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.05,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Polaris",
+    "colorName": "Polaris Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.11,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.04,
+      "b": 0.31
+    }
+  },
+  {
+    "make": "RAM",
+    "colorName": "RAM Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.09,
+      "b": 0.17
+    },
+    "color2": {
+      "h": 0.53,
+      "s": 0.04,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Saleen",
+    "colorName": "Saleen Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.09,
+      "b": 0.17
+    },
+    "color2": {
+      "h": 0.53,
+      "s": 0.04,
+      "b": 0.31
+    }
+  },
+  {
+    "make": "Volkswagen",
+    "colorName": "Volkswagen Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.11,
+      "b": 0.16
+    },
+    "color2": {
+      "h": 0.53,
+      "s": 0.04,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Abarth",
+    "colorName": "Abarth Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.39,
+      "b": null
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.26,
+      "b": 0.65
+    }
+  },
+  {
+    "make": "Alfa Romeo",
+    "colorName": "Alfa Romeo Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.38,
+      "b": null
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.27,
+      "b": 0.64
+    }
+  },
+  {
+    "make": "Aston Martin",
+    "colorName": "Aston Martin Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.39,
+      "b": null
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.26,
+      "b": 0.64
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.39,
+      "b": null
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.26,
+      "b": 0.63
+    }
+  },
+  {
+    "make": "Cadillac",
+    "colorName": "Cadillac Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.37,
+      "b": null
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.25,
+      "b": 0.65
+    }
+  },
+  {
+    "make": "Citroen",
+    "colorName": "Citroen Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.37,
+      "b": null
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.26,
+      "b": 0.65
+    }
+  },
+  {
+    "make": "Dodge",
+    "colorName": "Dodge Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.39,
+      "b": null
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.25,
+      "b": 0.63
+    }
+  },
+  {
+    "make": "GMC",
+    "colorName": "GMC Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.39,
+      "b": null
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.25,
+      "b": 0.64
+    }
+  },
+  {
+    "make": "Infiniti",
+    "colorName": "Infiniti Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.39,
+      "b": null
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.26,
+      "b": 0.63
+    }
+  },
+  {
+    "make": "Koenigsegg",
+    "colorName": "Koenigsegg Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.38,
+      "b": null
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.25,
+      "b": 0.64
+    }
+  },
+  {
+    "make": "Lexus",
+    "colorName": "Lexus Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.38,
+      "b": null
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.25,
+      "b": 0.64
+    }
+  },
+  {
+    "make": "McLaren",
+    "colorName": "McLaren Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.39,
+      "b": null
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.26,
+      "b": 0.64
+    }
+  },
+  {
+    "make": "Mini",
+    "colorName": "Mini Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.38,
+      "b": null
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.27,
+      "b": 0.65
+    }
+  },
+  {
+    "make": "Pagani",
+    "colorName": "Pagani Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.39,
+      "b": null
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.25,
+      "b": 0.64
+    }
+  },
+  {
+    "make": "Polestar",
+    "colorName": "Polestar Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.37,
+      "b": null
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.26,
+      "b": 0.65
+    }
+  },
+  {
+    "make": "Renault",
+    "colorName": "Renault Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.39,
+      "b": null
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.25,
+      "b": 0.64
+    }
+  },
+  {
+    "make": "Subaru",
+    "colorName": "Subaru Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.37,
+      "b": null
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.27,
+      "b": 0.65
+    }
+  },
+  {
+    "make": "Volvo",
+    "colorName": "Volvo Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.37,
+      "b": null
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.26,
+      "b": 0.63
+    }
+  },
+  {
+    "make": "AC Cars",
+    "colorName": "AC Cars Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 1,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 1,
+      "b": 0.43
+    }
+  },
+  {
+    "make": "Alpina",
+    "colorName": "Alpina Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.98,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Brabham",
+    "colorName": "Brabham Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.99,
+      "b": 0.49
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.99,
+      "b": 0.44
+    }
+  },
+  {
+    "make": "Caterham",
+    "colorName": "Caterham Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.99,
+      "b": 0.49
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.43
+    }
+  },
+  {
+    "make": "Cupra",
+    "colorName": "Cupra Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.98,
+      "b": 0.49
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.99,
+      "b": 0.44
+    }
+  },
+  {
+    "make": "Ferrari",
+    "colorName": "Ferrari Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.99,
+      "b": 0.49
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.99,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Hennessey",
+    "colorName": "Hennessey Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.99,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Jaguar",
+    "colorName": "Jaguar Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.98,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.99,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Lamborghini",
+    "colorName": "Lamborghini Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.99,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Lotus",
+    "colorName": "Lotus Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 1,
+      "b": 0.49
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.99,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.43
+    }
+  },
+  {
+    "make": "Mitsubishi",
+    "colorName": "Mitsubishi Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.98,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 1,
+      "b": 0.44
+    }
+  },
+  {
+    "make": "Peugeot",
+    "colorName": "Peugeot Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.98,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.99,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Pontiac",
+    "colorName": "Pontiac Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.98,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Rimac",
+    "colorName": "Rimac Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.99,
+      "b": 0.49
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "Suzuki",
+    "colorName": "Suzuki Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 1,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.43
+    }
+  },
+  {
+    "make": "Zenvo",
+    "colorName": "Zenvo Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 1,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 1,
+      "b": 0.45
+    }
+  },
+  {
+    "make": "AC Schnitzer",
+    "colorName": "AC Schnitzer Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.38,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Alpine",
+    "colorName": "Alpine Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.37,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.43,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "BAC",
+    "colorName": "BAC Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.38,
+      "b": 0.33
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.43,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Bugatti",
+    "colorName": "Bugatti Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.37,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.42,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Chevrolet",
+    "colorName": "Chevrolet Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.39,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.43,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Dacia",
+    "colorName": "Dacia Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.38,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.43,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Fiat",
+    "colorName": "Fiat Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.37,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.43,
+      "b": 0.26
+    }
+  },
+  {
+    "make": "Honda",
+    "colorName": "Honda Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.39,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.43,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Jeep",
+    "colorName": "Jeep Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.37,
+      "b": 0.33
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Lancia",
+    "colorName": "Lancia Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.39,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.42,
+      "b": 0.26
+    }
+  },
+  {
+    "make": "Maserati",
+    "colorName": "Maserati Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.39,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.41,
+      "b": 0.26
+    }
+  },
+  {
+    "make": "Mercedes-AMG",
+    "colorName": "Mercedes-AMG Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.38,
+      "b": 0.33
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.41,
+      "b": 0.26
+    }
+  },
+  {
+    "make": "Nissan",
+    "colorName": "Nissan Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.39,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Plymouth",
+    "colorName": "Plymouth Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.37,
+      "b": 0.33
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.41,
+      "b": 0.26
+    }
+  },
+  {
+    "make": "Porsche",
+    "colorName": "Porsche Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.39,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.43,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Rolls-Royce",
+    "colorName": "Rolls-Royce Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.39,
+      "b": 0.33
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.41,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Toyota",
+    "colorName": "Toyota Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.37,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Zundapp",
+    "colorName": "Zundapp Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.38,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.43,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Acura",
+    "colorName": "Acura Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.66,
+      "s": 0.38,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.66,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Ariel",
+    "colorName": "Ariel Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.39,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.42,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Bentley",
+    "colorName": "Bentley Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.66,
+      "s": 0.39,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.43,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Buick",
+    "colorName": "Buick Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.65,
+      "s": 0.39,
+      "b": 0.33
+    },
+    "color2": {
+      "h": 0.66,
+      "s": 0.41,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Chrysler",
+    "colorName": "Chrysler Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.65,
+      "s": 0.39,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.66,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Datsun",
+    "colorName": "Datsun Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.66,
+      "s": 0.38,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.65,
+      "s": 0.41,
+      "b": 0.26
+    }
+  },
+  {
+    "make": "Ford",
+    "colorName": "Ford Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.66,
+      "s": 0.38,
+      "b": 0.33
+    },
+    "color2": {
+      "h": 0.66,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Hyundai",
+    "colorName": "Hyundai Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.65,
+      "s": 0.38,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.43,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Kia",
+    "colorName": "Kia Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.38,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.66,
+      "s": 0.42,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Land Rover",
+    "colorName": "Land Rover Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.65,
+      "s": 0.39,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.65,
+      "s": 0.42,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Mazda",
+    "colorName": "Mazda Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.66,
+      "s": 0.37,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.43,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "MG",
+    "colorName": "MG Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.39,
+      "b": 0.33
+    },
+    "color2": {
+      "h": 0.66,
+      "s": 0.41,
+      "b": 0.26
+    }
+  },
+  {
+    "make": "Opel",
+    "colorName": "Opel Frost Arctic Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.37,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.66,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Polaris",
+    "colorName": "Polaris Frost Grey Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.39,
+      "b": 0.31
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.43,
+      "b": 0.26
+    }
+  },
+  {
+    "make": "RAM",
+    "colorName": "RAM Frost Black Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.66,
+      "s": 0.38,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.65,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Saleen",
+    "colorName": "Saleen Frost Orange Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.66,
+      "s": 0.37,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.41,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Volkswagen",
+    "colorName": "Volkswagen Frost Graphite Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.65,
+      "s": 0.38,
+      "b": 0.33
+    },
+    "color2": {
+      "h": 0.66,
+      "s": 0.41,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Abarth",
+    "colorName": "Abarth Frost Arctic Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.26,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.08,
+      "s": 0.25,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Alfa Romeo",
+    "colorName": "Alfa Romeo Frost Grey Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.1,
+      "s": 0.26,
+      "b": 0.36
+    },
+    "color2": {
+      "h": 0.08,
+      "s": 0.26,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Aston Martin",
+    "colorName": "Aston Martin Frost Black Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.26,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.27,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frost Orange Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.27,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Cadillac",
+    "colorName": "Cadillac Frost Graphite Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.1,
+      "s": 0.24,
+      "b": 0.35
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.26,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Citroen",
+    "colorName": "Citroen Frost Arctic Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.1,
+      "s": 0.26,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.1,
+      "s": 0.27,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Dodge",
+    "colorName": "Dodge Frost Grey Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.26,
+      "b": 0.35
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "GMC",
+    "colorName": "GMC Frost Black Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.2,
+      "b": 0.24
+    }
+  },
+  {
+    "make": "Infiniti",
+    "colorName": "Infiniti Frost Orange Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.1,
+      "s": 0.24,
+      "b": 0.36
+    },
+    "color2": {
+      "h": 0.1,
+      "s": 0.26,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "Koenigsegg",
+    "colorName": "Koenigsegg Frost Graphite Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.25,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.27,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Lexus",
+    "colorName": "Lexus Frost Arctic Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.25,
+      "b": 0.35
+    },
+    "color2": {
+      "h": 0.1,
+      "s": 0.27,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "McLaren",
+    "colorName": "McLaren Frost Grey Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.24,
+      "b": 0.36
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.27,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Mini",
+    "colorName": "Mini Frost Black Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.35
+    },
+    "color2": {
+      "h": 0.1,
+      "s": 0.26,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Pagani",
+    "colorName": "Pagani Frost Orange Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.1,
+      "s": 0.25,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.26,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Polestar",
+    "colorName": "Polestar Frost Graphite Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.24,
+      "b": 0.35
+    },
+    "color2": {
+      "h": 0.08,
+      "s": 0.26,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Renault",
+    "colorName": "Renault Frost Arctic Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.35
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Subaru",
+    "colorName": "Subaru Frost Grey Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.1,
+      "s": 0.24,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.08,
+      "s": 0.26,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "Volvo",
+    "colorName": "Volvo Frost Black Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.26,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.1,
+      "s": 0.27,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "AC Cars",
+    "colorName": "AC Cars Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.05,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.06,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Alpina",
+    "colorName": "Alpina Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.07,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.07,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.06,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Brabham",
+    "colorName": "Brabham Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.07,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.08,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Caterham",
+    "colorName": "Caterham Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.07,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.06,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Cupra",
+    "colorName": "Cupra Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.07,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.08,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Ferrari",
+    "colorName": "Ferrari Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.05,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Hennessey",
+    "colorName": "Hennessey Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.05,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.08,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Jaguar",
+    "colorName": "Jaguar Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.05,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.06,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Lamborghini",
+    "colorName": "Lamborghini Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.07,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.07,
+      "b": 0.4
+    }
+  },
+  {
+    "make": "Lotus",
+    "colorName": "Lotus Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.05,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.08,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.06,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Mitsubishi",
+    "colorName": "Mitsubishi Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.06,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.06,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Peugeot",
+    "colorName": "Peugeot Frost Grey Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.05,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.06,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Pontiac",
+    "colorName": "Pontiac Frost Black Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Rimac",
+    "colorName": "Rimac Frost Orange Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.06,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.07,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Suzuki",
+    "colorName": "Suzuki Frost Graphite Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.05,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Zenvo",
+    "colorName": "Zenvo Frost Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.05,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.07,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "AC Schnitzer",
+    "colorName": "AC Schnitzer Frost Grey Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.06,
+      "s": 0.23,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.05,
+      "s": 0.16,
+      "b": 0.19
+    }
+  },
+  {
+    "make": "Alpine",
+    "colorName": "Alpine Frost Black Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.22,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.16,
+      "b": 0.18
+    }
+  },
+  {
+    "make": "BAC",
+    "colorName": "BAC Frost Orange Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.22,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.17,
+      "b": 0.2
+    }
+  },
+  {
+    "make": "Bugatti",
+    "colorName": "Bugatti Frost Graphite Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.21,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.05,
+      "s": 0.16,
+      "b": 0.18
+    }
+  },
+  {
+    "make": "Chevrolet",
+    "colorName": "Chevrolet Frost Arctic Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.22,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.17,
+      "b": 0.18
+    }
+  },
+  {
+    "make": "Dacia",
+    "colorName": "Dacia Frost Grey Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.21,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.05,
+      "s": 0.17,
+      "b": 0.19
+    }
+  },
+  {
+    "make": "Fiat",
+    "colorName": "Fiat Frost Black Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.23,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.07,
+      "s": 0.17,
+      "b": 0.19
+    }
+  },
+  {
+    "make": "Honda",
+    "colorName": "Honda Frost Orange Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.06,
+      "s": 0.21,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.18,
+      "b": 0.2
+    }
+  },
+  {
+    "make": "Jeep",
+    "colorName": "Jeep Frost Graphite Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.23,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.16,
+      "b": 0.2
+    }
+  },
+  {
+    "make": "Lancia",
+    "colorName": "Lancia Frost Arctic Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.06,
+      "s": 0.21,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.18,
+      "b": 0.18
+    }
+  },
+  {
+    "make": "Maserati",
+    "colorName": "Maserati Frost Grey Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.06,
+      "s": 0.23,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.17,
+      "b": 0.2
+    }
+  },
+  {
+    "make": "Mercedes-AMG",
+    "colorName": "Mercedes-AMG Frost Black Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.21,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.07,
+      "s": 0.17,
+      "b": 0.19
+    }
+  },
+  {
+    "make": "Nissan",
+    "colorName": "Nissan Frost Orange Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.22,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.17,
+      "b": 0.19
+    }
+  },
+  {
+    "make": "Plymouth",
+    "colorName": "Plymouth Frost Graphite Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.21,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.05,
+      "s": 0.17,
+      "b": 0.19
+    }
+  },
+  {
+    "make": "Porsche",
+    "colorName": "Porsche Frost Arctic Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.06,
+      "s": 0.21,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.07,
+      "s": 0.17,
+      "b": 0.19
+    }
+  },
+  {
+    "make": "Rolls-Royce",
+    "colorName": "Rolls-Royce Frost Grey Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.21,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.07,
+      "s": 0.18,
+      "b": 0.2
+    }
+  },
+  {
+    "make": "Toyota",
+    "colorName": "Toyota Frost Black Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.21,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.07,
+      "s": 0.18,
+      "b": 0.18
+    }
+  },
+  {
+    "make": "Zundapp",
+    "colorName": "Zundapp Frost Orange Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.23,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.05,
+      "s": 0.16,
+      "b": 0.2
+    }
+  },
+  {
+    "make": "Acura",
+    "colorName": "Acura Frost Graphite Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.22,
+      "s": 0.36,
+      "b": 0.58
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.42,
+      "b": 0.35
+    }
+  },
+  {
+    "make": "Ariel",
+    "colorName": "Ariel Frost Arctic Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.23,
+      "s": 0.36,
+      "b": 0.56
+    },
+    "color2": {
+      "h": 0.37,
+      "s": 0.4,
+      "b": 0.36
+    }
+  },
+  {
+    "make": "Bentley",
+    "colorName": "Bentley Frost Grey Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.22,
+      "s": 0.35,
+      "b": 0.58
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.42,
+      "b": 0.35
+    }
+  },
+  {
+    "make": "Buick",
+    "colorName": "Buick Frost Black Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.23,
+      "s": 0.36,
+      "b": 0.57
+    },
+    "color2": {
+      "h": 0.37,
+      "s": 0.41,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Chrysler",
+    "colorName": "Chrysler Frost Orange Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.21,
+      "s": 0.35,
+      "b": 0.57
+    },
+    "color2": {
+      "h": 0.38,
+      "s": 0.4,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Datsun",
+    "colorName": "Datsun Frost Graphite Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.21,
+      "s": 0.36,
+      "b": 0.56
+    },
+    "color2": {
+      "h": 0.37,
+      "s": 0.41,
+      "b": 0.35
+    }
+  },
+  {
+    "make": "Ford",
+    "colorName": "Ford Frost Arctic Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.21,
+      "s": 0.36,
+      "b": 0.57
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.41,
+      "b": 0.35
+    }
+  },
+  {
+    "make": "Hyundai",
+    "colorName": "Hyundai Frost Grey Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.22,
+      "s": 0.35,
+      "b": 0.57
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.4,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Kia",
+    "colorName": "Kia Frost Black Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.23,
+      "s": 0.37,
+      "b": 0.58
+    },
+    "color2": {
+      "h": 0.37,
+      "s": 0.41,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Land Rover",
+    "colorName": "Land Rover Frost Orange Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.22,
+      "s": 0.35,
+      "b": 0.58
+    },
+    "color2": {
+      "h": 0.37,
+      "s": 0.42,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Mazda",
+    "colorName": "Mazda Frost Graphite Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.21,
+      "s": 0.36,
+      "b": 0.56
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.42,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "MG",
+    "colorName": "MG Frost Arctic Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.21,
+      "s": 0.36,
+      "b": 0.57
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.42,
+      "b": 0.35
+    }
+  },
+  {
+    "make": "Opel",
+    "colorName": "Opel Frost Grey Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.22,
+      "s": 0.35,
+      "b": 0.56
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.4,
+      "b": 0.36
+    }
+  },
+  {
+    "make": "Polaris",
+    "colorName": "Polaris Frost Black Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.22,
+      "s": 0.37,
+      "b": 0.56
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.41,
+      "b": 0.36
+    }
+  },
+  {
+    "make": "RAM",
+    "colorName": "RAM Frost Orange Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.21,
+      "s": 0.37,
+      "b": 0.56
+    },
+    "color2": {
+      "h": 0.38,
+      "s": 0.4,
+      "b": 0.36
+    }
+  },
+  {
+    "make": "Saleen",
+    "colorName": "Saleen Frost Graphite Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.22,
+      "s": 0.36,
+      "b": 0.58
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.41,
+      "b": 0.36
+    }
+  },
+  {
+    "make": "Volkswagen",
+    "colorName": "Volkswagen Frost Arctic Grey",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.21,
+      "s": 0.36,
+      "b": 0.58
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.4,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Abarth",
+    "colorName": "Abarth Frost Grey Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.05,
+      "s": 0.94,
+      "b": 0.69
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.89,
+      "b": 0.6
+    }
+  },
+  {
+    "make": "Alfa Romeo",
+    "colorName": "Alfa Romeo Frost Black Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.03,
+      "s": 0.94,
+      "b": 0.71
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.91,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "Aston Martin",
+    "colorName": "Aston Martin Frost Orange Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.03,
+      "s": 0.96,
+      "b": 0.71
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.9,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frost Graphite Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.05,
+      "s": 0.94,
+      "b": 0.71
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.89,
+      "b": 0.62
+    }
+  },
+  {
+    "make": "Cadillac",
+    "colorName": "Cadillac Frost Arctic Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.04,
+      "s": 0.96,
+      "b": 0.71
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.89,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "Citroen",
+    "colorName": "Citroen Frost Grey Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.03,
+      "s": 0.95,
+      "b": 0.71
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.89,
+      "b": 0.6
+    }
+  },
+  {
+    "make": "Dodge",
+    "colorName": "Dodge Frost Black Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.03,
+      "s": 0.94,
+      "b": 0.71
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.9,
+      "b": 0.6
+    }
+  },
+  {
+    "make": "GMC",
+    "colorName": "GMC Frost Orange Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.04,
+      "s": 0.95,
+      "b": 0.71
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.9,
+      "b": 0.6
+    }
+  },
+  {
+    "make": "Infiniti",
+    "colorName": "Infiniti Frost Graphite Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.03,
+      "s": 0.95,
+      "b": 0.71
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.89,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "Koenigsegg",
+    "colorName": "Koenigsegg Frost Arctic Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.04,
+      "s": 0.95,
+      "b": 0.71
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.9,
+      "b": 0.62
+    }
+  },
+  {
+    "make": "Lexus",
+    "colorName": "Lexus Frost Grey Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.03,
+      "s": 0.96,
+      "b": 0.7
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.91,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "McLaren",
+    "colorName": "McLaren Frost Black Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.05,
+      "s": 0.95,
+      "b": 0.69
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.89,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "Mini",
+    "colorName": "Mini Frost Orange Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.04,
+      "s": 0.94,
+      "b": 0.69
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.9,
+      "b": 0.6
+    }
+  },
+  {
+    "make": "Pagani",
+    "colorName": "Pagani Frost Graphite Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.05,
+      "s": 0.94,
+      "b": 0.7
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.91,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "Polestar",
+    "colorName": "Polestar Frost Arctic Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.04,
+      "s": 0.94,
+      "b": 0.7
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.9,
+      "b": 0.62
+    }
+  },
+  {
+    "make": "Renault",
+    "colorName": "Renault Frost Grey Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.04,
+      "s": 0.95,
+      "b": 0.69
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.89,
+      "b": 0.6
+    }
+  },
+  {
+    "make": "Subaru",
+    "colorName": "Subaru Frost Black Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.05,
+      "s": 0.95,
+      "b": 0.7
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.89,
+      "b": 0.6
+    }
+  },
+  {
+    "make": "Volvo",
+    "colorName": "Volvo Frost Orange Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.05,
+      "s": 0.94,
+      "b": 0.7
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.9,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "AC Cars",
+    "colorName": "AC Cars Frost Graphite Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.06,
+      "b": 0.93
+    },
+    "color2": {
+      "h": 0.61,
+      "s": 0.1,
+      "b": 0.85
+    }
+  },
+  {
+    "make": "Alpina",
+    "colorName": "Alpina Frost Arctic Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.06,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.6,
+      "s": 0.12,
+      "b": 0.85
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frost Grey Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.6,
+      "s": 0.06,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.6,
+      "s": 0.12,
+      "b": 0.87
+    }
+  },
+  {
+    "make": "Brabham",
+    "colorName": "Brabham Frost Black Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.06,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.11,
+      "b": 0.86
+    }
+  },
+  {
+    "make": "Caterham",
+    "colorName": "Caterham Frost Orange Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.6,
+      "s": 0.07,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.61,
+      "s": 0.11,
+      "b": 0.87
+    }
+  },
+  {
+    "make": "Cupra",
+    "colorName": "Cupra Frost Graphite Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.05,
+      "b": 0.93
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.1,
+      "b": 0.87
+    }
+  },
+  {
+    "make": "Ferrari",
+    "colorName": "Ferrari Frost Arctic Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.06,
+      "b": 0.93
+    },
+    "color2": {
+      "h": 0.61,
+      "s": 0.12,
+      "b": 0.86
+    }
+  },
+  {
+    "make": "Hennessey",
+    "colorName": "Hennessey Frost Grey Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.06,
+      "b": 0.93
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.12,
+      "b": 0.87
+    }
+  },
+  {
+    "make": "Jaguar",
+    "colorName": "Jaguar Frost Black Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.6,
+      "s": 0.07,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.6,
+      "s": 0.1,
+      "b": 0.87
+    }
+  },
+  {
+    "make": "Lamborghini",
+    "colorName": "Lamborghini Frost Orange Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.05,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.6,
+      "s": 0.11,
+      "b": 0.85
+    }
+  },
+  {
+    "make": "Lotus",
+    "colorName": "Lotus Frost Graphite Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.6,
+      "s": 0.05,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.6,
+      "s": 0.1,
+      "b": 0.86
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frost Arctic Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.6,
+      "s": 0.06,
+      "b": 0.93
+    },
+    "color2": {
+      "h": 0.61,
+      "s": 0.1,
+      "b": 0.87
+    }
+  },
+  {
+    "make": "Mitsubishi",
+    "colorName": "Mitsubishi Frost Grey Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.05,
+      "b": 0.93
+    },
+    "color2": {
+      "h": 0.61,
+      "s": 0.12,
+      "b": 0.86
+    }
+  },
+  {
+    "make": "Peugeot",
+    "colorName": "Peugeot Frost Black Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.07,
+      "b": 0.93
+    },
+    "color2": {
+      "h": 0.6,
+      "s": 0.11,
+      "b": 0.85
+    }
+  },
+  {
+    "make": "Pontiac",
+    "colorName": "Pontiac Frost Orange Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.6,
+      "s": 0.07,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.6,
+      "s": 0.12,
+      "b": 0.85
+    }
+  },
+  {
+    "make": "Rimac",
+    "colorName": "Rimac Frost Graphite Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.06,
+      "b": 0.93
+    },
+    "color2": {
+      "h": 0.61,
+      "s": 0.12,
+      "b": 0.87
+    }
+  },
+  {
+    "make": "Suzuki",
+    "colorName": "Suzuki Frost Arctic Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.6,
+      "s": 0.06,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.6,
+      "s": 0.12,
+      "b": 0.85
+    }
+  },
+  {
+    "make": "Zenvo",
+    "colorName": "Zenvo Frost Grey Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.07,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.11,
+      "b": 0.87
+    }
+  },
+  {
+    "make": "AC Schnitzer",
+    "colorName": "AC Schnitzer Frost Black Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.4,
+      "b": 0.53
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.36,
+      "b": 0.3
+    }
+  },
+  {
+    "make": "Alpine",
+    "colorName": "Alpine Frost Orange Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.39,
+      "b": 0.52
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.34,
+      "b": 0.29
+    }
+  },
+  {
+    "make": "BAC",
+    "colorName": "BAC Frost Graphite Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.38,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.34,
+      "b": 0.3
+    }
+  },
+  {
+    "make": "Bugatti",
+    "colorName": "Bugatti Frost Arctic Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.4,
+      "b": 0.52
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.35,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Chevrolet",
+    "colorName": "Chevrolet Frost Grey Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.39,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.34,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Dacia",
+    "colorName": "Dacia Frost Black Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.39,
+      "b": 0.52
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.36,
+      "b": 0.29
+    }
+  },
+  {
+    "make": "Fiat",
+    "colorName": "Fiat Frost Orange Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.4,
+      "b": 0.53
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.36,
+      "b": 0.29
+    }
+  },
+  {
+    "make": "Honda",
+    "colorName": "Honda Frost Graphite Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.38,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.35,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Jeep",
+    "colorName": "Jeep Frost Arctic Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.38,
+      "b": 0.53
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.35,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Lancia",
+    "colorName": "Lancia Frost Grey Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.4,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.36,
+      "b": 0.3
+    }
+  },
+  {
+    "make": "Maserati",
+    "colorName": "Maserati Frost Black Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.4,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.34,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Mercedes-AMG",
+    "colorName": "Mercedes-AMG Frost Orange Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.4,
+      "b": 0.53
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.34,
+      "b": 0.3
+    }
+  },
+  {
+    "make": "Nissan",
+    "colorName": "Nissan Frost Graphite Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.38,
+      "b": 0.52
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.34,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "Plymouth",
+    "colorName": "Plymouth Frost Arctic Purple",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.38,
+      "b": 0.52
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.35,
+      "b": 0.29
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Polar White",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0,
+      "b": 0.96
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.02,
+      "b": 1
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Polar Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.11,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Crystal Black",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.1,
+      "b": 0.16
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.05,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Polar Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.38,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.25,
+      "b": 0.63
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Glacier Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.99,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 1,
+      "b": 0.43
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Icy Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.39,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.42,
+      "b": 0.28
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frozen Edition Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.26,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frozen Edition Grey/Silver",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.05,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.07,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Glacier Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.22,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.17,
+      "b": 0.19
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Arctic Green",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.22,
+      "s": 0.37,
+      "b": 0.58
+    },
+    "color2": {
+      "h": 0.38,
+      "s": 0.41,
+      "b": 0.35
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frozen Edition Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.04,
+      "s": 0.95,
+      "b": 0.7
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.9,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frost Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.38,
+      "b": 0.52
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.34,
+      "b": 0.3
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frozen Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.53,
+      "s": 1,
+      "b": 0.36
+    },
+    "color2": {
+      "h": 0.51,
+      "s": 1,
+      "b": 0.54
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Crystal Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.67,
+      "s": 0.5,
+      "b": 0.79
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.38,
+      "b": 0.63
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Crystal Green",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.25,
+      "s": 0.41,
+      "b": 0.59
+    },
+    "color2": {
+      "h": 0.26,
+      "s": 0.38,
+      "b": 0.54
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Arctic Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.17,
+      "b": 0.35
+    },
+    "color2": {
+      "h": 0.7,
+      "s": 0.15,
+      "b": 0.16
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Glacier Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.59,
+      "s": 0.11,
+      "b": 0.69
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.11,
+      "b": 0.49
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Icy Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.13,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.61,
+      "s": 0.11,
+      "b": 0.86
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frost Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.1,
+      "b": 0.66
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.09,
+      "b": 0.36
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Arctic White",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0.01,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0,
+      "s": 0,
+      "b": 1
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Polar Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.9,
+      "s": 0.6,
+      "b": 0.61
+    },
+    "color2": {
+      "h": 0.91,
+      "s": 0.64,
+      "b": 0.55
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frost Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.81,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.08,
+      "s": 0.84,
+      "b": 0.56
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Frozen Edition Green",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.25,
+      "s": 0.38,
+      "b": 0.53
+    },
+    "color2": {
+      "h": 0.26,
+      "s": 0.4,
+      "b": 0.5
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Arctic Blue",
+    "colorType": "Metal Flake",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.32,
+      "b": 0.36
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.26,
+      "b": 0.72
+    }
+  },
+  {
+    "make": "BMW",
+    "colorName": "BMW Arctic Pink/Magenta",
+    "colorType": "Metal Flake",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.99,
+      "s": 0.17,
+      "b": 0.77
+    },
+    "color2": {
+      "h": 0.98,
+      "s": 0.13,
+      "b": 1
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frost White",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.01,
+      "s": 0,
+      "b": 0.96
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.02,
+      "b": 0.99
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frozen Edition Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.06,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.11,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Arctic Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.55,
+      "s": 0.38,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.25,
+      "b": 0.65
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frozen Edition Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.38,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.42,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frozen Edition Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.1,
+      "s": 0.24,
+      "b": 0.35
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frozen Grey/Silver",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.46
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.06,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frost Orange",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.22,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.17,
+      "b": 0.19
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frozen Edition Green",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.22,
+      "s": 0.36,
+      "b": 0.57
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.41,
+      "b": 0.35
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Arctic Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.04,
+      "s": 0.95,
+      "b": 0.7
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.9,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frost Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.06,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0.61,
+      "s": 0.1,
+      "b": 0.86
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frost Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.39,
+      "b": 0.53
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.35,
+      "b": 0.29
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Arctic Green",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.25,
+      "s": 0.41,
+      "b": 0.58
+    },
+    "color2": {
+      "h": 0.25,
+      "s": 0.38,
+      "b": 0.54
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Icy Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.59,
+      "s": 0.11,
+      "b": 0.69
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.11,
+      "b": 0.49
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Polar Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.6,
+      "s": 0.13,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.62,
+      "s": 0.11,
+      "b": 0.86
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Arctic Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.07,
+      "s": 0.1,
+      "b": 0.66
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.09,
+      "b": 0.36
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frozen White",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0,
+      "b": 0.96
+    },
+    "color2": {
+      "h": 0,
+      "s": 0,
+      "b": 1
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frozen Edition Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.9,
+      "s": 0.6,
+      "b": 0.6
+    },
+    "color2": {
+      "h": 0.9,
+      "s": 0.64,
+      "b": 0.55
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Glacier Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.08,
+      "s": 0.8,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.08,
+      "s": 0.85,
+      "b": 0.55
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Icy Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.59,
+      "s": 0.43,
+      "b": 0.7
+    },
+    "color2": {
+      "h": 0.59,
+      "s": 0.48,
+      "b": 0.66
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Frost Green",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.24,
+      "s": 0.37,
+      "b": 0.54
+    },
+    "color2": {
+      "h": 0.25,
+      "s": 0.41,
+      "b": 0.5
+    }
+  },
+  {
+    "make": "Audi",
+    "colorName": "Audi Icy Pink/Magenta",
+    "colorType": "Metal Flake",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.98,
+      "s": 0.17,
+      "b": 0.76
+    },
+    "color2": {
+      "h": 0.98,
+      "s": 0.13,
+      "b": 1
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Crystal White",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.02,
+      "b": 0.99
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Arctic Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.12,
+      "b": 0.39
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frozen Edition Black",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.11,
+      "b": 0.17
+    },
+    "color2": {
+      "h": 0.54,
+      "s": 0.06,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frost Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.38,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.26,
+      "b": 0.65
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Polar Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.98,
+      "b": 0.5
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 1,
+      "b": 0.44
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Crystal Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.64,
+      "s": 0.38,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.42,
+      "b": 0.27
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Arctic Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.1,
+      "s": 0.25,
+      "b": 0.35
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.26,
+      "b": 0.33
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frozen Grey/Silver",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.07,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Glacier Green",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.21,
+      "s": 0.36,
+      "b": 0.58
+    },
+    "color2": {
+      "h": 0.39,
+      "s": 0.41,
+      "b": 0.34
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Crystal Red",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.04,
+      "s": 0.95,
+      "b": 0.7
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0.89,
+      "b": 0.61
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Icy Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.63,
+      "s": 0.39,
+      "b": 0.53
+    },
+    "color2": {
+      "h": 0.63,
+      "s": 0.35,
+      "b": 0.3
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frozen Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.42,
+      "b": 0.65
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.44,
+      "b": 0.44
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Crystal Green",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.26,
+      "s": 0.4,
+      "b": 0.57
+    },
+    "color2": {
+      "h": 0.26,
+      "s": 0.38,
+      "b": 0.54
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Polar Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.17,
+      "b": 0.34
+    },
+    "color2": {
+      "h": 0.69,
+      "s": 0.16,
+      "b": 0.16
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Crystal Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.59,
+      "s": 0.11,
+      "b": 0.68
+    },
+    "color2": {
+      "h": 0.56,
+      "s": 0.1,
+      "b": 0.49
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Arctic Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.58,
+      "s": 0.71,
+      "b": 0.93
+    },
+    "color2": {
+      "h": 0.6,
+      "s": 0.77,
+      "b": 0.89
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frozen Edition Blue",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.65,
+      "s": 0.78,
+      "b": 0.55
+    },
+    "color2": {
+      "h": 0.64,
+      "s": 0.64,
+      "b": 0.82
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Icy Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.61,
+      "s": 0.13,
+      "b": 0.94
+    },
+    "color2": {
+      "h": 0.61,
+      "s": 0.11,
+      "b": 0.86
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frost Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.1,
+      "b": 0.65
+    },
+    "color2": {
+      "h": 0.06,
+      "s": 0.08,
+      "b": 0.35
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Arctic White",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0,
+      "b": 0.96
+    },
+    "color2": {
+      "h": 0.01,
+      "s": 0,
+      "b": 1
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frost Purple",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.9,
+      "s": 0.6,
+      "b": 0.6
+    },
+    "color2": {
+      "h": 0.9,
+      "s": 0.65,
+      "b": 0.55
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frozen Edition Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.8,
+      "b": 0.51
+    },
+    "color2": {
+      "h": 0.08,
+      "s": 0.86,
+      "b": 0.56
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Frozen Edition Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.09,
+      "b": 0.66
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.12,
+      "b": 0.6
+    }
+  },
+  {
+    "make": "Mercedes-Benz",
+    "colorName": "Mercedes-Benz Polar Pink/Magenta",
+    "colorType": "Metal Flake",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.98,
+      "s": 0.17,
+      "b": 0.75
+    },
+    "color2": {
+      "h": 0.97,
+      "s": 0.13,
+      "b": 1
+    }
+  },
+  {
+    "make": "Porsche",
+    "colorName": "Porsche Polar White",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0,
+      "s": 0,
+      "b": 0.95
+    },
+    "color2": {
+      "h": 0,
+      "s": 0.02,
+      "b": 1
+    }
+  },
+  {
+    "make": "Porsche",
+    "colorName": "Porsche Crystal Grey/Silver",
+    "colorType": "Two-Tone Semigloss",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.45
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.11,
+      "b": 0.38
+    }
+  },
+  {
+    "make": "Porsche",
+    "colorName": "Porsche Frozen Edition Black",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.62,
+      "s": 0.09,
+      "b": 0.15
+    },
+    "color2": {
+      "h": 0.55,
+      "s": 0.05,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "Porsche",
+    "colorName": "Porsche Frost Blue",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.56,
+      "s": 0.39,
+      "b": 0.32
+    },
+    "color2": {
+      "h": 0.58,
+      "s": 0.26,
+      "b": 0.64
+    }
+  },
+  {
+    "make": "Porsche",
+    "colorName": "Porsche Frost Orange",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.36
+    },
+    "color2": {
+      "h": 0.09,
+      "s": 0.25,
+      "b": 0.32
+    }
+  },
+  {
+    "make": "Porsche",
+    "colorName": "Porsche Frozen Edition Grey/Silver",
+    "colorType": "Two-Tone Matte",
+    "model": "",
+    "year": null,
+    "color1": {
+      "h": 0.57,
+      "s": 0.06,
+      "b": 0.44
+    },
+    "color2": {
+      "h": 0.57,
+      "s": 0.07,
+      "b": 0.38
     }
   }
 ]
