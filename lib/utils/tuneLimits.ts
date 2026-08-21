@@ -21,7 +21,7 @@ export interface TuneLimits {
   finalDrive: readonly [number, number]
   gearRatio: readonly [number, number]
   aero: readonly [number, number] // downforce units
-  brakeBalance: readonly [number, number] // % front
+  brakeBalance: readonly [number, number] // slider position (0-100); actual front% = 100 - value
   brakePressure: readonly [number, number] // %
 }
 
@@ -52,6 +52,18 @@ export function clampValue(v: number, range: readonly [number, number]): number 
 /** Round to dp decimal places (default 1). */
 export function round(v: number, dp = 1): number {
   return parseFloat(v.toFixed(dp))
+}
+
+/** Brake balance helpers — stored value is the slider position (0-100).
+ *  Actual front bias % = 100 - sliderValue
+ *  Slider position = 100 - frontBias%
+ */
+export function brakeBalanceToFrontBias(sliderValue: number): number {
+  return Math.round(100 - sliderValue)
+}
+
+export function frontBiasToBrakeBalance(frontBias: number): number {
+  return Math.round(100 - frontBias)
 }
 
 type LimitKey = keyof TuneLimits

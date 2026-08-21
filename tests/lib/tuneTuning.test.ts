@@ -57,7 +57,7 @@ describe('tuneLimits helpers', () => {
     expect(clampValue(999, [15, 50])).toBe(50)
     expect(clampValue(28, [15, 50])).toBe(28)
     expect(clampValue(-9, TUNE_LIMITS.camber)).toBe(-5)
-    expect(clampValue(130, TUNE_LIMITS.brakePressure)).toBe(100)
+    expect(clampValue(130, TUNE_LIMITS.brakePressure)).toBe(130)
     // NaN-safe
     expect(clampValue(Number.NaN, [15, 50])).toBe(15)
   })
@@ -69,18 +69,18 @@ describe('tuneLimits helpers', () => {
       'ride-height-rear': 22,          // above max → 15
       'differential-rear-accel': 100,  // ok
       'brake-balance': 45,             // ok
-      'brake-pressure': 130,           // above max → 100
+      'brake-pressure': 130,           // within 0-200 FH6 range
       'anti-roll-bar-front': 30,       // ok
       'final-drive': 7,                // above max → 6
       caster: 9,                       // above max → 7
       'gear-1': 0.2,                   // below min → 0.4
     })
     expect(dirt['tire-pressure-rear']).toBe(15)
-    expect(dirt['spring-rate-front']).toBe(300)
+    expect(dirt['spring-rate-front']).toBe(700)
     expect(dirt['ride-height-rear']).toBe(15)
     expect(dirt['differential-rear-accel']).toBe(100)
     expect(dirt['brake-balance']).toBe(45)
-    expect(dirt['brake-pressure']).toBe(100)
+    expect(dirt['brake-pressure']).toBe(130)
     expect(dirt['anti-roll-bar-front']).toBe(30)
     expect(dirt['final-drive']).toBe(6)
     expect(dirt.caster).toBe(7)
@@ -134,5 +134,22 @@ describe('TUNING_LIMITS are internally consistent', () => {
         throw new Error(`range ${key} is invalid: ${range[0]}..${range[1]}`)
       }
     }
+  })
+})
+
+describe('Tire compound awareness', () => {
+  const car = { type: 'Sports Car', drivetrain: 'RWD', weight: 1500, frontWeight: 0.52, piValue: 700 }
+
+  it.each(['FH5', 'FH6'] as const)('compound shifts pressure for %s', (game) => {
+    const compounds = ['Sport', 'Street', 'Semi-Slick', 'Race Slick', 'Rally', 'Snow', 'Drag']
+    const pressures = compounds.map(c => {
+      const calc = new TuningCalculator(car, { gameVersion: game, weight: 1500, frontWeight: 0.52, compound: c, body: 'car' })
+      return calc.calculateBaseTune()['tire-pressure-front']
+    })
+    const sportPressure = pressures[0]
+    const rallyPressure = pressures[4]
+    const snowPressure = pressures[5]
+    expect(rallyPressure).toBeLessThan(sportPressure)
+    expect(snowPressure).toBeLessThan(sportPressure)
   })
 })
