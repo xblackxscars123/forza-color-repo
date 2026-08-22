@@ -93,7 +93,7 @@ function CarCard({ car, isDarkMode }: { car: Car; isDarkMode: boolean }) {
         href={`/tuneforge?car=${encodeURIComponent(`${car.manufacturer} ${car.model}`)}`}
         className="mt-1 text-center text-xs font-semibold py-1.5 rounded-lg bamboo-button transition-all"
       >
-        ðŸ”§ Tune this car
+         🔧 Tune this car
       </a>
     </div>
   )
@@ -187,7 +187,7 @@ export default function GaragePage() {
         isDarkMode ? 'bg-gray-900/95 backdrop-blur border-gray-700' : 'bg-white/95 backdrop-blur border-gray-200'
       }`}>
         <a href="/" className="text-gray-400 hover:text-white transition-colors shrink-0">← Back</a>
-        <span className="text-2xl">ðŸŽï¸</span>
+         <span className="text-2xl">🏎️</span>
         <div>
           <h1 className="font-bold text-lg leading-tight">FH5 Car Database</h1>
           <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -198,7 +198,7 @@ export default function GaragePage() {
           href="/tuneforge"
           className="ml-auto shrink-0 bamboo-button text-sm px-3 py-1.5 rounded-lg font-semibold"
         >
-          ðŸ”§ Open TuneForge
+          🔧 Open TuneForge
         </a>
       </div>
 
@@ -262,8 +262,8 @@ export default function GaragePage() {
         {/* Loading */}
         {loading && (
           <div className="flex items-center justify-center py-20 gap-3 text-gray-400">
-            <span className="animate-spin text-2xl">âŸ³</span>
-            <span>Loading car databaseâ€¦</span>
+            <span className="animate-spin text-2xl">🔄</span>
+            <span>Loading car database…</span>
           </div>
         )}
 

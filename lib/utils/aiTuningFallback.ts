@@ -7,6 +7,7 @@
  */
 
 import { TuningCalculator } from './tuning-calculator'
+import { brakeBalanceToFrontBias } from './tuneLimits'
 import type { Car } from '@/types/car'
 
 export type FallbackTuneType =
@@ -43,6 +44,7 @@ export interface AiTuningFallbackInput {
   piClass?: string
   piValue?: number
   currentTune?: Record<string, number>
+  compound?: string
 }
 
 export interface AiTuningFallbackResult {
@@ -205,7 +207,8 @@ function formatTuneMarkdown(
   lines.push(`- Rear: ${fmtNum(tune['aero-rear'])} kg`)
   lines.push('')
   lines.push('**🛑 Brakes**')
-  lines.push(`- Balance: ${fmtNum(tune['brake-balance'])}% (front)`)
+  const frontBias = brakeBalanceToFrontBias(tune['brake-balance'])
+  lines.push(`- Balance: ${frontBias}% front (set slider to ${fmtNum(tune['brake-balance'])} in-game)`)
   lines.push(`- Pressure: ${fmtNum(tune['brake-pressure'])}%`)
   lines.push('')
   lines.push('_This setup was generated offline by the built-in TuningCalculator._')
@@ -217,6 +220,8 @@ export function generateDeterministicTune(input: AiTuningFallbackInput): AiTunin
   const tuneType = resolveTuneType(input.userGoal)
   const car = buildSyntheticCar(input)
 
+  const gameVersion = input.piValue && input.piValue >= 900 ? 'FH6' : 'FH5'
+
   const calculator = new TuningCalculator(car as any, {
     weight: car._weightKg,
     frontWeight: 0.52,
@@ -224,7 +229,8 @@ export function generateDeterministicTune(input: AiTuningFallbackInput): AiTunin
     handlingBalance: 0,
     bumpStiffness: 60,
     springFrequency: 1.5,
-    gameVersion: 'FH5',
+    gameVersion,
+    compound: input.compound || 'Sport',
   })
 
   const tune = calculator.getTuneTypeRecommendations(tuneType)

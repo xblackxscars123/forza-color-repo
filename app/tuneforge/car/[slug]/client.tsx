@@ -190,6 +190,7 @@ export default function TuneCalcClient({ car }: { car: Car }) {
   const [activeTab, setActiveTab] = useState('quick')
   const [tuneData, setTuneData] = useState<TuneData>({})
   const [isCalculating, setIsCalculating] = useState(false)
+  const [calculationError, setCalculationError] = useState<string | null>(null)
 
   // Input states
   const [tuneType, setTuneType] = useState('Grip/Race')
@@ -225,6 +226,7 @@ export default function TuneCalcClient({ car }: { car: Car }) {
 
   const calculateTune = () => {
     setIsCalculating(true)
+    setCalculationError(null)
 
     setTimeout(() => {
       try {
@@ -232,7 +234,7 @@ export default function TuneCalcClient({ car }: { car: Car }) {
           weight: carWeight,
           frontWeight: frontDistribution / 100,
           gearCount,
-          handlingBalance,
+          handlingBalance: (handlingBalance - 50) / 5,
           bumpStiffness,
           springFrequency,
           gameVersion,
@@ -241,6 +243,8 @@ export default function TuneCalcClient({ car }: { car: Car }) {
         const tune = calculator.getTuneTypeRecommendations(tuneType)
         setTuneData(tune)
       } catch (error) {
+        console.error('Calculate Tune error:', error)
+        setCalculationError(error instanceof Error ? error.message : 'Failed to calculate tune')
       } finally {
         setIsCalculating(false)
       }
@@ -373,18 +377,23 @@ export default function TuneCalcClient({ car }: { car: Car }) {
                 </div>
               </div>
 
-              <div className="w-48 h-48">
-                <CarStatsRadarChart stats={car.stats} size={192} isDarkMode={isDarkMode} />
-              </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 text-sm">
-              <div>SPD: {car.stats.speed.toFixed(1)}</div>
-              <div>HAN: {car.stats.handling.toFixed(1)}</div>
-              <div>ACC: {car.stats.acceleration.toFixed(1)}</div>
-              <div>LAU: {car.stats.launch.toFixed(1)}</div>
-              <div>BRA: {car.stats.braking.toFixed(1)}</div>
-              <div>OFF: {car.stats.offroad.toFixed(1)}</div>
+              {car.stats ? (
+                <>
+                  <div className="w-48 h-48">
+                    <CarStatsRadarChart stats={car.stats} size={192} isDarkMode={isDarkMode} />
+                  </div>
+                  <div className="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 text-sm">
+                    <div>SPD: {car.stats.speed.toFixed(1)}</div>
+                    <div>HAN: {car.stats.handling.toFixed(1)}</div>
+                    <div>ACC: {car.stats.acceleration.toFixed(1)}</div>
+                    <div>LAU: {car.stats.launch.toFixed(1)}</div>
+                    <div>BRA: {car.stats.braking.toFixed(1)}</div>
+                    <div>OFF: {car.stats.offroad.toFixed(1)}</div>
+                  </div>
+                </>
+              ) : (
+                <div className="text-gray-500">Stats not available for this car</div>
+              )}
             </div>
           </div>
         </div>
@@ -528,6 +537,13 @@ export default function TuneCalcClient({ car }: { car: Car }) {
                 {isCalculating ? 'Calculating...' : 'Calculate Tune'}
               </button>
 
+              {calculationError && (
+                <div className="mt-4 p-4 rounded border border-red-500/30 bg-red-500/10 text-red-400">
+                  <p className="font-semibold">Calculation Error</p>
+                  <p className="text-sm">{calculationError}</p>
+                </div>
+              )}
+
               {Object.keys(tuneData).length > 0 && (
                 <div className="mt-8">
                   <div className="flex items-center justify-between mb-4">
@@ -590,43 +606,65 @@ export default function TuneCalcClient({ car }: { car: Car }) {
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
                         <h4 className="font-semibold mb-2">Tires</h4>
-                        <p>Front Pressure: {tuneData.frontTirePressure || tuneData.tirePressureFront || 28} PSI</p>
-                        <p>Rear Pressure: {tuneData.rearTirePressure || tuneData.tirePressureRear || 27} PSI</p>
+                        <p>Front Pressure: {tuneData['tire-pressure-front'] ?? 28} PSI</p>
+                        <p>Rear Pressure: {tuneData['tire-pressure-rear'] ?? 27} PSI</p>
                       </div>
                       <div>
                         <h4 className="font-semibold mb-2">Alignment</h4>
-                        <p>Front Camber: {tuneData.frontCamber || -2.0}°</p>
-                        <p>Rear Camber: {tuneData.rearCamber || -1.5}°</p>
-                        <p>Front Toe: {tuneData.frontToe || 0.0}°</p>
-                        <p>Rear Toe: {tuneData.rearToe || 0.1}°</p>
-                        <p>Caster: {tuneData.caster || 5.5}°</p>
+                        <p>Front Camber: {tuneData['camber-front'] ?? -2.0}°</p>
+                        <p>Rear Camber: {tuneData['camber-rear'] ?? -1.5}°</p>
+                        <p>Front Toe: {tuneData['toe-front'] ?? 0.0}°</p>
+                        <p>Rear Toe: {tuneData['toe-rear'] ?? 0.1}°</p>
+                        <p>Caster: {tuneData.caster ?? 5.5}°</p>
                       </div>
                       <div>
                         <h4 className="font-semibold mb-2">Suspension</h4>
-                        <p>Front Springs: {tuneData.frontSprings || 150} lb/in</p>
-                        <p>Rear Springs: {tuneData.rearSprings || 130} lb/in</p>
-                        <p>Front ARB: {tuneData.frontARB || 25}</p>
-                        <p>Rear ARB: {tuneData.rearARB || 25}</p>
-                        <p>Front Ride Height: {tuneData.frontRideHeight || 6.5} cm</p>
-                        <p>Rear Ride Height: {tuneData.rearRideHeight || 7.0} cm</p>
+                        <p>Front Springs: {tuneData['spring-rate-front'] ?? 150} lb/in</p>
+                        <p>Rear Springs: {tuneData['spring-rate-rear'] ?? 130} lb/in</p>
+                        <p>Front ARB: {tuneData['anti-roll-bar-front'] ?? 25}</p>
+                        <p>Rear ARB: {tuneData['anti-roll-bar-rear'] ?? 25}</p>
+                        <p>Front Ride Height: {tuneData['ride-height-front'] ?? 6.5} cm</p>
+                        <p>Rear Ride Height: {tuneData['ride-height-rear'] ?? 7.0} cm</p>
                       </div>
                       <div>
                         <h4 className="font-semibold mb-2">Damping</h4>
-                        <p>Front Rebound: {tuneData.frontRebound || 10}</p>
-                        <p>Rear Rebound: {tuneData.rearRebound || 10}</p>
-                        <p>Front Bump: {tuneData.frontBump || 7}</p>
-                        <p>Rear Bump: {tuneData.rearBump || 7}</p>
+                        <p>Front Rebound: {tuneData['damping-rebound-front'] ?? 10}</p>
+                        <p>Rear Rebound: {tuneData['damping-rebound-rear'] ?? 10}</p>
+                        <p>Front Bump: {tuneData['damping-bump-front'] ?? 7}</p>
+                        <p>Rear Bump: {tuneData['damping-bump-rear'] ?? 7}</p>
                       </div>
                       <div>
                         <h4 className="font-semibold mb-2">Differential</h4>
-                        <p>Accel: {tuneData.diffAccel || 50}%</p>
-                        <p>Decel: {tuneData.diffDecel || 25}%</p>
+                        {tuneData['differential-rear-accel'] !== undefined && <p>Rear Accel: {tuneData['differential-rear-accel']}%</p>}
+                        {tuneData['differential-rear-decel'] !== undefined && <p>Rear Decel: {tuneData['differential-rear-decel']}%</p>}
+                        {tuneData['differential-front-accel'] !== undefined && <p>Front Accel: {tuneData['differential-front-accel']}%</p>}
+                        {tuneData['differential-front-decel'] !== undefined && <p>Front Decel: {tuneData['differential-front-decel']}%</p>}
+                        {tuneData['differential-center'] !== undefined && <p>Center: {tuneData['differential-center']}%</p>}
                       </div>
                       <div>
                         <h4 className="font-semibold mb-2">Brakes</h4>
-                        <p>Balance: {tuneData.brakeBalance || 48}%</p>
-                        <p>Pressure: {tuneData.brakePressure || 100}%</p>
+                        <p>Balance: {tuneData['brake-balance'] ?? 48}%</p>
+                        <p>Pressure: {tuneData['brake-pressure'] ?? 100}%</p>
                       </div>
+                      {tuneData['aero-front'] !== undefined && (
+                        <div>
+                          <h4 className="font-semibold mb-2">Aerodynamics</h4>
+                          <p>Front Downforce: {tuneData['aero-front']} kg</p>
+                          <p>Rear Downforce: {tuneData['aero-rear']} kg</p>
+                        </div>
+                      )}
+                      {(tuneData['final-drive'] || tuneData['gear-1']) && (
+                        <div>
+                          <h4 className="font-semibold mb-2">Gearing</h4>
+                          <p>Final Drive: {tuneData['final-drive']?.toFixed(2) ?? 'N/A'}</p>
+                          {Object.keys(tuneData)
+                            .filter(k => k.startsWith('gear-'))
+                            .sort((a, b) => parseInt(a.replace('gear-', '')) - parseInt(b.replace('gear-', '')))
+                            .map(k => (
+                              <p key={k}>Gear {k.replace('gear-', '')}: {tuneData[k]?.toFixed(2)}</p>
+                            ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

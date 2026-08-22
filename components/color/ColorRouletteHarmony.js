@@ -32,6 +32,23 @@ const HARMONY_MODES = {
   'Brand Harmony': { icon: '🏷️', desc: 'Colors from same manufacturer' },
 }
 
+const hsbToHex = (h, s, b) => {
+  const c = b * s
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+  const m = b - c
+  let r = 0, g = 0, bl = 0
+
+  if (h >= 0 && h < 60) { r = c; g = x; bl = 0 }
+  else if (h >= 60 && h < 120) { r = x; g = c; bl = 0 }
+  else if (h >= 120 && h < 180) { r = 0; g = c; bl = x }
+  else if (h >= 180 && h < 240) { r = 0; g = x; bl = c }
+  else if (h >= 240 && h < 300) { r = x; g = 0; bl = c }
+  else { r = c; g = 0; bl = x }
+
+  const toHex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')
+  return `#${toHex(r)}${toHex(g)}${toHex(bl)}`
+}
+
 const CATEGORIES = {
   'All Colors': { makes: [], colors: [] },
   'JDM': { makes: ['Honda', 'Toyota', 'Nissan', 'Mazda', 'Subaru'], colors: [] },
@@ -359,10 +376,22 @@ const ColorRouletteHarmony = ({ colors, isDarkMode, onColorSelect, onHarmonyGene
                     index === 0 ? 'border-white' : 'border-gray-300'
                   }`}
                   style={{
-                    background: `rgb(${Math.round(255 * color.color1.b * (1 - color.color1.s + color.color1.s * Math.cos((color.color1.h * 360 * Math.PI) / 180)))}, ${Math.round(255 * color.color1.b * (1 - color.color1.s + color.color1.s * Math.cos(((color.color1.h * 360 - 120) * Math.PI) / 180)))}, ${Math.round(255 * color.color1.b * (1 - color.color1.s + color.color1.s * Math.cos(((color.color1.h * 360 - 240) * Math.PI) / 180)))})`,
+                    background: hsbToHex(color.color1.h * 360, color.color1.s, color.color1.b),
                   }}
-                  title={`${color.colorName} - ${color.make} (${formatHSBSubTick(color.color1).formatted})`}
+                  title={`${color.colorName} - ${color.make}`}
                 />
+              ))}
+            </div>
+            <div className="grid grid-cols-4 gap-1 mb-4">
+              {currentHarmony.map((color, index) => (
+                <div key={index} className="text-center">
+                  <div className="text-[10px] font-mono text-gray-400 truncate">
+                    {color.colorName}
+                  </div>
+                  <div className="text-[9px] font-mono text-gray-500 truncate">
+                    {formatHSBSubTick(color.color1).formatted}
+                  </div>
+                </div>
               ))}
             </div>
             <div className="mt-4 flex gap-2">

@@ -26,7 +26,7 @@ describe('ColorCard', () => {
         color={mockColor}
         onSelect={mockOnSelect}
         onToggleFavorite={mockOnToggleFavorite}
-        isDarkMode={true}
+        _isDarkMode={true}
       />
     )
 
@@ -40,7 +40,7 @@ describe('ColorCard', () => {
         color={mockColor}
         onSelect={mockOnSelect}
         onToggleFavorite={mockOnToggleFavorite}
-        isDarkMode={true}
+        _isDarkMode={true}
       />
     )
 
@@ -57,7 +57,7 @@ describe('ColorCard', () => {
         onSelect={mockOnSelect}
         onToggleFavorite={mockOnToggleFavorite}
         isFavorite={false}
-        isDarkMode={true}
+        _isDarkMode={true}
       />
     )
 
@@ -74,7 +74,7 @@ describe('ColorCard', () => {
         onSelect={mockOnSelect}
         onToggleFavorite={mockOnToggleFavorite}
         isFavorite={false}
-        isDarkMode={true}
+        _isDarkMode={true}
       />
     )
 
@@ -86,7 +86,7 @@ describe('ColorCard', () => {
         onSelect={mockOnSelect}
         onToggleFavorite={mockOnToggleFavorite}
         isFavorite={true}
-        isDarkMode={true}
+        _isDarkMode={true}
       />
     )
 
@@ -99,7 +99,7 @@ describe('ColorCard', () => {
         color={mockColor}
         onSelect={mockOnSelect}
         onToggleFavorite={mockOnToggleFavorite}
-        isDarkMode={true}
+        _isDarkMode={true}
       />
     )
 
@@ -110,7 +110,7 @@ describe('ColorCard', () => {
         color={mockColor}
         onSelect={mockOnSelect}
         onToggleFavorite={mockOnToggleFavorite}
-        isDarkMode={false}
+        _isDarkMode={false}
       />
     )
 

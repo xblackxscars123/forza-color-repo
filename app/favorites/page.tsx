@@ -178,7 +178,7 @@ function FavoritesContent() {
               onClick={toggleTheme}
               className="rounded-md p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
             >
-              {isDarkMode ? 'ðŸŒ™' : 'â˜€ï¸'}
+              {isDarkMode ? '🌙' : '☀️'}
             </button>
             <a
               href="/"
@@ -365,7 +365,7 @@ function FavoritesContent() {
 
       <footer className="border-t border-gray-200 bg-white px-4 py-6 dark:border-gray-700 dark:bg-gray-800">
         <div className="container mx-auto text-center text-sm text-gray-600 dark:text-gray-400">
-          <p>Â© 2025 Forza Color Repo. Not affiliated with Microsoft or Turn 10 Studios.</p>
+          <p>© 2025 Forza Color Repo. Not affiliated with Microsoft or Turn 10 Studios.</p>
         </div>
       </footer>
     </div>

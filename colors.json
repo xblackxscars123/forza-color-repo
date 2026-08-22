@@ -201183,6 +201183,443 @@
         "0.38 R"
       ],
       "cat": "Blue"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Shock (WA628D/GKO)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#CCFF00",
+      "r2": "#CCFF00",
+      "c1": [
+        "0.20 L",
+        "1.00 L",
+        "0.85 L"
+      ],
+      "c2": [
+        "0.20 L",
+        "1.00 L",
+        "1.00 L"
+      ],
+      "cat": "Yellow"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Velocity Yellow (45-300N)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#FFCC00",
+      "r2": null,
+      "c1": [
+        "0.13 L",
+        "1.00 L",
+        "1.00 L"
+      ],
+      "c2": [
+        "0.13 L",
+        "1.00 L",
+        "1.00 L"
+      ],
+      "cat": "Yellow"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Silvermist Metallic (17-331D)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#A0A0A0",
+      "r2": "#A0A0A0",
+      "c1": [
+        "0.00 L",
+        "0.00 L",
+        "0.47 L"
+      ],
+      "c2": [
+        "0.00 L",
+        "0.10 L",
+        "0.72 L"
+      ],
+      "cat": "Red"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Mulsanne Blue Metallic (WA4069)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#2E4A8A",
+      "r2": "#2E4A8A",
+      "c1": [
+        "0.61 L",
+        "0.66 L",
+        "0.39 L"
+      ],
+      "c2": [
+        "0.61 L",
+        "0.76 L",
+        "0.64 L"
+      ],
+      "cat": "Blue"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Hugger Orange (99-523F)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#FF6600",
+      "r2": null,
+      "c1": [
+        "0.06 L",
+        "1.00 L",
+        "1.00 L"
+      ],
+      "c2": [
+        "0.06 L",
+        "1.00 L",
+        "1.00 L"
+      ],
+      "cat": "Orange"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Summit White (GAZ/WA8624)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#F5F5F5",
+      "r2": null,
+      "c1": [
+        "0.00 L",
+        "0.00 L",
+        "0.96 L"
+      ],
+      "c2": [
+        "0.00 L",
+        "0.00 L",
+        "1.00 L"
+      ],
+      "cat": "Red"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Red (67-167F)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#CC0000",
+      "r2": null,
+      "c1": [
+        "0.00 L",
+        "1.00 L",
+        "0.80 L"
+      ],
+      "c2": [
+        "0.00 L",
+        "1.00 L",
+        "0.85 L"
+      ],
+      "cat": "Red"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Hugger Orange (69-675F)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#FF6600",
+      "r2": null,
+      "c1": [
+        "0.06 L",
+        "1.00 L",
+        "1.00 L"
+      ],
+      "c2": [
+        "0.06 L",
+        "1.00 L",
+        "1.00 L"
+      ],
+      "cat": "Orange"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Firemist Gold (70-719G)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#D4AF37",
+      "r2": "#D4AF37",
+      "c1": [
+        "0.12 L",
+        "0.74 L",
+        "0.68 L"
+      ],
+      "c2": [
+        "0.12 L",
+        "0.84 L",
+        "0.93 L"
+      ],
+      "cat": "Yellow"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Silver (82-221G)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#C0C0C0",
+      "r2": "#C0C0C0",
+      "c1": [
+        "0.00 L",
+        "0.00 L",
+        "0.60 L"
+      ],
+      "c2": [
+        "0.00 L",
+        "0.10 L",
+        "0.85 L"
+      ],
+      "cat": "Red"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Bright Red (92-1860)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#CC0000",
+      "r2": null,
+      "c1": [
+        "0.00 L",
+        "1.00 L",
+        "0.80 L"
+      ],
+      "c2": [
+        "0.00 L",
+        "1.00 L",
+        "0.85 L"
+      ],
+      "cat": "Red"
+    },
+    {
+      "m": "Chevrolet",
+      "n": "Chevrolet Rally Yellow",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#FFDD00",
+      "r2": null,
+      "c1": [
+        "0.14 L",
+        "1.00 L",
+        "1.00 L"
+      ],
+      "c2": [
+        "0.14 L",
+        "1.00 L",
+        "1.00 L"
+      ],
+      "cat": "Yellow"
+    },
+    {
+      "m": "Ford",
+      "n": "Ford Lead Foot Grey (JX-7394)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#768291",
+      "r2": null,
+      "c1": [
+        "0.59 L",
+        "0.18 L",
+        "0.57 L"
+      ],
+      "c2": [
+        "0.59 L",
+        "0.18 L",
+        "0.62 L"
+      ],
+      "cat": "Blue"
+    },
+    {
+      "m": "Ford",
+      "n": "Ford Grabber Blue (CI-7210)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#449DED",
+      "r2": "#449DED",
+      "c1": [
+        "0.58 L",
+        "0.71 L",
+        "0.78 L"
+      ],
+      "c2": [
+        "0.58 L",
+        "0.81 L",
+        "1.00 L"
+      ],
+      "cat": "Blue"
+    },
+    {
+      "m": "Ford",
+      "n": "Ford Wimbledon White (N4-7341)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#FEFEE7",
+      "r2": null,
+      "c1": [
+        "0.16 L",
+        "0.09 L",
+        "0.99 L"
+      ],
+      "c2": [
+        "0.16 L",
+        "0.09 L",
+        "1.00 L"
+      ],
+      "cat": "Yellow"
+    },
+    {
+      "m": "Dodge",
+      "n": "Dodge Plum Crazy Purple (FHG)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#5C2D91",
+      "r2": "#5C2D91",
+      "c1": [
+        "0.74 L",
+        "0.69 L",
+        "0.42 L"
+      ],
+      "c2": [
+        "0.74 L",
+        "0.79 L",
+        "0.67 L"
+      ],
+      "cat": "Purple"
+    },
+    {
+      "m": "Dodge",
+      "n": "Dodge Plum Crazy Purple (C7)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#6A2D8F",
+      "r2": "#6A2D8F",
+      "c1": [
+        "0.77 L",
+        "0.68 L",
+        "0.41 L"
+      ],
+      "c2": [
+        "0.77 L",
+        "0.78 L",
+        "0.66 L"
+      ],
+      "cat": "Pink/Magenta"
+    },
+    {
+      "m": "Dodge",
+      "n": "Dodge Green Go (MGM)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#4CAF50",
+      "r2": null,
+      "c1": [
+        "0.34 L",
+        "0.56 L",
+        "0.68 L"
+      ],
+      "c2": [
+        "0.34 L",
+        "0.56 L",
+        "0.73 L"
+      ],
+      "cat": "Green"
+    },
+    {
+      "m": "Holden",
+      "n": "Holden Cosmo Purple Metallic (970L/72U)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#6A2D8F",
+      "r2": "#6A2D8F",
+      "c1": [
+        "0.77 L",
+        "0.68 L",
+        "0.41 L"
+      ],
+      "c2": [
+        "0.77 L",
+        "0.78 L",
+        "0.66 L"
+      ],
+      "cat": "Pink/Magenta"
+    },
+    {
+      "m": "Pontiac",
+      "n": "Pontiac GTO Cosmo Purple Metallic (72U/WA970L)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#6A2D8F",
+      "r2": "#6A2D8F",
+      "c1": [
+        "0.77 L",
+        "0.68 L",
+        "0.41 L"
+      ],
+      "c2": [
+        "0.77 L",
+        "0.78 L",
+        "0.66 L"
+      ],
+      "cat": "Pink/Magenta"
+    },
+    {
+      "m": "Toyota",
+      "n": "Toyota Pink Sapphire Metallic (3T4)",
+      "t": "Metal Flake",
+      "sh": "Vehicle",
+      "r1": "#AA4A8A",
+      "r2": "#AA4A8A",
+      "c1": [
+        "0.89 L",
+        "0.56 L",
+        "0.51 L"
+      ],
+      "c2": [
+        "0.89 L",
+        "0.66 L",
+        "0.76 L"
+      ],
+      "cat": "Red"
+    },
+    {
+      "m": "Lexus",
+      "n": "Lexus Light Green (6J4)",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#90EE90",
+      "r2": null,
+      "c1": [
+        "0.33 L",
+        "0.39 L",
+        "0.93 L"
+      ],
+      "c2": [
+        "0.33 L",
+        "0.39 L",
+        "0.98 L"
+      ],
+      "cat": "Green"
+    },
+    {
+      "m": "Lamborghini",
+      "n": "Lamborghini Aventador Colors",
+      "t": "Normal",
+      "sh": "Vehicle",
+      "r1": "#CC0000",
+      "r2": null,
+      "c1": [
+        "0.00 L",
+        "1.00 L",
+        "0.80 L"
+      ],
+      "c2": [
+        "0.00 L",
+        "1.00 L",
+        "0.85 L"
+      ],
+      "cat": "Red"
     }
   ]
 }

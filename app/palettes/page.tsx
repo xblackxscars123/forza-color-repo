@@ -269,7 +269,7 @@ export default function PalettesPage() {
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
                 }`}
               >
-                ðŸ”¥ Trending
+                🔥 Trending
               </button>
               <button
                 onClick={() => setSort('newest')}
@@ -279,7 +279,7 @@ export default function PalettesPage() {
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
                 }`}
               >
-                âœ¨ Newest
+                ✨ Newest
               </button>
               <button
                 onClick={() => setSort('highest-rated')}
@@ -289,7 +289,7 @@ export default function PalettesPage() {
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
                 }`}
               >
-                â­ Highest Rated
+                ⭐ Highest Rated
               </button>
             </div>
 
@@ -301,7 +301,7 @@ export default function PalettesPage() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 transition-colors"
                 title="Export currently visible community presets to a JSON file"
               >
-                ðŸ“¤ Export Feed
+                📤 Export Feed
               </button>
               <button
                 onClick={() => handleExport('favorites')}
@@ -309,7 +309,7 @@ export default function PalettesPage() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 transition-colors"
                 title="Export your favorite color schemes to a JSON file"
               >
-                â­ Export Favorites ({favoritesCount})
+                ⭐ Export Favorites ({favoritesCount})
               </button>
               <button
                 onClick={handleCreatePalette}
@@ -330,7 +330,7 @@ export default function PalettesPage() {
                   onClick={() => setActiveTag(null)}
                   className="ml-1 rounded-full p-0.5 hover:bg-blue-200 dark:hover:bg-blue-800"
                 >
-                  Ã—
+                  ×
                 </button>
               </span>
             </div>

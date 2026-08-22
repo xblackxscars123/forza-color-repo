@@ -84,6 +84,9 @@ const StyleBadge: React.FC<{ style: TransitionMeta['style'] }> = ({ style }) => 
     subtle: { color: '#8b5cf6', label: 'Subtle' },
     modern: { color: '#3b82f6', label: 'Modern' },
     elegant: { color: '#f97316', label: 'Elegant' },
+    dynamic: { color: '#10b981', label: 'Dynamic' },
+    tech: { color: '#00ff85', label: 'Tech' },
+    retro: { color: '#00ff41', label: 'Retro' },
   }
 
   const config = styleConfig[style]
@@ -357,11 +360,12 @@ export const TransitionGallery: React.FC = () => {
                      text-sm text-gray-300 focus:outline-none focus:border-gray-600"
         >
           <option value="all">All Styles</option>
-          <option value="cinematic">Cinematic</option>
+          <option value="subtle">Subtle</option>
+          <option value="modern">Modern</option>
+          <option value="elegant">Elegant</option>
+          <option value="dynamic">Dynamic</option>
           <option value="tech">Tech</option>
           <option value="retro">Retro</option>
-          <option value="sporty">Sporty</option>
-          <option value="abstract">Abstract</option>
         </select>
       </div>
 

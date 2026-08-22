@@ -6,7 +6,30 @@
  * 
  * Requirements: Node.js 18+, ws, dgram (built-in)
  * Install: npm install ws
+ * 
+ * This script auto-installs the 'ws' dependency if it is missing.
  */
+
+const { execSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+// ── Self-install guard: ensure 'ws' is available before requiring it ──
+function ensureWs() {
+  try {
+    require.resolve('ws');
+  } catch (e) {
+    console.log('[Forza Bridge] Dependency "ws" not found — installing automatically...');
+    try {
+      execSync('npm install ws --no-audit --no-fund', { stdio: 'inherit', cwd: __dirname });
+      console.log('[Forza Bridge] "ws" installed successfully.');
+    } catch (err) {
+      console.error('[Forza Bridge] Failed to auto-install "ws". Please run: npm install ws');
+      process.exit(1);
+    }
+  }
+}
+ensureWs();
 
 const dgram = require('dgram');
 const { WebSocketServer } = require('ws');
