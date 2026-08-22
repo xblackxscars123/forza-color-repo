@@ -41,7 +41,7 @@ export const metadata = {
     },
   },
   icons: {
-    icon: '/favicon.svg',
+    icon: '/icon.svg',
     apple: '/logo.svg',
   },
   openGraph: {
@@ -154,7 +154,7 @@ export default function RootLayout({ children }) {
           content="vG2Z9j6nstH8oDSGfxfICIrbefBCUu0cIttuSxMIiOk"
         />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/logo.svg" />
 
         {/* Resource hints for faster external resource loading */}

@@ -11,7 +11,7 @@
   "version": "1.0.0",
   "icons": [
     {
-      "src": "/logo.svg",
+      "src": "/icon.svg",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "maskable any"
@@ -29,14 +29,14 @@
       "short_name": "Search",
       "description": "Search the color database",
       "url": "/?search=true",
-      "icons": [{ "src": "/logo.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icon.svg", "sizes": "192x192", "type": "image/svg+xml" }]
     },
     {
       "name": "TuneForge Lab",
       "short_name": "TuneForge",
       "description": "Access tuning tools",
       "url": "/tuneforge",
-      "icons": [{ "src": "/logo.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icon.svg", "sizes": "192x192", "type": "image/svg+xml" }]
     }
   ]
 }
