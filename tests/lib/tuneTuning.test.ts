@@ -65,7 +65,7 @@ describe('tuneLimits helpers', () => {
   it('maps slot labels to the correct slider range', () => {
     const dirt = clampTuneRecord({
       'tire-pressure-rear': 14,        // below min → 15
-      'spring-rate-front': 700,        // above max → 300
+      'spring-rate-front': 700,        // above max → 2000
       'ride-height-rear': 22,          // above max → 15
       'differential-rear-accel': 100,  // ok
       'brake-balance': 45,             // ok

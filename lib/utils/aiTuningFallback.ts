@@ -228,7 +228,7 @@ export function generateDeterministicTune(input: AiTuningFallbackInput): AiTunin
     gearCount: 6,
     handlingBalance: 0,
     bumpStiffness: 60,
-    springFrequency: 1.5,
+    springFrequency: 2.5,
     gameVersion,
     compound: input.compound || 'Sport',
   })
