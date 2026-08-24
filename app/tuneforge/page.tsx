@@ -10,7 +10,8 @@ import {
   Wind,
   MessageSquare,
   Lightbulb,
-  Crosshair
+  Crosshair,
+  Upload
 } from 'lucide-react'
 // Shared FH5 in-game slider limits — guarantees generated tunes stay enterable.
 import { clampTuneRecord } from "../../lib/utils/tuneLimits"
@@ -3070,7 +3071,7 @@ function EnhanceDrawer({accentColor, hasAI, prov, onClose, onEnhance}) {
   );
 }
 
-function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab}) {
+function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab, onLoadTune}) {
   const [tunePage,    setTunePage]    = useState("Tires");
   const [toast,       setToast]       = useState(null);
   const [overlay,     setOverlay]     = useState(null);
@@ -3283,8 +3284,8 @@ User request: ${extraPrompt}` : usr;
     }}>
       
       {toast&&<Toast msg={toast} onDone={()=>setToast(null)}/>}
-      {overlay==="save"&&<SaveDrawer appState={appState} tunePages={tunePages} onLoad={()=>{}} onClose={()=>setOverlay(null)}/>}
-      {overlay==="mytunes"&&<SaveDrawer browseOnly appState={appState} tunePages={tunePages} onLoad={()=>{}} onClose={()=>setOverlay(null)}/>}
+      {overlay==="save"&&<SaveDrawer appState={appState} tunePages={tunePages} onLoad={handleLoadSavedTune} onClose={()=>setOverlay(null)}/>}
+      {overlay==="mytunes"&&<SaveDrawer browseOnly appState={appState} tunePages={tunePages} onLoad={handleLoadSavedTune} onClose={()=>setOverlay(null)}/>}
       {overlay==="wizard"&&<Wizard ctx={{...appState}} onClose={()=>setOverlay(null)}/>}
       {overlay==="menu"&&<HamburgerMenu
         isOutputScreen={true}
@@ -3576,7 +3577,22 @@ IMPORTANT — do NOT change these settings: ${lockList.join(", ")}.` : "";
                   {label:"Drift",      bal:90, agg:100, tip:"Maximum angle"},
                 ].map(({label,bal,agg,tip})=>{
                   const active = feelBalance===bal && feelAggress===agg;
-                  return (
+  const handleLoadSavedTune = (saved) => {
+    if (!saved || !saved.appState) return
+    setAppState(saved.appState)
+    if (saved.tunePages && Object.keys(saved.tunePages).length) {
+      setTunePages(saved.tunePages)
+      setScreen('output')
+    } else {
+      const generated = clampTunePages(calcTune(saved.appState))
+      setTunePages(generated)
+      setScreen('output')
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setToast('Tune loaded!')
+  }
+
+  return (
                     <button key={label} title={tip} onClick={()=>{
                       setFeelBalance(bal); setFeelAggress(agg);
                       recalc(bal,agg); setTunePage("Springs");
@@ -3683,6 +3699,18 @@ IMPORTANT — do NOT change these settings: ${lockList.join(", ")}.` : "";
                 {aiEnhancing?<RefreshCw size={12} color={C.muted} />:hasAI?
                 <>✦ Enhance</>:
                 <>✦ Enhance</>}
+              </button>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7,marginBottom:7}}>
+              <button onClick={onBack} style={{...S.btnHover,padding:"12px",background:C.card,border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontFamily:C.fBody,fontSize:12,fontWeight:500,gap:5,transition:"all 0.2s"}}>
+                <Upload size={14} color={accentColor} />
+                Load Tune
+              </button>
+              <button onClick={()=>{
+                if(Object.keys(tunePages||{}).length && !window.confirm("Start a new tune? This one won't be saved unless you save it first.")) return;
+                onNewTune();
+              }} style={{...S.btnHover,padding:"12px",background:`linear-gradient(135deg, ${C.accentLo} 0%, transparent 100%)`,border:`1px solid ${C.accent}30`,borderRadius:10,color:C.text,fontFamily:C.fBody,fontSize:12,transition:"all 0.2s"}}>
+                ↺ New tune
               </button>
             </div>
                         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:6}}>
@@ -4066,7 +4094,7 @@ const SHEETS   = ["All","Vehicle","Wheel","Favs"];
 
 
 // ─── INPUT SCREEN ──────────────────────────────────────────────────────────
-function InputScreen({ appState, setAppState, onGenerate }) {
+function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
   const make = appState.make || ""
   const model = appState.model || ""
   const year = appState.year || ""
@@ -4273,7 +4301,24 @@ function InputScreen({ appState, setAppState, onGenerate }) {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-          <div />
+          <button
+            onClick={onLoadTune}
+            style={{ 
+              ...S.secondaryBtn,
+              display: "flex",
+              alignItems: "center",
+              gap: 6
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-1px)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+            }}
+          >
+            <Upload size={14} />
+            <span>Load Tune</span>
+          </button>
           <button
             onClick={() => setShowSettings(true)}
             style={{ 
@@ -4785,6 +4830,80 @@ export default function App() {
     window.location.href = "/"
   }
 
+  const handleLoadTune = (raw) => {
+    try {
+      let payload = raw
+      if (typeof raw === 'string') {
+        const trimmed = raw.trim()
+        const m = trimmed.match(/<!--TL:([A-Za-z0-9+/=\s]+):LT-->/)
+        if (m) {
+          const cleaned = m[1].replace(/\s+/g, '')
+          payload = decodeShareConfig(cleaned)
+        } else {
+          payload = JSON.parse(trimmed)
+        }
+      }
+      if (!payload || typeof payload !== 'object') throw new Error('Invalid tune data')
+      const needed = ['make','model','driveType','tuneId']
+      const missing = needed.filter(k => !payload[k])
+      if (missing.length) throw new Error(`Missing fields: ${missing.join(', ')}`)
+      const restored = {
+        make: payload.make || '',
+        model: payload.model || '',
+        year: payload.year || '',
+        pi: payload.pi || 500,
+        driveType: payload.driveType || 'RWD',
+        tuneId: payload.tuneId || 'Balanced',
+        carClass: payload.carClass || 'N/A',
+        units: payload.units || appState.units || { weight: 'lbs', springs: 'lbs/in', pressure: 'psi', speed: 'mph' },
+        inputDevice: payload.inputDevice || appState.inputDevice || 'controller',
+        surface: payload.surface || 'Tarmac',
+        compound: payload.compound || 'Sport',
+        gameVersion: payload.gameVersion || 'FH6',
+        weight: payload.weight || 1500,
+        weightDist: payload.weightDist || 50,
+        redlineRpm: payload.redlineRpm || 7000,
+        peakTorqueRpm: payload.peakTorqueRpm || 4500,
+        maxTorque: payload.maxTorque || 400,
+        topspeed: payload.topspeed || 180,
+        gears: payload.gears || 6,
+        tireWF: payload.tireWF || '275/35R19',
+        tireWR: payload.tireWR || '275/35R19',
+        hasAero: payload.hasAero ?? true,
+        aeroF: payload.aeroF || 150,
+        aeroR: payload.aeroR || 150,
+        dragCd: payload.dragCd || 0.3,
+        dragDist: payload.dragDist || 'quarter',
+        feelBalance: payload.feelBalance || 50,
+        feelAggression: payload.feelAggression || 50,
+        stockFd: payload.stockFd || 3.5,
+        stockGears: payload.stockGears || [3.5, 2.5, 1.8, 1.4, 1.1, 0.9],
+        includeGearing: payload.includeGearing ?? true,
+      }
+      setAppState(restored)
+      const generated = clampTunePages(calcTune(restored))
+      setTunePages(generated)
+      setScreen('output')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      setToast('Tune loaded!')
+    } catch (e) {
+      setToast('Failed to load tune: ' + (e.message || 'invalid file'))
+    }
+  }
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => handleLoadTune(reader.result)
+    reader.readAsText(file)
+    e.target.value = ''
+  }
+
+  const triggerLoad = () => {
+    document.getElementById('tune-file-input')?.click()
+  }
+
   return (
     <div
       style={{
@@ -4797,6 +4916,7 @@ export default function App() {
         overflow: "hidden",
       }}
     >
+      <input id="tune-file-input" type="file" accept=".json,.txt" onChange={handleFileChange} style={{ display: 'none' }} />
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@300;400;500&family=Share+Tech+Mono&display=swap" />
       <style dangerouslySetInnerHTML={{ __html: getThemeStyle(isDarkMode) }}></style>
       
@@ -4857,6 +4977,24 @@ export default function App() {
         
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <button
+            onClick={triggerLoad}
+            style={{ 
+              ...S.secondaryBtn,
+              display: "flex",
+              alignItems: "center",
+              gap: 6
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-1px)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+            }}
+          >
+            <Upload size={14} />
+            <span>Load Tune</span>
+          </button>
+          <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
             style={{ 
@@ -4913,7 +5051,7 @@ export default function App() {
           }}
         >
           {screen === "input" ? (
-            <InputScreen appState={appState} setAppState={setAppState} onGenerate={handleGenerate} />
+            <InputScreen appState={appState} setAppState={setAppState} onGenerate={handleGenerate} onLoadTune={triggerLoad} />
           ) : (
             <OutputScreen
               appState={appState}
@@ -4925,6 +5063,7 @@ export default function App() {
               inputDevice={appState.inputDevice}
               onSaveUnits={handleSaveUnits}
               onGoToPaintLab={handleGoToPaintLab}
+              onLoadTune={triggerLoad}
             />
           )}
         </div>
