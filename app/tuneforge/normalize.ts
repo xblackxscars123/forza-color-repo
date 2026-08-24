@@ -67,10 +67,30 @@ function clamp(val: number, min: number, max: number, dp = 1) {
   return parseFloat(Math.min(max, Math.max(min, val)).toFixed(dp))
 }
 
-/** Weight-to-spring-rate baseline in lb/in */
-function baseSpring(weightKg: number): number {
-  const lbs = weightKg * 2.205
-  return Math.round(lbs / 18)
+/** Natural-frequency spring calculation matching fh5/fh6 calculators.
+ *  K = 4π² × f² × corner_mass / 175.127
+ *  corner_mass = (weight × frontBias%) / 2
+ *  effective_mass = max(corner_mass, dynamic_mass_from_weight_transfer)
+ */
+function calculateSpring(weightKg: number, frontBias: number, springFrequency: number): number {
+  const w = frontBias / 100
+  const cornerMass = (weightKg * w) / 2
+  const wheelbase = 2.5
+  const cgHeight = 0.5
+  const trackWidth = 1.55
+  const staticFront = weightKg * w
+  const staticRear = weightKg * (1 - w)
+  const longTransfer = (weightKg * cgHeight * 1.0) / wheelbase
+  const latTransfer = (weightKg * cgHeight * 1.0) / (2 * trackWidth)
+  const frontLeft = staticFront / 2 - longTransfer / 2 - latTransfer
+  const frontRight = staticFront / 2 - longTransfer / 2 + latTransfer
+  const rearLeft = staticRear / 2 + longTransfer / 2 - latTransfer
+  const rearRight = staticRear / 2 + longTransfer / 2 + latTransfer
+  const maxDynamicMass = Math.max(frontLeft, frontRight, rearLeft, rearRight) / 2
+  const effectiveMass = Math.max(cornerMass, maxDynamicMass)
+  const kNm = 4 * Math.PI * Math.PI * springFrequency * springFrequency * effectiveMass
+  const kLbIn = kNm / 175.127
+  return Math.round(Math.max(50, Math.min(2000, kLbIn)) / 5) * 5
 }
 
 /** Power-to-weight ratio (hp/kg) */
@@ -84,9 +104,17 @@ export function generateTune(car: CarProfile, objective: TuneObjective): Normali
   const isRWD = car.drivetrain === 'RWD'
   const isFWD = car.drivetrain === 'FWD'
 
-  // ── Baseline springs ───────────────────────────────────────────────────────
-  const baseF = baseSpring(car.weight * (car.frontBias / 100))
-  const baseR = baseSpring(car.weight * (rearBias / 100))
+  // ── Baseline springs (physics-based, matching fh5/fh6 calculators) ──────
+  const springHz: Record<TuneObjective, number> = {
+    grip: 2.8,
+    drift: 1.8,
+    'top-speed': 2.2,
+    'off-road': 1.6,
+    rally: 2.5,
+    drag: 2.5,
+  }
+  const baseF = calculateSpring(car.weight, car.frontBias, springHz[objective])
+  const baseR = calculateSpring(car.weight, 100 - car.frontBias, springHz[objective])
 
   // ── Objective multipliers ──────────────────────────────────────────────────
   const obj: Record<TuneObjective, () => NormalizedTune> = {
@@ -103,8 +131,8 @@ export function generateTune(car: CarProfile, objective: TuneObjective): Normali
         caster: clamp(5.0 + car.stats.speed * 0.1, 4.5, 7.0),
       },
       suspension: {
-        springFront: clamp(baseF * 1.25, 100, 300, 0),
-        springRear: clamp(baseR * 1.20, 95, 280, 0),
+        springFront: clamp(baseF * 1.25, 50, 2000, 0),
+        springRear: clamp(baseR * 1.20, 50, 2000, 0),
         rideHeightFront: clamp(6.5 - car.stats.handling * 0.1, 4.5, 9.0),
         rideHeightRear: clamp(6.8 - car.stats.handling * 0.1, 4.5, 9.0),
         arbFront: clamp(30 + car.stats.handling * 2, 20, 55, 0),
@@ -141,8 +169,8 @@ export function generateTune(car: CarProfile, objective: TuneObjective): Normali
         caster: 6.5,
       },
       suspension: {
-        springFront: clamp(baseF * 1.1, 90, 180, 0),
-        springRear: clamp(baseR * 0.85, 70, 140, 0),
+        springFront: clamp(baseF * 1.1, 50, 2000, 0),
+        springRear: clamp(baseR * 0.85, 50, 2000, 0),
         rideHeightFront: 4.8,
         rideHeightRear: 4.5,
         arbFront: clamp(28, 20, 40, 0),
@@ -173,8 +201,8 @@ export function generateTune(car: CarProfile, objective: TuneObjective): Normali
         caster: clamp(4.5 + car.stats.speed * 0.05, 4.0, 6.0),
       },
       suspension: {
-        springFront: clamp(baseF * 1.1, 100, 260, 0),
-        springRear: clamp(baseR * 1.05, 95, 250, 0),
+        springFront: clamp(baseF * 1.1, 50, 2000, 0),
+        springRear: clamp(baseR * 1.05, 50, 2000, 0),
         rideHeightFront: clamp(6.5, 5.5, 8.5),
         rideHeightRear: clamp(6.8, 5.8, 8.8),
         arbFront: clamp(25, 18, 40, 0),
@@ -205,8 +233,8 @@ export function generateTune(car: CarProfile, objective: TuneObjective): Normali
         caster: 4.5,
       },
       suspension: {
-        springFront: clamp(baseF * 0.75, 60, 140, 0),
-        springRear: clamp(baseR * 0.70, 55, 130, 0),
+        springFront: clamp(baseF * 0.75, 50, 2000, 0),
+        springRear: clamp(baseR * 0.70, 50, 2000, 0),
         rideHeightFront: clamp(9.5 + car.stats.offroad * 0.2, 7.5, 13.0),
         rideHeightRear: clamp(9.8 + car.stats.offroad * 0.2, 8.0, 13.5),
         arbFront: clamp(18, 10, 30, 0),
@@ -237,8 +265,8 @@ export function generateTune(car: CarProfile, objective: TuneObjective): Normali
         caster: 5.0,
       },
       suspension: {
-        springFront: clamp(baseF * 0.85, 70, 160, 0),
-        springRear: clamp(baseR * 0.82, 65, 150, 0),
+        springFront: clamp(baseF * 0.85, 50, 2000, 0),
+        springRear: clamp(baseR * 0.82, 50, 2000, 0),
         rideHeightFront: clamp(8.0 + car.stats.offroad * 0.1, 6.5, 11.0),
         rideHeightRear: clamp(8.5 + car.stats.offroad * 0.1, 7.0, 11.5),
         arbFront: clamp(22, 15, 35, 0),
@@ -269,8 +297,8 @@ export function generateTune(car: CarProfile, objective: TuneObjective): Normali
         caster: 4.0,
       },
       suspension: {
-        springFront: clamp(baseF * 0.8, 70, 150, 0),
-        springRear: clamp(baseR * 1.3, 130, 300, 0),
+        springFront: clamp(baseF * 0.8, 50, 2000, 0),
+        springRear: clamp(baseR * 1.3, 50, 2000, 0),
         rideHeightFront: 8.0,
         rideHeightRear: 7.0,
         arbFront: clamp(15, 10, 25, 0),
