@@ -1,21 +1,10 @@
 // Core Types
-export interface CarColor {
-  make: string
-  model?: string
-  year?: number | null
-  colorName: string
-  colorType?: string
-  color1: HSBColor
-  color2: HSBColor
-  isGenerated?: boolean
-  uniqueId?: string
-  original_hex?: string
-}
+import type { CarColor } from './color'
 
 // Re-export car types
 export * from '@/types/car'
-export * from '@/types/color'
 
+export type { CarColor } from './color'
 export interface HSBColor {
   h: number
   s: number

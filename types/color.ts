@@ -4,6 +4,8 @@ export interface ColorLayer {
   b: number
 }
 
+export type HSBColor = ColorLayer
+
 export interface CarColor {
   make: string
   model: string

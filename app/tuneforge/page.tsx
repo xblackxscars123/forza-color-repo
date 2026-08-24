@@ -3071,7 +3071,7 @@ function EnhanceDrawer({accentColor, hasAI, prov, onClose, onEnhance}) {
   );
 }
 
-function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab, onLoadTune}) {
+function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab, onLoadTune, onLoadSaved}) {
   const [tunePage,    setTunePage]    = useState("Tires");
   const [toast,       setToast]       = useState(null);
   const [overlay,     setOverlay]     = useState(null);
@@ -3284,8 +3284,8 @@ User request: ${extraPrompt}` : usr;
     }}>
       
       {toast&&<Toast msg={toast} onDone={()=>setToast(null)}/>}
-      {overlay==="save"&&<SaveDrawer appState={appState} tunePages={tunePages} onLoad={handleLoadSavedTune} onClose={()=>setOverlay(null)}/>}
-      {overlay==="mytunes"&&<SaveDrawer browseOnly appState={appState} tunePages={tunePages} onLoad={handleLoadSavedTune} onClose={()=>setOverlay(null)}/>}
+      {overlay==="save"&&<SaveDrawer appState={appState} tunePages={tunePages} onLoad={onLoadSaved} onClose={()=>setOverlay(null)}/>}
+      {overlay==="mytunes"&&<SaveDrawer browseOnly appState={appState} tunePages={tunePages} onLoad={onLoadSaved} onClose={()=>setOverlay(null)}/>}
       {overlay==="wizard"&&<Wizard ctx={{...appState}} onClose={()=>setOverlay(null)}/>}
       {overlay==="menu"&&<HamburgerMenu
         isOutputScreen={true}
@@ -3577,22 +3577,7 @@ IMPORTANT — do NOT change these settings: ${lockList.join(", ")}.` : "";
                   {label:"Drift",      bal:90, agg:100, tip:"Maximum angle"},
                 ].map(({label,bal,agg,tip})=>{
                   const active = feelBalance===bal && feelAggress===agg;
-  const handleLoadSavedTune = (saved) => {
-    if (!saved || !saved.appState) return
-    setAppState(saved.appState)
-    if (saved.tunePages && Object.keys(saved.tunePages).length) {
-      setTunePages(saved.tunePages)
-      setScreen('output')
-    } else {
-      const generated = clampTunePages(calcTune(saved.appState))
-      setTunePages(generated)
-      setScreen('output')
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    setToast('Tune loaded!')
-  }
-
-  return (
+                  return (
                     <button key={label} title={tip} onClick={()=>{
                       setFeelBalance(bal); setFeelAggress(agg);
                       recalc(bal,agg); setTunePage("Springs");
@@ -3702,7 +3687,7 @@ IMPORTANT — do NOT change these settings: ${lockList.join(", ")}.` : "";
               </button>
             </div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7,marginBottom:7}}>
-              <button onClick={onBack} style={{...S.btnHover,padding:"12px",background:C.card,border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontFamily:C.fBody,fontSize:12,fontWeight:500,gap:5,transition:"all 0.2s"}}>
+              <button onClick={onLoadTune} style={{...S.btnHover,padding:"12px",background:C.card,border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontFamily:C.fBody,fontSize:12,fontWeight:500,gap:5,transition:"all 0.2s"}}>
                 <Upload size={14} color={accentColor} />
                 Load Tune
               </button>
@@ -4904,6 +4889,20 @@ export default function App() {
     document.getElementById('tune-file-input')?.click()
   }
 
+  const handleLoadSavedTune = (saved) => {
+    if (!saved || !saved.appState) return
+    setAppState(saved.appState)
+    if (saved.tunePages && Object.keys(saved.tunePages).length) {
+      setTunePages(saved.tunePages)
+    } else {
+      const generated = clampTunePages(calcTune(saved.appState))
+      setTunePages(generated)
+    }
+    setScreen('output')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setToast('Tune loaded!')
+  }
+
   return (
     <div
       style={{
@@ -5064,6 +5063,7 @@ export default function App() {
               onSaveUnits={handleSaveUnits}
               onGoToPaintLab={handleGoToPaintLab}
               onLoadTune={triggerLoad}
+              onLoadSaved={handleLoadSavedTune}
             />
           )}
         </div>

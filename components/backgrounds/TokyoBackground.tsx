@@ -79,6 +79,14 @@ const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecure
     setMediaSrc(src)
     if (selectedMedia.endsWith('.mp4') || selectedMedia.endsWith('.webm')) {
       setIsVideo(true)
+      const video = videoRef.current
+      if (video) {
+        const onReady = () => setMediaLoaded(true)
+        video.addEventListener('loadeddata', onReady, { once: true })
+        video.addEventListener('canplay', onReady, { once: true })
+        video.src = src
+        video.load()
+      }
     } else {
       setIsVideo(false)
       const img = new Image()
