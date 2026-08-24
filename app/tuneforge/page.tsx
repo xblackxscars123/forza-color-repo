@@ -2208,7 +2208,7 @@ async function callAI(providerId, apiKey, sys, usr) {
       // Key in header (x-goog-api-key) AND query param — Android WebView sometimes strips query strings
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
       let r;
-      try { r = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},body:JSON.stringify({contents:[{role:"user",parts:[{text:sys+"\n\n"+usr}]}],generationConfig:{temperature:0.4,maxOutputTokens:4096}})}); }
+      try { r = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},body:JSON.stringify({contents:[{role:"user",parts:[{text:sys+"\n\n"+usr}]}],generationConfig:{temperature:0.7,maxOutputTokens:8192}})}); }
       catch(netErr) { throw new Error("Network error — check internet connection"); }
       if(r.status===404) {
         const body = await r.json().catch(()=>({}));
@@ -2224,7 +2224,7 @@ async function callAI(providerId, apiKey, sys, usr) {
           const wait = attempt * 5000;
           console.log(`TuneLab AI: 503 on ${model} — waiting ${wait/1000}s (attempt ${attempt}/3)`);
           await new Promise(res=>setTimeout(res,wait));
-          const r2 = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},body:JSON.stringify({contents:[{role:"user",parts:[{text:sys+"\n\n"+usr}]}],generationConfig:{temperature:0.4,maxOutputTokens:4096}})}).catch(()=>null);
+          const r2 = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},body:JSON.stringify({contents:[{role:"user",parts:[{text:sys+"\n\n"+usr}]}],generationConfig:{temperature:0.7,maxOutputTokens:8192}})}).catch(()=>null);
           if(!r2) continue;
           if(r2.ok){ const d2=await r2.json(); console.log(`TuneLab AI: responded via ${model} after ${attempt} retry`); return d2.candidates?.[0]?.content?.parts?.[0]?.text||""; }
           if(r2.status!==503) break;
@@ -2241,125 +2241,115 @@ async function callAI(providerId, apiKey, sys, usr) {
     throw new Error("No Gemini model available — try a different AI provider or use Manual Copy");
   }
   if (providerId === "openai") {
-    const r = await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"gpt-4o-mini",messages:[{role:"system",content:sys},{role:"user",content:usr}],temperature:0.4,max_tokens:3000})});
+    const r = await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"gpt-4o-mini",messages:[{role:"system",content:sys},{role:"user",content:usr}],temperature:0.7,max_tokens:6000})});
     if(!r.ok) throw new Error("OpenAI "+r.status);
     const d = await r.json(); return d.choices?.[0]?.message?.content||"";
   }
   if (providerId === "claude") {
-    const r = await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01"},body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:3000,system:sys,messages:[{role:"user",content:usr}]})});
+    const r = await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01"},body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:6000,system:sys,messages:[{role:"user",content:usr}]})});
     if(!r.ok) throw new Error("Claude "+r.status);
     const d = await r.json(); return d.content?.[0]?.text||"";
   }
   throw new Error("Unknown provider");
 }
 
-function buildEnhancePrompt(s, tune) {
+function buildEnhancePrompt(s, tune, mode = "optimize") {
   const tm = TUNE_MODES.find(t=>t.id===s.tuneId);
-  const allValues = [];
+  
+  // Build rich tune data with tips/notes
+  const tuneDetails = [];
   TUNE_PAGES.forEach(pg=>{
     const d = tune[pg]; if(!d) return;
-    (d.values||[]).forEach(r=>allValues.push(`${pg}/${r.key}: ${r.value}`));
+    const lines = (d.values||[]).map(r=>`  ${r.key}: ${r.value}${r.note ? ` (${r.note})` : ''}`);
+    tuneDetails.push(`[${pg}]\n${lines.join('\n')}${d.tip ? `\n  TIP: ${d.tip}` : ''}`);
   });
-  const sections = TUNE_PAGES.filter(pg=>tune[pg]).join(",");
-
-  // Feel slider intent — explain WHY values deviate from meta ranges
-  const bal = s.feelBalance ?? 50;
-  const agg = s.feelAggression ?? 50;
-  const balIntent = bal < 40
-    ? "User wants stable/planted handling — front biased, ARB and springs favor understeer"
-    : bal > 60
-    ? "User wants tail-happy/rotational handling — rear bias, softer front ARB, more rotation"
-    : "User wants neutral balance — no strong handling bias applied";
-  const aggIntent = agg < 40
-    ? "User wants conservative/planted setup — damping and ARB kept soft, predictable"
-    : agg > 60
-    ? "User wants aggressive/sharp setup — stiffer damping, higher ARB, snappy response"
-    : "User wants moderate aggression — balanced stiffness throughout";
+  const sections = TUNE_PAGES.filter(pg=>tune[pg]).join(", ");
 
   // Car physics context
   const wKg    = s.units?.weight === "lbs" ? (s.weight||1500)/2.205 : (s.weight||1500);
+  const wLbs   = s.units?.weight === "lbs" ? (s.weight||1500) : Math.round((s.weight||1500)*2.205);
   const torqNm = s.units?.weight === "lbs" ? (s.maxTorque||400)*1.356 : (s.maxTorque||400);
+  const torqLbFt = s.maxTorque || 400;
+  const hp     = s.horsepower || Math.round(torqNm * wKg / 2250);
   const pwrWt  = torqNm / wKg;
-
-  // Drivetrain-specific validated ranges (sourced: forza.guide, forzafire.com)
   const dt = s.driveType || "AWD";
-  const arbRanges = dt==="AWD" ? "AWD ARB: front 22–30, rear 28–38"
-                  : dt==="RWD" ? "RWD ARB: front 18–25, rear 25–35"
-                  : "FWD ARB: front 8–15, rear 25–40";
-  const diffRanges = dt==="AWD"
-    ? "AWD diff (forza.guide): accel 25–40%, decel 0–15%, center ~65%. High accel = power oversteer. High decel = lift-off understeer."
-    : dt==="RWD"
-    ? "RWD diff (forza.guide): accel 25–65% road, decel 0–15%. Drift: accel 80–100%."
-    : "FWD diff: accel 15–30%, decel 0–10%.";
+  
+  const bal = s.feelBalance ?? 50;
+  const agg = s.feelAggression ?? 50;
+  const balLabel = bal < 40 ? "stable/planted (understeer-biased)" : bal > 60 ? "tail-happy/rotational (oversteer-biased)" : "neutral";
+  const aggLabel = agg < 40 ? "conservative/predictable" : agg > 60 ? "aggressive/sharp" : "moderate";
+  
   const compound = s.compound || "Sport";
-  const tireMeta = compound==="Race Slick" ? "28–32.5 psi"
-                 : compound==="Semi-Slick"  ? "27–29.5 psi"
-                 : compound==="Sport"       ? "25–28 psi"
-                 : compound==="Off-Road"    ? "15.5–21 psi"
-                 : compound==="Rally"       ? "24–26.5 psi"
-                 : compound==="Drift"       ? "26–30 psi"
-                 : "24–26.5 psi";
+  const tirePsi = compound==="Race Slick" ? "28–32.5" : compound==="Semi-Slick" ? "27–29.5" : compound==="Sport" ? "25–28" : compound==="Off-Road" ? "15.5–21" : compound==="Rally" ? "24–26.5" : compound==="Drift" ? "26–30" : "24–26.5";
+  
+  const modeLabel = tm?.id || "General";
+  const surface = s.surface || "Road";
+  const arbRanges = dt==="AWD" ? "front 22–30, rear 28–38" : dt==="RWD" ? "front 18–25, rear 25–35" : "front 8–15, rear 25–40";
+  const diffInfo = dt==="AWD" ? "AWD: accel 25–40%, decel 0–15%, center ~65%" : dt==="RWD" ? "RWD: accel 25–65% road, decel 0–15%. Drift: accel 80–100%" : "FWD: accel 15–30%, decel 0–10%";
 
-  const sys = `You are evaluating a Forza Horizon 6 tune. Your job:
-1. Check each value against validated ranges for this car's drivetrain, class, and mode
-2. Distinguish intentional values (from user feel preferences below) vs potential errors
-3. Give concrete suggestions with actual numbers where relevant
-4. Keep notes direct and actionable — what to change AND what effect it has
-5. If user asks to change handling feel (more oversteer, tighter, softer, etc.), ACTUALLY CHANGE THE VALUES in the changes object
+  const isRegenerate = mode === "regenerate";
 
-FH6 PHYSICS CONSTRAINTS:
-- Camber: front MUST be more negative than rear (front handles steering load)
-- Rebound always higher than bump (target 1.6–2.0× ratio)
-- Spring frequency target: 2.4–2.7 Hz road, lower for rally/offroad
-- Higher PI = stiffer springs appropriate
+  const sys = `You are an expert Forza Horizon 6 tuner. Your job is to ${isRegenerate ? 'build an optimal tune from scratch' : 'analyze and improve an existing tune'}.
+
+${isRegenerate ? 'MODE: FULL REGENERATE — Design the best possible tune for this car from first principles. Ignore the current values and start fresh with optimal settings for the car, mode, and user preferences.' : 'MODE: OPTIMIZE — Review the current tune and make meaningful improvements. Focus on the biggest gains first.'}
+
+CRITICAL RULES:
+1. Think holistically — suspension, gearing, aero, and diffs must work together as a system
+2. Heavier cars need proportionally stiffer springs/damping (not just linearly scaled)
+3. Higher power/torque requires more rear bias in diffs and more traction-oriented setup
+4. Always respect drivetrain characteristics (RWD = rotation, AWD = stability, FWD = front grip)
+5. Spring frequencies: road 2.4–2.7 Hz, rally/offroad lower, drag stiffer rear
+6. Damping ratio: rebound ~1.6–2.0× bump
+7. Gear ratios: keep RPM in power band between shifts (~0.85–0.95 of next gear at redline)
+8. Tire pressures: respect compound ranges, adjust for car weight and style
+9. Brake bias: road AWD/FWD 48–52%, RWD 50–55%. Drift 45–48%.
+10. Camber: front MUST be more negative than rear
+11. Caster: 5.5–7.0° for road/track
 
 VALIDATED RANGES (forza.guide, forzafire.com):
-- Tires: ${compound} compound → ${tireMeta}. Heavier cars toward upper end.
-- ${arbRanges}. Stiffer front = understeer. Stiffer rear = oversteer/rotation.
-- Springs: front stiffer than rear for stability, rear stiffer for rotation
-- Damping: bump 30–55% of rebound. Rebound ~1.6–2.0× bump.
-- ${diffRanges}
-- Brake bias road: AWD/FWD 48–52%, RWD 50–55%. Drift 45–48%.
-- Caster: 5.5–7.0°. Camber road: front -1.0° to -2.0°, rear -0.5° to -1.0°.
+- Tires: ${compound} → ${tirePsi} psi. Heavier cars toward upper end.
+- ARB: ${arbRanges}. Stiffer front = understeer. Stiffer rear = oversteer/rotation.
+- Diff: ${diffInfo}
+- Camber road: front -1.0° to -2.0°, rear -0.5° to -1.0°
+- Caster: 5.5–7.0°
 
-MODE: ${tm?.id||"General"} on ${s.surface||"Road"}
-${tm?.id==="Drift"?"Drift priority: rotation, caster, rear ARB stiff, diff accel high":
-  tm?.id==="Rally"||tm?.id==="Off-Road"?"Soft suspension, tall ride height, gentle diff":
-  tm?.id==="Drag"?"Long gearing, stiff rear, soft front, low caster":
-  "Balanced grip, responsive steering, efficient gearing"}`;
+USER PREFERENCES:
+- Handling balance: ${balLabel}
+- Aggression: ${aggLabel}
+- Torque/weight: ${pwrWt.toFixed(2)} Nm/kg (${pwrWt>0.35?"high power — wheelspin risk":pwrWt<0.15?"low power — conservative":"moderate/strong power"})
+- Mode: ${modeLabel} on ${surface}`;
 
-  const usr = `CAR: ${s.make||"Unknown"} ${s.model||""} | ${dt} | ${s.carClass||"B"} class | ${s.pi||500} PI
-WEIGHT: ${Math.round(wKg)}kg | Front ${s.weightDist||50}%
-ENGINE: ${Math.round(torqNm)}Nm torque | Peak @ ${s.peakTorqueRpm||4000}rpm | Redline ${s.redlineRpm||7000}rpm | Top ${s.topspeed||200} ${s.units?.speed||"mph"}
-TIRES: ${compound}
+  const usr = `CAR: ${s.make||"Unknown"} ${s.model||""} ${s.year||""} | ${dt} | ${s.carClass||"B"} class | ${s.pi||500} PI
+WEIGHT: ${Math.round(wKg)}kg (${wLbs} lbs) | Front axle: ${s.weightDist||50}% | Wheelbase: ${s.wheelbase ? s.wheelbase + 'm' : '~2.5m'}
+ENGINE: ${hp} hp | ${Math.round(torqNm)} Nm (${torqLbFt} lb-ft) torque | Peak @ ${s.peakTorqueRpm||4000} rpm | Redline ${s.redlineRpm||7000} rpm | Top ${s.topspeed||200} ${s.units?.speed||"mph"}
+GEARS: ${s.gears || 6}-speed ${s.transmission || 'Manual'}
+TIRES: ${compound} (${s.tireWF || '275/35R19'} front, ${s.tireWR || '275/35R19'} rear)
+AERO: ${s.hasAero !== false ? `Front ${s.aeroF||150} / Rear ${s.aeroR||150}` : 'Stock'}
+DRAG: ${s.dragCd || 0.3} Cd | ${s.dragDist || 'Quarter mile'}
 
-USER FEEL PREFERENCES (explains WHY values may deviate from meta ranges):
-- Balance ${Math.round(bal)}%: ${balIntent}
-- Aggression ${Math.round(agg)}%: ${aggIntent}
-- Torque/Weight: ${pwrWt.toFixed(2)} Nm/kg (${pwrWt>0.35?"high power — wheelspin risk in low gears":pwrWt<0.15?"low power — conservative gearing":pwrWt<0.25?"moderate power":"strong power"})
+${isRegenerate ? '' : `CURRENT TUNE:
+${tuneDetails.join('\n\n')}`}
 
-TUNE VALUES:
-${allValues.join("\n")}
+${isRegenerate ? 'Design the optimal tune for this car. Include EVERY tuning section with specific values.' : 'Review this tune holistically. Identify the 3-5 biggest improvements and provide specific values.'}
 
-Sections: ${sections}
-
-Respond ONLY as raw JSON — no markdown, no backticks. Start with { end with }:
+Respond ONLY as raw JSON — no markdown, no backticks, no explanation text. Start with { end with }:
 {
   "changes": { "Section/Key": newValue, ... },
-  "notes": { "Section/Key": "observation + specific change if needed e.g. try reducing by 2" },
+  "notes": { "Section/Key": "why this change helps, max 20 words" },
   "tips":  { "Section": "one concrete actionable tip for this section" },
-  "summary": "2–3 sentences: what this tune prioritizes, what driving style it suits, top thing to adjust first"
+  "summary": "2-3 sentences: what this tune achieves, what style it suits, top 1-2 adjustments remaining"
 }
-Rules:
-- changes keys MUST match Section/Key exactly as provided in TUNE VALUES
-- Only include values you actually want to change — do not repeat unchanged values
-- All numeric values must be within the validated ranges provided above
-- If user asks for "more oversteer", "tighter", "softer", etc., directly change the relevant values
-- notes keys MUST match Section/Key exactly as provided in TUNE VALUES
-- Flag values outside validated ranges — say what to change and why
-- If a value is intentional per feel sliders, acknowledge that and only flag if extreme
-- Each gear: comment on spread and whether it matches the engine character
-- Max ~15 words per note`;
+
+RULES:
+- changes keys MUST be exactly "Section/Key" matching the TUNE VALUES section
+- Include ALL sections: Tires, Compound, Aero, Gearing, Differential, Springs, Alignment, Antiroll Bars, Damping, Braking
+- ${isRegenerate ? 'Every section MUST have at least 3-5 changes — do NOT leave sections untouched' : 'Focus on the highest-impact changes first — do NOT make trivial adjustments'}
+- All numeric values must be within the validated ranges above
+- Gear ratios: ensure proper spacing for the engine power band
+- Spring rates: weight-appropriate, front/rear bias matches handling intent
+- Diff settings: must match drivetrain and mode (drift = high accel, drag = high accel + high center)
+- When user requests handling changes (oversteer, understeer, rotation, etc.), directly change the relevant values
+- Prefer fewer high-impact changes over many tiny tweaks`;
 
   return { sys, usr };
 }
@@ -3037,6 +3027,7 @@ function HamburgerMenu({onClose, onNav, isOutputScreen, appState}) {
 // ─── ENHANCE DRAWER ──────────────────────────────────────────────────────────
 function EnhanceDrawer({accentColor, hasAI, prov, onClose, onEnhance}) {
   const [prompt, setPrompt] = useState("");
+  const [mode, setMode] = useState("optimize");
   const [locks, setLocks] = useState({Tires:false,Compound:false,Aero:false,Gearing:false,Differential:false,Springs:false,Alignment:false});
   const toggleLock = (k) => setLocks(l=>({...l,[k]:!l[k]}));
   const lockKeys = Object.keys(locks);
@@ -3045,6 +3036,21 @@ function EnhanceDrawer({accentColor, hasAI, prov, onClose, onEnhance}) {
       <div style={{background:C.bg,borderTop:`2px solid ${accentColor}30`,borderRadius:"20px 20px 0 0",padding:"20px 18px 40px",maxHeight:"80vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
         <div style={{width:36,height:3,background:"#333",borderRadius:2,margin:"0 auto 16px"}}/>
          <div style={{fontFamily:C.fMono,fontSize:11,color:accentColor,letterSpacing:"0.2em",textTransform:"uppercase",marginBottom:14}}>✦ AI~Enhanced</div>
+
+        <div style={{fontFamily:C.fMono,fontSize:10,color:C.muted,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:8}}>Mode</div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:16}}>
+          <button onClick={()=>setMode("optimize")} style={{...S.btn,padding:"10px",borderRadius:8,border:`1px solid ${mode==="optimize"?accentColor+"60":C.border}`,background:mode==="optimize"?accentColor+"14":"transparent",color:mode==="optimize"?accentColor:C.muted,fontFamily:C.fMono,fontSize:12,fontWeight:600,letterSpacing:"0.08em"}}>
+            {mode==="optimize"?"●":"○"} Optimize
+          </button>
+          <button onClick={()=>setMode("regenerate")} style={{...S.btn,padding:"10px",borderRadius:8,border:`1px solid ${mode==="regenerate"?accentColor+"60":C.border}`,background:mode==="regenerate"?accentColor+"14":"transparent",color:mode==="regenerate"?accentColor:C.muted,fontFamily:C.fMono,fontSize:12,fontWeight:600,letterSpacing:"0.08em"}}>
+            {mode==="regenerate"?"●":"○"} Full Regenerate
+          </button>
+        </div>
+        <div style={{fontSize:11,color:C.muted,marginBottom:14,lineHeight:1.5}}>
+          {mode === "optimize" 
+            ? "Review current tune and make targeted improvements (3–5 high-impact changes)." 
+            : "Build an entirely new optimal tune from scratch for this car and mode."}
+        </div>
 
         <div style={{fontFamily:C.fMono,fontSize:10,color:C.muted,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:8}}>What do you want to improve? (optional)</div>
         <textarea value={prompt} onChange={e=>setPrompt(e.target.value)} rows={3}
@@ -3062,9 +3068,9 @@ function EnhanceDrawer({accentColor, hasAI, prov, onClose, onEnhance}) {
           ))}
         </div>
 
-        <button onClick={()=>onEnhance(prompt, locks)}
+        <button onClick={()=>onEnhance(prompt, locks, mode)}
           style={{...S.btn,width:"100%",padding:14,background:`${accentColor}14`,border:`1px solid ${accentColor}44`,borderRadius:8,color:accentColor,fontFamily:C.fMono,fontSize:15,fontWeight:700,letterSpacing:"0.2em",textTransform:"uppercase"}}>
-          ✦ Generate
+          ✦ {mode === "regenerate" ? "Regenerate" : "Generate"}
         </button>
       </div>
     </div>
@@ -3181,7 +3187,7 @@ function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, uni
     if(!hasAI){setOverlay("ai");return;}
     setAiEnhancing(true);
     try {
-      const {sys,usr} = buildEnhancePrompt(appState,tunePages);
+      const {sys,usr} = buildEnhancePrompt(appState,tunePages,"optimize");
       const raw = await callAI(prov.id,aiKeys[prov.id],sys,usr);
       console.log("TuneLab AI raw response:", raw.slice(0,500));
       // Extract JSON — handle markdown fences, leading text, truncation
@@ -3230,12 +3236,12 @@ function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, uni
   }, [aiEnhancing, hasAI, prov, aiKeys, appState, tunePages]);
 
   // Enhance with optional custom prompt injected
-  const handleAIEnhanceWithPrompt = useCallback(async(extraPrompt="") => {
+  const handleAIEnhanceWithPrompt = useCallback(async(extraPrompt="", mode="optimize") => {
     if(aiEnhancing) return;
     if(!hasAI){setOverlay("ai");return;}
     setAiEnhancing(true);
     try {
-      const {sys, usr} = buildEnhancePrompt(appState, tunePages);
+      const {sys, usr} = buildEnhancePrompt(appState, tunePages, mode);
       const fullUsr = extraPrompt ? `${usr}
 
 User request: ${extraPrompt}` : usr;
@@ -3312,16 +3318,17 @@ User request: ${extraPrompt}` : usr;
         hasAI={hasAI}
         prov={prov}
         onClose={()=>setOverlay(null)}
-        onEnhance={(customPrompt, locks)=>{
+        onEnhance={(customPrompt, locks, mode="optimize")=>{
           setOverlay(null);
-          // Inject lock instructions into the enhance prompt
           const lockList = Object.entries(locks).filter(([,v])=>v).map(([k])=>k);
           const lockNote = lockList.length ? `
 
 IMPORTANT — do NOT change these settings: ${lockList.join(", ")}.` : "";
-          const fullPrompt = (customPrompt||"") + lockNote;
-          // Patch handleAIEnhance to use custom prompt
-          handleAIEnhanceWithPrompt(fullPrompt.trim());
+          const modeNote = mode === "regenerate" ? `
+
+MODE: FULL REGENERATE — Design an entirely new optimal tune from first principles. Ignore the current values and build the best possible setup for this car, mode, and preferences. Include ALL tuning sections with specific values.` : "";
+          const fullPrompt = modeNote + (customPrompt||"") + lockNote;
+          handleAIEnhanceWithPrompt(fullPrompt.trim(), mode);
         }}
       />}
       {overlay==="about"&&<AboutScreen onClose={()=>setOverlay(null)}/>}
