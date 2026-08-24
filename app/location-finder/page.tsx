@@ -9,52 +9,51 @@ export default function LocationFinderPage() {
   const { isDarkMode } = useTheme()
 
   return (
-    <div className={`min-h-screen ${isDarkMode ? 'text-gray-100' : 'text-gray-800'}`}>
+    <div className={`relative h-screen w-screen overflow-hidden ${isDarkMode ? 'text-gray-100' : 'text-gray-800'}`}>
       <TokyoBackground isDarkMode={isDarkMode} getSecureAssetUrl={getSecureAssetUrl} />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 py-8">
-        {/* Back to Colors link */}
-        <Link
-          href="/"
-          className={`inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-            isDarkMode
-              ? 'bg-gray-800/80 text-gray-300 hover:bg-gray-700 hover:text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'
-          }`}
-        >
-          <span>←</span>
-          <span>Back to Colors</span>
-        </Link>
+      {/* Floating header */}
+      <div className="absolute top-0 left-0 right-0 z-20 p-4">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            className={`shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              isDarkMode
+                ? 'bg-gray-800/80 text-gray-300 hover:bg-gray-700 hover:text-white'
+                : 'bg-white/80 text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+            }`}
+          >
+            <span>←</span>
+            <span>Back</span>
+          </Link>
 
-        {/* Page header */}
-        <div
-          className={`relative mb-6 rounded-xl overflow-hidden p-6 ${
-            isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
-          }`}
-        >
-          <h1 className="text-2xl font-bold mb-2">📍 Forza Horizon 6 — Japan Location Finder</h1>
-          <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-            Interactive map of Japan from Forza Horizon 6. Find barn finds, roads, landmarks, and more.
-          </p>
+          <div
+            className={`flex-1 rounded-xl overflow-hidden p-4 ${
+              isDarkMode ? 'bamboo-surface-dark' : 'bamboo-surface'
+            }`}
+          >
+            <h1 className="text-lg font-bold">📍 Forza Horizon 6 — Japan Location Finder</h1>
+            <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+              Interactive map. Find barn finds, roads, landmarks, and more.
+            </p>
+          </div>
         </div>
+      </div>
 
-        {/* Map embed */}
-        <div
-          className={`rounded-xl overflow-hidden border h-[300px] sm:h-[400px] md:h-[500px] ${
-            isDarkMode ? 'border-gray-700' : 'border-gray-200'
-          }`}
-        >
-          <iframe
-            src="https://mapgenie.io/forza-horizon-6/maps/japan?embed=light"
-            height="100%"
-            style={{ position: 'relative', width: '100%', border: 'none' }}
-            title="Forza Horizon 6 Japan Map"
-            allowFullScreen
-            loading="lazy"
-          />
-        </div>
+      {/* Fullscreen map */}
+      <div className="absolute inset-0 z-10">
+        <iframe
+          src="https://mapgenie.io/forza-horizon-6/maps/japan?embed=light"
+          className="w-full h-full border-0"
+          title="Forza Horizon 6 Japan Map"
+          allowFullScreen
+          loading="lazy"
+        />
+      </div>
 
-        <p className={`text-xs mt-3 text-center ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+      {/* Floating footer */}
+      <div className="absolute bottom-0 left-0 right-0 z-20 p-3 pointer-events-none">
+        <p className={`text-xs text-center pointer-events-auto ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
           Map powered by{' '}
           <a
             href="https://mapgenie.io/forza-horizon-6/maps/japan"
