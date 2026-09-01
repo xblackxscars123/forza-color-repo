@@ -66,10 +66,34 @@ udpSocket.on('listening', () => {
 
 udpSocket.bind(UDP_PORT);
 
+// Keepalive: ping clients every 30s, terminate unresponsive ones
+const heartbeat = setInterval(() => {
+  wss.clients.forEach((ws) => {
+    if (ws.isAlive === false) {
+      console.log(`[Forza Bridge] Terminating unresponsive client`);
+      return ws.terminate();
+    }
+    ws.isAlive = false;
+    try { ws.ping(); } catch { /* ignore */ }
+  });
+}, 30000);
+
+wss.on('close', () => {
+  clearInterval(heartbeat);
+});
+
 wss.on('connection', (ws) => {
-  console.log(`[Forza Bridge] WebSocket client connected`);
+  ws.isAlive = true;
+  console.log(`[Forza Bridge] WebSocket client connected (${wss.clients.size} total)`);
+
+  ws.on('pong', () => { ws.isAlive = true; });
+
   ws.on('close', () => {
-    console.log(`[Forza Bridge] WebSocket client disconnected`);
+    console.log(`[Forza Bridge] WebSocket client disconnected (${wss.clients.size} total)`);
+  });
+
+  ws.on('error', (err) => {
+    console.error(`[Forza Bridge] WebSocket error:`, err.message);
   });
 });
 

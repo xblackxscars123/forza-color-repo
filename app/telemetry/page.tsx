@@ -43,6 +43,7 @@ function TelemetryPageInner() {
   }, [])
 
   const checkBridgePort = useCallback(() => {
+    if (bridgeStatus === 'running') return; // Skip if already confirmed running
     setPortStatus('checking')
     const ws = new WebSocket('ws://localhost:8080')
     const timer = setTimeout(() => {
@@ -61,7 +62,7 @@ function TelemetryPageInner() {
       setPortStatus('closed')
       setBridgeStatus('stopped')
     }
-  }, [])
+  }, [bridgeStatus])
 
   const loadSessions = useCallback(async () => {
     try {

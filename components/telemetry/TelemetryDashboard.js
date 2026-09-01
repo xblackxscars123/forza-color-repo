@@ -273,28 +273,59 @@ const TelemetryDashboard = () => {
   const [state, dispatch] = useReducer(telemetryReducer, initialState)
   const pendingRaf = useRef(null)
   const latestData = useRef(null)
+  const wsRef = useRef(null)
+  const reconnectTimer = useRef(null)
 
   useEffect(() => {
     const wsUrl = process.env.NEXT_PUBLIC_TELEMETRY_WS_URL || 'ws://localhost:8080'
-    const ws = new WebSocket(wsUrl)
 
-    ws.onopen  = () => dispatch({ type: 'CONNECT' })
-    ws.onclose = () => dispatch({ type: 'DISCONNECT' })
+    const connect = () => {
+      const ws = new WebSocket(wsUrl)
+      wsRef.current = ws
 
-    // RAF throttling — coalesce packets to ~60fps max (#8)
-    ws.onmessage = event => {
-      latestData.current = JSON.parse(event.data)
-      if (!pendingRaf.current) {
-        pendingRaf.current = requestAnimationFrame(() => {
-          if (latestData.current) dispatch({ type: 'UPDATE', payload: latestData.current })
-          pendingRaf.current = null
-        })
+      ws.onopen = () => {
+        dispatch({ type: 'CONNECT' })
+        if (reconnectTimer.current) {
+          clearTimeout(reconnectTimer.current)
+          reconnectTimer.current = null
+        }
+      }
+
+      ws.onclose = () => {
+        dispatch({ type: 'DISCONNECT' })
+        // Auto-reconnect after 3s
+        if (!reconnectTimer.current) {
+          reconnectTimer.current = setTimeout(connect, 3000)
+        }
+      }
+
+      ws.onerror = () => {
+        ws.close() // triggers onclose → reconnect
+      }
+
+      // RAF throttling — coalesce packets to ~60fps max (#8)
+      ws.onmessage = event => {
+        try {
+          latestData.current = JSON.parse(event.data)
+        } catch (e) {
+          // Ignore non-JSON frames (binary Forza data)
+          return
+        }
+        if (!pendingRaf.current) {
+          pendingRaf.current = requestAnimationFrame(() => {
+            if (latestData.current) dispatch({ type: 'UPDATE', payload: latestData.current })
+            pendingRaf.current = null
+          })
+        }
       }
     }
 
+    connect()
+
     return () => {
+      if (reconnectTimer.current) clearTimeout(reconnectTimer.current)
       if (pendingRaf.current) cancelAnimationFrame(pendingRaf.current)
-      ws.close()
+      if (wsRef.current) wsRef.current.close()
     }
   }, [])
 

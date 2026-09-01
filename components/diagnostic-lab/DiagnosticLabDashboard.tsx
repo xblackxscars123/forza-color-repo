@@ -175,27 +175,68 @@ const DiagnosticLabDashboard = () => {
   const [state, dispatch] = useReducer(telemetryReducer, initialState)
   const pendingRaf = useRef<number | null>(null)
   const latestData = useRef(null)
+  const wsRef = useRef<WebSocket | null>(null)
+  const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     const wsUrl = process.env.NEXT_PUBLIC_TELEMETRY_WS_URL || 'ws://localhost:8080'
-    const ws = new WebSocket(wsUrl)
 
-    ws.onopen = () => dispatch({ type: 'CONNECT' })
-    ws.onclose = () => dispatch({ type: 'DISCONNECT' })
+    const connect = () => {
+      const ws = new WebSocket(wsUrl)
+      wsRef.current = ws
 
-    ws.onmessage = event => {
-      latestData.current = JSON.parse(event.data)
-      if (!pendingRaf.current) {
-        pendingRaf.current = requestAnimationFrame(() => {
-          if (latestData.current) dispatch({ type: 'UPDATE', payload: latestData.current })
-          pendingRaf.current = null
-        })
+      ws.onopen = () => {
+        dispatch({ type: 'CONNECT' })
+        if (reconnectTimer.current) {
+          clearTimeout(reconnectTimer.current)
+          reconnectTimer.current = null
+        }
+      }
+
+      ws.onclose = () => {
+        dispatch({ type: 'DISCONNECT' })
+        // Auto-reconnect after 3s
+        if (!reconnectTimer.current) {
+          reconnectTimer.current = setTimeout(connect, 3000)
+        }
+      }
+
+      ws.onerror = () => {
+        ws.close() // triggers onclose → reconnect
+      }
+
+      ws.onmessage = event => {
+        try {
+          latestData.current = JSON.parse(event.data)
+        } catch (e) {
+          // Ignore non-JSON frames (binary Forza data)
+          return
+        }
+        if (!pendingRaf.current) {
+          pendingRaf.current = requestAnimationFrame(() => {
+            if (latestData.current) dispatch({ type: 'UPDATE', payload: latestData.current })
+            pendingRaf.current = null
+          })
+        }
       }
     }
 
+    connect()
+
+    // Reconnect when tab becomes visible again
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && wsRef.current?.readyState !== WebSocket.OPEN) {
+        if (reconnectTimer.current) clearTimeout(reconnectTimer.current)
+        reconnectTimer.current = setTimeout(connect, 500)
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+
     return () => {
+      document.removeEventListener('visibilitychange', handleVisibility)
+      if (reconnectTimer.current) clearTimeout(reconnectTimer.current)
       if (pendingRaf.current) cancelAnimationFrame(pendingRaf.current)
-      ws.close()
+      if (wsRef.current) wsRef.current.close()
     }
   }, [])
 
