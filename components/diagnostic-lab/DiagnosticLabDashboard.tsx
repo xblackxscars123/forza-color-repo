@@ -179,7 +179,7 @@ const DiagnosticLabDashboard = () => {
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    const wsUrl = process.env.NEXT_PUBLIC_TELEMETRY_WS_URL || 'ws://localhost:8080'
+    const wsUrl = process.env.NEXT_PUBLIC_TELEMETRY_WS_URL || 'ws://127.0.0.1:8080'
 
     const connect = () => {
       const ws = new WebSocket(wsUrl)
