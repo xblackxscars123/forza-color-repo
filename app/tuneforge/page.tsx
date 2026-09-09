@@ -10,12 +10,11 @@ import {
   Wind,
   MessageSquare,
   Lightbulb,
-  Crosshair,
   Upload
 } from 'lucide-react'
 // Shared FH5 in-game slider limits — guarantees generated tunes stay enterable.
 import { clampTuneRecord } from "../../lib/utils/tuneLimits"
-import { buildTune } from "../../lib/utils/tune-builder"
+import { buildTune } from "../../lib/utils/tune-builder.js"
 import { useSearchParams } from "next/navigation"
 
 const VERSION = "1.7.6"
@@ -3077,7 +3076,7 @@ function EnhanceDrawer({accentColor, hasAI, prov, onClose, onEnhance}) {
   );
 }
 
-function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab, onLoadTune, onLoadSaved}) {
+function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab, onLoadTune, onLoadSaved, onOpenCommunity}) {
   const [tunePage,    setTunePage]    = useState("Tires");
   const [toast,       setToast]       = useState(null);
   const [overlay,     setOverlay]     = useState(null);
@@ -3675,7 +3674,7 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
             </div>
 
             {/* Action buttons */}
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7,marginBottom:7}}>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:7,marginBottom:7}}>
                             <button onClick={()=>setOverlay("wizard")} style={{...S.btnHover,padding:"12px",background:C.card,border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontFamily:C.fBody,fontSize:12,fontWeight:500,gap:5,transition:"all 0.2s"}}>
                 <Settings size={14} color={accentColor} />
                 Wizard
@@ -3691,6 +3690,10 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
                 {aiEnhancing?<RefreshCw size={12} color={C.muted} />:hasAI?
                 <>✦ Enhance</>:
                 <>✦ Enhance</>}
+              </button>
+              <button onClick={onOpenCommunity} style={{...S.btnHover,padding:"12px",background:C.card,border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontFamily:C.fBody,fontSize:12,fontWeight:500,gap:5,transition:"all 0.2s"}}>
+                <MessageSquare size={14} color={accentColor} />
+                Community
               </button>
             </div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7,marginBottom:7}}>
@@ -3722,13 +3725,6 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
                 setToast("Debug report copied!");
               }} style={{...S.btnHover,width:"100%",padding:"10px 8px",background:"transparent",border:`1px solid ${C.border}`,borderRadius:10,color:C.dim,fontFamily:C.fBody,fontSize:11,gap:5,marginBottom:6,transition:"all 0.2s"}}>
               🐛 Report a bug — copy full diagnostics
-            </button>
-            <button onClick={()=>{
-                if(Object.keys(tunePages||{}).length && !window.confirm("Start a new tune? This one won't be saved unless you save it first.")) return;
-                onNewTune();
-              }} style={{...S.btnHover,width:"100%",padding:"12px",background:`linear-gradient(135deg, ${C.accentLo} 0%, transparent 100%)`,border:`1px solid ${C.accent}30`,borderRadius:10,color:C.text,fontFamily:C.fBody,fontSize:12,transition:"all 0.2s"}}>
-              ↺ New tune
-
             </button>
           </>
         ) : (
@@ -4757,6 +4753,264 @@ async function loadCarDb() {
   return _carDbCache
 }
 
+// ─── COMMUNITY TUNES PANEL ────────────────────────────────────────────────
+function CommunityTunesPanel({ onClose, appState, tunePages }) {
+  const [tunes, setTunes] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [showSubmit, setShowSubmit] = useState(false)
+  const [submitName, setSubmitName] = useState("")
+  const [submitTuner, setSubmitTuner] = useState("")
+  const [submitCode, setSubmitCode] = useState("")
+  const [submitDiscipline, setSubmitDiscipline] = useState("General")
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    loadTunes()
+  }, [])
+
+  const loadTunes = async () => {
+    try {
+      const res = await fetch('/api/tuneforge/community-tunes')
+      const data = await res.json()
+      setTunes(Array.isArray(data) ? data : [])
+    } catch {
+      setError("Failed to load community tunes")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleVote = async (id, direction) => {
+    try {
+      const res = await fetch('/api/tuneforge/community-tunes', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, direction })
+      })
+      const data = await res.json()
+      if (data.success) {
+        setTunes(prev => prev.map(t => t.id === id ? { ...t, votes: data.votes } : t))
+      }
+    } catch {
+      // silent
+    }
+  }
+
+  const handleSubmit = async () => {
+    if (!submitName.trim()) return
+    setSubmitting(true)
+    try {
+      const id = `ct-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+      const payload = {
+        id,
+        car_make: appState?.make || "",
+        car_model: appState?.model || "",
+        tune_name: submitName.trim(),
+        tuner_name: submitTuner.trim() || 'Anonymous',
+        share_code: submitCode.trim() || null,
+        discipline: submitDiscipline,
+        pi_class: appState?.carClass || null,
+        pi_value: appState?.pi || null,
+        tune_data: JSON.stringify(tunePages || {})
+      }
+      const res = await fetch('/api/tuneforge/community-tunes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      if (res.ok) {
+        setShowSubmit(false)
+        setSubmitName("")
+        setSubmitTuner("")
+        setSubmitCode("")
+        loadTunes()
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(0,0,0,0.7)",
+        backdropFilter: 'blur(8px)',
+        zIndex: 500,
+        display: "flex",
+        alignItems: "flex-end",
+        justifyContent: "center",
+        animation: "re-fade-in 0.2s ease-out"
+      }}
+      onClick={onClose}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: 600,
+          maxHeight: "85vh",
+          background: `linear-gradient(180deg, ${C.surface} 0%, ${C.card} 100%)`,
+          borderRadius: "20px 20px 0 0",
+          border: `1px solid ${C.border}`,
+          borderBottom: "none",
+          display: "flex",
+          flexDirection: "column",
+          fontFamily: C.fBody,
+          boxShadow: "0 -10px 40px rgba(0,0,0,0.5)",
+          animation: "slideIn 0.3s ease-out"
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div style={{
+          padding: "16px 20px",
+          borderBottom: `1px solid ${C.border}`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexShrink: 0
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <MessageSquare size={18} color={C.accent} />
+            <span style={{ fontSize: 14, fontWeight: 700, color: C.text, letterSpacing: "0.06em" }}>COMMUNITY TUNES</span>
+          </div>
+          <button
+            onClick={onClose}
+            style={{
+              ...S.btn,
+              width: 32,
+              height: 32,
+              background: C.card,
+              border: `1px solid ${C.border}`,
+              borderRadius: 8,
+              color: C.muted,
+              transition: 'all 0.2s'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = C.accentLo
+              e.currentTarget.style.color = C.accent
+              e.currentTarget.style.borderColor = C.accent
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = C.card
+              e.currentTarget.style.color = C.muted
+              e.currentTarget.style.borderColor = C.border
+            }}
+          >
+            ✕
+          </button>
+        </div>
+        <div style={{ flex: 1, overflowY: "auto", padding: "20px" }}>
+          {!showSubmit && (
+            <button
+              onClick={() => setShowSubmit(true)}
+              style={{ ...S.btn, width: "100%", padding: "12px", background: C.accentLo, border: `1px solid ${C.accent}50`, borderRadius: 10, color: C.accent, fontFamily: C.fBody, fontSize: 13, fontWeight: 600, marginBottom: 16 }}
+            >
+              + Submit your tune
+            </button>
+          )}
+
+          {showSubmit && (
+            <div style={{ ...S.card, padding: 16, marginBottom: 16, borderRadius: 12 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 12 }}>Submit Tune to Community</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <input
+                  placeholder="Tune name *"
+                  value={submitName}
+                  onChange={e => setSubmitName(e.target.value)}
+                  style={{ ...S.btn, padding: "10px 12px", background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, fontFamily: C.fBody, fontSize: 12 }}
+                />
+                <input
+                  placeholder="Your name (optional)"
+                  value={submitTuner}
+                  onChange={e => setSubmitTuner(e.target.value)}
+                  style={{ ...S.btn, padding: "10px 12px", background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, fontFamily: C.fBody, fontSize: 12 }}
+                />
+                <input
+                  placeholder="Share code (9 digits, optional)"
+                  value={submitCode}
+                  onChange={e => setSubmitCode(e.target.value.replace(/\D/g, '').slice(0, 9))}
+                  maxLength={9}
+                  style={{ ...S.btn, padding: "10px 12px", background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, fontFamily: C.fBody, fontSize: 12 }}
+                />
+                {submitCode && submitCode.length !== 9 && (
+                  <div style={{ fontSize: 11, color: C.red }}>Share code must be exactly 9 digits</div>
+                )}
+                <select
+                  value={submitDiscipline}
+                  onChange={e => setSubmitDiscipline(e.target.value)}
+                  style={{ ...S.btn, padding: "10px 12px", background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, fontFamily: C.fBody, fontSize: 12 }}
+                >
+                  {['Road Racing', 'Dirt Racing', 'Cross Country', 'Drag Racing', 'Street Racing', 'Drift', 'Rally'].map(d => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+                <button
+                  onClick={handleSubmit}
+                  disabled={!submitName.trim() || submitting}
+                  style={{ ...S.btn, padding: "12px", background: submitName.trim() ? C.accent : C.card, border: `1px solid ${submitName.trim() ? C.accent : C.border}`, borderRadius: 10, color: submitName.trim() ? "#fff" : C.muted, fontFamily: C.fBody, fontSize: 13, fontWeight: 600, opacity: submitting ? 0.6 : 1 }}
+                >
+                  {submitting ? 'Submitting...' : 'Submit tune'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {loading && (
+            <div style={{ textAlign: "center", padding: 40, color: C.muted }}>Loading community tunes...</div>
+          )}
+          {error && (
+            <div style={{ textAlign: "center", padding: 40, color: C.red }}>{error}</div>
+          )}
+          {!loading && !error && tunes.length === 0 && (
+            <div style={{ textAlign: "center", padding: 40, color: C.muted }}>No community tunes yet. Be the first to submit!</div>
+          )}
+
+          {tunes.map(tune => (
+            <div key={tune.id} style={{ ...S.card, padding: 14, marginBottom: 10, borderRadius: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{tune.tune_name}</div>
+                  <div style={{ fontSize: 12, color: C.muted }}>
+                    {tune.car_make} {tune.car_model}
+                    {tune.pi_class ? ` · ${tune.pi_class}${tune.pi_value}` : ''}
+                  </div>
+                  <div style={{ fontSize: 11, color: C.dim, marginTop: 2 }}>
+                    by {tune.tuner_name || 'Anonymous'} · {tune.discipline}
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 4, alignItems: "center", marginLeft: 8 }}>
+                  <button
+                    onClick={() => handleVote(tune.id, 'up')}
+                    style={{ ...S.btn, padding: "4px 8px", background: C.card, border: `1px solid ${C.border}`, borderRadius: 6, color: C.green, fontSize: 12, cursor: "pointer" }}
+                  >
+                    ▲
+                  </button>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: C.text, minWidth: 20, textAlign: "center" }}>
+                    {tune.votes || 0}
+                  </span>
+                  <button
+                    onClick={() => handleVote(tune.id, 'down')}
+                    style={{ ...S.btn, padding: "4px 8px", background: C.card, border: `1px solid ${C.border}`, borderRadius: 6, color: C.red, fontSize: 12, cursor: "pointer" }}
+                  >
+                    ▼
+                  </button>
+                </div>
+              </div>
+              {tune.share_code && (
+                <div style={{ fontSize: 11, color: C.ice2, fontFamily: C.fMono, marginTop: 4 }}>
+                  Share: {tune.share_code}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── CAR LIST PANEL ────────────────────────────────────────────────────────
 // ─── MAIN APP ──────────────────────────────────────────────────────────────
 export default function App() {
@@ -4996,6 +5250,7 @@ export default function App() {
               onGoToPaintLab={handleGoToPaintLab}
               onLoadTune={() => setOverlay("mytunes")}
               onLoadSaved={handleLoadSavedTune}
+              onOpenCommunity={() => setCommunityOpen(true)}
             />
           )}
         </div>
@@ -5003,101 +5258,11 @@ export default function App() {
 
       {/* Modern Community Modal */}
       {communityOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.7)",
-            backdropFilter: 'blur(8px)',
-            zIndex: 500,
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "center",
-            animation: "re-fade-in 0.2s ease-out"
-          }}
-          onClick={() => setCommunityOpen(false)}
-        >
-          <div
-            style={{
-              width: "100%",
-              maxWidth: 600,
-              maxHeight: "85vh",
-              background: `linear-gradient(180deg, ${C.surface} 0%, ${C.card} 100%)`,
-              borderRadius: "20px 20px 0 0",
-              border: `1px solid ${C.border}`,
-              borderBottom: "none",
-              display: "flex",
-              flexDirection: "column",
-              fontFamily: C.fBody,
-              boxShadow: "0 -10px 40px rgba(0,0,0,0.5)",
-              animation: "slideIn 0.3s ease-out"
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modern Modal Header */}
-            <div style={{ 
-              padding: "16px 20px", 
-              borderBottom: `1px solid ${C.border}`, 
-              display: "flex", 
-              alignItems: "center", 
-              justifyContent: "space-between", 
-              flexShrink: 0 
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <MessageSquare size={18} color={C.accent} />
-                <span style={{ fontSize: 14, fontWeight: 700, color: C.text, letterSpacing: "0.06em" }}>COMMUNITY TUNES</span>
-              </div>
-              <button 
-                onClick={() => setCommunityOpen(false)} 
-                style={{ 
-                  ...S.btn, 
-                  width: 32, 
-                  height: 32,
-                  background: C.card,
-                  border: `1px solid ${C.border}`,
-                  borderRadius: 8,
-                  color: C.muted,
-                  transition: 'all 0.2s'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = C.accentLo;
-                  e.currentTarget.style.color = C.accent;
-                  e.currentTarget.style.borderColor = C.accent;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = C.card;
-                  e.currentTarget.style.color = C.muted;
-                  e.currentTarget.style.borderColor = C.border;
-                }}
-              >
-                <Crosshair size={16} />
-              </button>
-            </div>
-            <div style={{ flex: 1, overflowY: "auto", padding: "20px" }}>
-              <div style={{ textAlign: "center", padding: "60px 20px", color: C.dim }}>
-                <div style={{ 
-                  fontSize: 48, 
-                  marginBottom: 16,
-                  filter: "grayscale(0.5)"
-                }}>🌐</div>
-                <div style={{ fontSize: 16, color: C.text, marginBottom: 8, fontWeight: 600 }}>Community tunes coming soon</div>
-                <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.6 }}>Share your tunes and browse setups from other players.</div>
-                <div style={{ 
-                  marginTop: 20,
-                  padding: "12px 20px",
-                  background: C.accentLo,
-                  border: `1px solid ${C.accent}30`,
-                  borderRadius: 10,
-                  fontSize: 12,
-                  color: C.accent,
-                  display: "inline-block"
-                }}>
-                  Stay tuned for updates!
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <CommunityTunesPanel
+          onClose={() => setCommunityOpen(false)}
+          appState={appState}
+          tunePages={tunePages}
+        />
       )}
     </div>
   )
