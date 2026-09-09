@@ -3076,10 +3076,9 @@ function EnhanceDrawer({accentColor, hasAI, prov, onClose, onEnhance}) {
   );
 }
 
-function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab, onLoadTune, onLoadSaved, onOpenCommunity}) {
+function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab, onLoadTune, onLoadSaved, onOpenCommunity, overlay, setOverlay}) {
   const [tunePage,    setTunePage]    = useState("Tires");
   const [toast,       setToast]       = useState(null);
-  const [overlay,     setOverlay]     = useState(null);
   const [aiEnhancing, setAiEnhancing] = useState(false);
   // FH6 rewards stable/planted setups — default slightly toward stable per Kireth feedback
   const [feelBalance,  setFeelBalance]  = useState(40);
@@ -5030,6 +5029,7 @@ export default function App() {
   const [tunePages, setTunePages] = useState({})
   const [toast, setToast] = useState(null)
   const [communityOpen, setCommunityOpen] = useState(false)
+  const [overlay, setOverlay] = useState(null)
 
   useEffect(() => {
     const saved = localStorage.getItem('theme')
@@ -5066,6 +5066,7 @@ export default function App() {
       inputDevice: appState.inputDevice,
     })
     setTunePages({})
+    setOverlay(null)
     setScreen("input")
   }
   const handleSaveUnits = (units, device) => {
@@ -5251,6 +5252,8 @@ export default function App() {
               onLoadTune={() => setOverlay("mytunes")}
               onLoadSaved={handleLoadSavedTune}
               onOpenCommunity={() => setCommunityOpen(true)}
+              overlay={overlay}
+              setOverlay={setOverlay}
             />
           )}
         </div>
