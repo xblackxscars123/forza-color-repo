@@ -81,3 +81,31 @@ export interface CacheManager {
   clear(key?: string): void
   has(key: string): boolean
 }
+
+// Forum Types
+export interface ForumTopic {
+  id: string
+  title: string
+  content: string
+  category: string
+  user_id: string
+  username: string
+  image_url?: string
+  likes: number
+  replies_count: number
+  view_count: number
+  is_pinned: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ForumReply {
+  id: string
+  topic_id: string
+  user_id: string
+  username: string
+  content: string
+  image_url?: string
+  likes: number
+  created_at: string
+}

@@ -19,15 +19,40 @@ const TANK_BY_CLASS = [50, 52, 55, 58, 65, 70, 75]
 // Brake temp estimator – proxy using brake input × speed (°C)
 // Runs every packet; passive cooling factor of 0.985 per tick
 function estimateBrakeTemp(prev, data) {
-  const input = data.brake / 255
-  const heat  = input * (data.speed * 3.6) * 0.35
+  const input = (data?.brake || 0) / 255
+  const heat  = input * ((data?.speed || 0) * 3.6) * 0.35
   return (prev ?? 20) * 0.985 + heat
 }
 
 // ─── reducer ────────────────────────────────────────────────────────────────
 
+const defaultFrame = {
+  speed: 0,
+  gear: 1,
+  currentEngineRpm: 800,
+  engineMaxRpm: 9000,
+  throttle: 0,
+  brake: 0,
+  accelerationX: 0,
+  accelerationZ: 0,
+  boost: 0,
+  fuel: 1,
+  carClass: 4,
+  tireTemp: [180, 180, 180, 180],
+  tireWear: [0, 0, 0, 0],
+  tireSlipRatio: [0, 0, 0, 0],
+  currentLap: 0,
+  bestLap: 0,
+  lastLap: 0,
+  lapNumber: 0,
+  racePosition: 0,
+  currentRaceTime: 0,
+  positionX: 0,
+  positionZ: 0,
+}
+
 const initialState = {
-  data: null,
+  data: defaultFrame,
   lapCoords: [],
   prevLapCoords: [],
   lapNumber: 0,
@@ -90,12 +115,14 @@ const StatCard = React.memo(function StatCard({ label, value, sub, accent }) {
 })
 
 const RpmBar = React.memo(function RpmBar({ rpm, maxRpm }) {
-  const pct  = maxRpm > 0 ? (rpm / maxRpm) * 100 : 0
+  const safeRpm = typeof rpm === 'number' ? rpm : 0
+  const safeMax = typeof maxRpm === 'number' ? maxRpm : 9000
+  const pct  = safeMax > 0 ? (safeRpm / safeMax) * 100 : 0
   const color = pct > 90 ? '#ef4444' : pct > 75 ? '#facc15' : '#22c55e'
   return (
     <div className="p-3 rounded bamboo-surface-dark" style={{ borderLeft: '3px solid #ef4444' }}>
       <div className="text-sm text-white/70">RPM</div>
-      <div className="text-xl font-bold">{rpm.toFixed(0)}</div>
+      <div className="text-xl font-bold">{safeRpm.toFixed(0)}</div>
       <div className="w-full bg-gray-700 rounded-full h-2 mt-1">
         <div className="h-2 rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
       </div>
@@ -104,8 +131,10 @@ const RpmBar = React.memo(function RpmBar({ rpm, maxRpm }) {
 })
 
 const GForcePanel = React.memo(function GForcePanel({ ax, az }) {
-  const lat   = ax / G
-  const lon   = az / G
+  const safeAx = typeof ax === 'number' ? ax : 0
+  const safeAz = typeof az === 'number' ? az : 0
+  const lat   = safeAx / G
+  const lon   = safeAz / G
   const total = Math.sqrt(lat * lat + lon * lon)
   const cx    = 40 + Math.max(-36, Math.min(36, lat * 22))
   const cy    = 40 - Math.max(-36, Math.min(36, lon * 22))
@@ -124,7 +153,7 @@ const GForcePanel = React.memo(function GForcePanel({ ax, az }) {
         <div className="text-xs space-y-1">
           <div>Lat: <span className={Math.abs(lat) > 1.5 ? 'text-red-400' : 'text-green-400'}>{lat.toFixed(2)}g</span></div>
           <div>Lon: <span className={Math.abs(lon) > 1.5 ? 'text-red-400' : 'text-green-400'}>{lon.toFixed(2)}g</span></div>
-          <div>Total: <span className="font-bold">{total.toFixed(2)}g</span></div>
+          <div className="font-bold">Total: {total.toFixed(2)}g</div>
         </div>
       </div>
     </div>
@@ -132,9 +161,9 @@ const GForcePanel = React.memo(function GForcePanel({ ax, az }) {
 })
 
 const BoostGauge = React.memo(function BoostGauge({ boost }) {
-  // FH5 UDP boost field is in bar; 0 bar = atmospheric, positive = boost pressure
-  const psi = (boost * 14.5037).toFixed(1)
-  const pct = Math.min(100, Math.max(0, (boost + 0.2) / 2.0 * 100))
+  const safeBoost = typeof boost === 'number' ? boost : 0
+  const psi = (safeBoost * 14.5037).toFixed(1)
+  const pct = Math.min(100, Math.max(0, (safeBoost + 0.2) / 2.0 * 100))
   return (
     <div className="p-3 rounded bamboo-surface-dark">
       <div className="text-sm text-white/70">Boost</div>
@@ -142,20 +171,21 @@ const BoostGauge = React.memo(function BoostGauge({ boost }) {
       <div className="w-full bg-gray-700 rounded-full h-2 mt-1">
         <div className="bg-blue-400 h-2 rounded-full transition-all" style={{ width: `${pct}%` }} />
       </div>
-      <div className="text-xs text-white/40 mt-1">{boost.toFixed(3)} bar</div>
+      <div className="text-xs text-white/40 mt-1">{safeBoost.toFixed(3)} bar</div>
     </div>
   )
 })
 
 const FuelPanel = React.memo(function FuelPanel({ fuel, carClass }) {
+  const safeFuel = typeof fuel === 'number' ? fuel : 1
   const tankL    = TANK_BY_CLASS[carClass] ?? 60
-  const fuelL    = (fuel * tankL).toFixed(1)
-  const pct      = (fuel * 100).toFixed(1)
-  const barColor = fuel < 0.15 ? '#ef4444' : fuel < 0.30 ? '#facc15' : '#22c55e'
+  const fuelL    = (safeFuel * tankL).toFixed(1)
+  const pct      = (safeFuel * 100).toFixed(1)
+  const barColor = safeFuel < 0.15 ? '#ef4444' : safeFuel < 0.30 ? '#facc15' : '#22c55e'
   return (
     <div className="p-3 rounded bamboo-surface-dark">
       <div className="text-sm text-white/70">Fuel</div>
-      <div className={`text-xl font-bold ${fuel < 0.15 ? 'text-red-400 animate-pulse' : ''}`}>{pct}%</div>
+      <div className={`text-xl font-bold ${safeFuel < 0.15 ? 'text-red-400 animate-pulse' : ''}`}>{pct}%</div>
       <div className="w-full bg-gray-700 rounded-full h-2 mt-1">
         <div className="h-2 rounded-full transition-all" style={{ width: `${pct}%`, background: barColor }} />
       </div>
@@ -165,11 +195,15 @@ const FuelPanel = React.memo(function FuelPanel({ fuel, carClass }) {
 })
 
 const TirePanel = React.memo(function TirePanel({ tireTemp, tireWear, tireSlipRatio, brakeTemp }) {
+  const safeTemps = Array.isArray(tireTemp) ? tireTemp : [180, 180, 180, 180]
+  const safeWear = Array.isArray(tireWear) ? tireWear : [0, 0, 0, 0]
+  const safeSlip = Array.isArray(tireSlipRatio) ? tireSlipRatio : [0, 0, 0, 0]
+  const safeBrake = Array.isArray(brakeTemp) ? brakeTemp : [20, 20, 20, 20]
   const tempColor = t => {
-    if (t < 70)  return '#60a5fa'  // cold – blue
-    if (t < 90)  return '#22c55e'  // optimal – green
-    if (t < 105) return '#facc15'  // hot – yellow
-    return '#ef4444'                // overtemp – red
+    if (t < 70)  return '#60a5fa'
+    if (t < 90)  return '#22c55e'
+    if (t < 105) return '#facc15'
+    return '#ef4444'
   }
   return (
     <div className="p-3 rounded bamboo-surface-dark">
@@ -179,22 +213,22 @@ const TirePanel = React.memo(function TirePanel({ tireTemp, tireWear, tireSlipRa
           <div key={l} className="text-xs space-y-1 p-2 rounded bg-black/20">
             <div className="flex justify-between font-bold">
               <span>{l}</span>
-              <span style={{ color: tempColor(tireTemp[i]) }}>{tireTemp[i].toFixed(0)}°C</span>
+              <span style={{ color: tempColor(safeTemps[i]) }}>{safeTemps[i].toFixed(0)}°C</span>
             </div>
             <div className="w-full bg-gray-700 rounded h-1">
-              <div className="h-1 rounded" style={{ width: `${Math.min(100, (tireTemp[i] - 40) / 80 * 100)}%`, background: tempColor(tireTemp[i]) }} />
+              <div className="h-1 rounded" style={{ width: `${Math.min(100, (safeTemps[i] - 40) / 80 * 100)}%`, background: tempColor(safeTemps[i]) }} />
             </div>
             <div className="flex justify-between text-white/55">
               <span>Wear</span>
-              <span className={(tireWear?.[i] ?? 1) < 0.3 ? 'text-red-400' : ''}>{(((tireWear?.[i] ?? 1)) * 100).toFixed(0)}%</span>
+              <span className={(safeWear[i] ?? 1) < 0.3 ? 'text-red-400' : ''}>{((safeWear[i] ?? 1) * 100).toFixed(0)}%</span>
             </div>
             <div className="flex justify-between text-white/55">
               <span>Slip</span>
-              <span className={Math.abs(tireSlipRatio[i]) > 0.5 ? 'text-orange-400' : ''}>{tireSlipRatio[i].toFixed(2)}</span>
+              <span className={Math.abs(safeSlip[i]) > 0.5 ? 'text-orange-400' : ''}>{safeSlip[i].toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-white/55">
               <span>Brk°</span>
-              <span className={brakeTemp[i] > 400 ? 'text-red-400' : brakeTemp[i] > 200 ? 'text-yellow-400' : ''}>{brakeTemp[i].toFixed(0)}°C</span>
+              <span className={safeBrake[i] > 400 ? 'text-red-400' : safeBrake[i] > 200 ? 'text-yellow-400' : ''}>{safeBrake[i].toFixed(0)}°C</span>
             </div>
           </div>
         ))}
@@ -227,8 +261,11 @@ const LapDelta = React.memo(function LapDelta({ currentLap, bestLap, sessionBest
 })
 
 const BrakeAnalysis = React.memo(function BrakeAnalysis({ brake, brakeTemp, tireSlipRatio }) {
-  const pct    = ((brake / 255) * 100).toFixed(0)
-  const lockup = brake > 100 && (Math.abs(tireSlipRatio[2]) > 0.8 || Math.abs(tireSlipRatio[3]) > 0.8)
+  const safeBrake = typeof brake === 'number' ? brake : 0
+  const safeSlip = Array.isArray(tireSlipRatio) ? tireSlipRatio : [0, 0, 0, 0]
+  const safeBrakeTemp = Array.isArray(brakeTemp) ? brakeTemp : [20, 20, 20, 20]
+  const pct    = ((safeBrake / 255) * 100).toFixed(0)
+  const lockup = safeBrake > 100 && (Math.abs(safeSlip[2]) > 0.8 || Math.abs(safeSlip[3]) > 0.8)
   return (
     <div className="p-3 rounded bamboo-surface-dark">
       <div className="text-sm text-white/70 mb-1">Brake Analysis</div>
@@ -240,8 +277,8 @@ const BrakeAnalysis = React.memo(function BrakeAnalysis({ brake, brakeTemp, tire
         <div className="bg-red-500 h-3 rounded-full transition-all" style={{ width: `${pct}%` }} />
       </div>
       <div className="grid grid-cols-2 gap-1 mt-2 text-xs text-white/55">
-        <div>Front: {((brakeTemp[0] + brakeTemp[1]) / 2).toFixed(0)}°C</div>
-        <div>Rear: {((brakeTemp[2] + brakeTemp[3]) / 2).toFixed(0)}°C</div>
+        <div>Front: {((safeBrakeTemp[0] + safeBrakeTemp[1]) / 2).toFixed(0)}°C</div>
+        <div>Rear: {((safeBrakeTemp[2] + safeBrakeTemp[3]) / 2).toFixed(0)}°C</div>
       </div>
     </div>
   )
@@ -273,78 +310,65 @@ const TelemetryDashboard = () => {
   const [state, dispatch] = useReducer(telemetryReducer, initialState)
   const pendingRaf = useRef(null)
   const latestData = useRef(null)
-  const wsRef = useRef(null)
-  const reconnectTimer = useRef(null)
 
   useEffect(() => {
-    const wsUrl = process.env.NEXT_PUBLIC_TELEMETRY_WS_URL || 'ws://127.0.0.1:8080'
+    let alive = true
+    let timer = null
 
-    const connect = () => {
-      const ws = new WebSocket(wsUrl)
-      wsRef.current = ws
-
-      ws.onopen = () => {
-        dispatch({ type: 'CONNECT' })
-        if (reconnectTimer.current) {
-          clearTimeout(reconnectTimer.current)
-          reconnectTimer.current = null
+    const tick = async () => {
+      try {
+        const r = await fetch('/api/telemetry/snapshot', { cache: 'no-store' })
+        if (!alive) return
+        if (r.ok) {
+          const snap = await r.json()
+          if (snap.connected && !state.connected) dispatch({ type: 'CONNECT' })
+          if (!snap.connected && state.connected) dispatch({ type: 'DISCONNECT' })
+          if (snap.frame) {
+            latestData.current = snap.frame
+            if (!pendingRaf.current) {
+              pendingRaf.current = requestAnimationFrame(() => {
+                if (latestData.current) dispatch({ type: 'UPDATE', payload: latestData.current })
+                pendingRaf.current = null
+              })
+            }
+          }
         }
-      }
-
-      ws.onclose = () => {
-        dispatch({ type: 'DISCONNECT' })
-        // Auto-reconnect after 3s
-        if (!reconnectTimer.current) {
-          reconnectTimer.current = setTimeout(connect, 3000)
-        }
-      }
-
-      ws.onerror = () => {
-        ws.close() // triggers onclose → reconnect
-      }
-
-      // RAF throttling — coalesce packets to ~60fps max (#8)
-      ws.onmessage = event => {
-        try {
-          latestData.current = JSON.parse(event.data)
-        } catch (e) {
-          // Ignore non-JSON frames (binary Forza data)
-          return
-        }
-        if (!pendingRaf.current) {
-          pendingRaf.current = requestAnimationFrame(() => {
-            if (latestData.current) dispatch({ type: 'UPDATE', payload: latestData.current })
-            pendingRaf.current = null
-          })
-        }
+      } catch {
+        // ignore transient network errors
       }
     }
 
-    connect()
+    const loop = () => {
+      tick().finally(() => {
+        if (alive) timer = setTimeout(loop, 50)
+      })
+    }
+
+    loop()
 
     return () => {
-      if (reconnectTimer.current) clearTimeout(reconnectTimer.current)
+      alive = false
       if (pendingRaf.current) cancelAnimationFrame(pendingRaf.current)
-      if (wsRef.current) wsRef.current.close()
+      if (timer) clearTimeout(timer)
     }
-  }, [])
+  }, [state.connected])
 
   const { data, connected, brakeTemp, lapCoords, prevLapCoords, sessionBestLap } = state
 
-  if (!data) {
+  if (!connected) {
     return (
       <div className="p-4 rounded-lg bamboo-surface-dark text-white">
         <div className="flex items-center gap-2 mb-4">
-          <div className={`w-3 h-3 rounded-full ${connected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
-          <span>Forza Telemetry {connected ? 'Connected — waiting for race data…' : 'Disconnected'}</span>
+          <div className="w-3 h-3 rounded-full bg-red-500" />
+          <span>Forza Telemetry Disconnected</span>
         </div>
-        <p className="text-white/50 text-sm">Start a race in Forza Horizon 5 to see live telemetry.</p>
+        <p className="text-white/50 text-sm">Waiting for UDP connection on port 5300…</p>
       </div>
     )
   }
 
-  const speedKph = data.speed * 3.6
-  const gearLabel = data.gear === 0 ? 'R' : data.gear === 1 ? 'N' : data.gear - 1
+  const speedKph = (data.speed || 0) * 3.6
+  const gearLabel = data.gear === 0 ? 'R' : data.gear === 1 ? 'N' : (data.gear || 1) - 1
 
   return (
     <div className="p-4 rounded-lg bamboo-surface-dark text-white space-y-4">
@@ -361,10 +385,10 @@ const TelemetryDashboard = () => {
 
       {/* Row 1: Core vitals */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Speed"    value={`${speedKph.toFixed(0)} km/h`} sub={`${data.speed.toFixed(1)} m/s`}          accent="#22c55e" />
+        <StatCard label="Speed"    value={`${speedKph.toFixed(0)} km/h`} sub={`${(data.speed || 0).toFixed(1)} m/s`}          accent="#22c55e" />
         <RpmBar   rpm={data.currentEngineRpm} maxRpm={data.engineMaxRpm} />
         <StatCard label="Gear"     value={gearLabel}                                                                     accent="#a78bfa" />
-        <StatCard label="Throttle" value={`${((data.throttle / 255) * 100).toFixed(0)}%`} sub={`Brake: ${((data.brake / 255) * 100).toFixed(0)}%`} accent="#fb923c" />
+        <StatCard label="Throttle" value={`${(((data.throttle || 0) / 255) * 100).toFixed(0)}%`} sub={`Brake: ${(((data.brake || 0) / 255) * 100).toFixed(0)}%`} accent="#fb923c" />
       </div>
 
       {/* Row 2: G-Force (#2) · Boost (#4) · Fuel (#15) */}

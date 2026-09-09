@@ -220,6 +220,43 @@ export async function ensureTables(): Promise<void> {
       PRIMARY KEY (post_id, user_id),
       FOREIGN KEY (post_id) REFERENCES community_posts(id) ON DELETE CASCADE
     )`,
+    `CREATE TABLE IF NOT EXISTS forum_topics (
+      id           TEXT    PRIMARY KEY,
+      title        TEXT    NOT NULL,
+      content      TEXT    NOT NULL,
+      category     TEXT    NOT NULL DEFAULT 'General',
+      user_id      TEXT    NOT NULL,
+      username     TEXT    NOT NULL,
+      image_url    TEXT,
+      likes        INTEGER DEFAULT 0,
+      replies_count INTEGER DEFAULT 0,
+      view_count   INTEGER DEFAULT 0,
+      is_pinned    BOOLEAN DEFAULT 0,
+      created_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at   DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS forum_replies (
+      id           TEXT    PRIMARY KEY,
+      topic_id     TEXT    NOT NULL,
+      user_id      TEXT    NOT NULL,
+      username     TEXT    NOT NULL,
+      content      TEXT    NOT NULL,
+      image_url    TEXT,
+      likes        INTEGER DEFAULT 0,
+      created_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (topic_id) REFERENCES forum_topics(id) ON DELETE CASCADE
+    )`,
+    `CREATE TABLE IF NOT EXISTS forum_likes (
+      topic_id     TEXT    NOT NULL,
+      user_id      TEXT    NOT NULL,
+      PRIMARY KEY (topic_id, user_id),
+      FOREIGN KEY (topic_id) REFERENCES forum_topics(id) ON DELETE CASCADE
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_forum_topics_category ON forum_topics(category, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_forum_topics_created ON forum_topics(created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_forum_topics_pinned ON forum_topics(is_pinned DESC, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_forum_replies_topic ON forum_replies(topic_id, created_at ASC)`,
+    `CREATE INDEX IF NOT EXISTS idx_forum_likes_topic ON forum_likes(topic_id)`,
     `CREATE TABLE IF NOT EXISTS palettes (
       id           TEXT    PRIMARY KEY,
       name         TEXT    NOT NULL,

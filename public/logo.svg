@@ -10,40 +10,95 @@
       <stop offset="50%" stop-color="#facc15"/>
       <stop offset="100%" stop-color="#0ea5e9"/>
     </linearGradient>
+    <linearGradient id="highlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
   </defs>
 
   <!-- Background -->
   <rect width="512" height="512" rx="96" fill="url(#bg)"/>
 
-  <!-- Car silhouette -->
-  <path d="M100 300 C140 250 220 240 300 240 C360 240 420 260 440 300 L420 340 L120 340 Z"
-        fill="url(#carPaint)" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Ground shadow -->
+  <ellipse cx="256" cy="390" rx="180" ry="16" fill="#000000" opacity="0.3"/>
+
+  <!-- Car body - sleek sports car profile -->
+  <path d="
+    M 80 290
+    C 80 280, 90 270, 110 270
+    L 150 270
+    C 160 240, 180 220, 220 210
+    L 280 210
+    C 320 210, 350 220, 370 240
+    L 410 240
+    C 430 240, 440 250, 440 270
+    L 440 290
+    C 440 300, 430 310, 420 310
+    L 410 310
+    C 400 310, 390 320, 390 330
+    L 390 350
+    C 390 360, 380 370, 370 370
+    L 340 370
+    C 330 370, 320 360, 320 350
+    L 320 330
+    C 320 320, 310 310, 300 310
+    L 200 310
+    C 190 310, 180 320, 180 330
+    L 180 350
+    C 180 360, 170 370, 160 370
+    L 130 370
+    C 120 370, 110 360, 110 350
+    L 110 330
+    C 110 320, 100 310, 90 310
+    L 80 310
+    C 70 310, 60 300, 60 290
+    Z
+  " fill="url(#carPaint)" stroke="#64748b" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Roof highlight -->
+  <path d="M 180 230 C 200 220, 240 215, 280 215 C 320 215, 350 220, 370 230"
+        fill="none" stroke="url(#highlight)" stroke-width="12" stroke-linecap="round"/>
 
   <!-- Windows -->
-  <path d="M200 250 L280 250 C300 250 320 260 330 275 L230 275 Z"
-        fill="#e0f2fe" opacity="0.9"/>
+  <path d="M 190 250 L 260 250 C 280 250, 290 260, 290 280 L 190 280 C 190 260, 190 250, 190 250 Z"
+        fill="#0ea5e9" opacity="0.85"/>
+  <path d="M 300 250 L 360 250 C 380 250, 390 260, 390 280 L 300 280 C 300 260, 300 250, 300 250 Z"
+        fill="#0ea5e9" opacity="0.85"/>
 
-  <!-- Wheels -->
-  <circle cx="180" cy="340" r="26" fill="#0f172a"/>
-  <circle cx="180" cy="340" r="12" fill="#94a3b8"/>
-  <circle cx="360" cy="340" r="26" fill="#0f172a"/>
-  <circle cx="360" cy="340" r="12" fill="#94a3b8"/>
+  <!-- Window divider -->
+  <line x1="290" y1="250" x2="290" y2="280" stroke="#1e293b" stroke-width="6"/>
 
-  <!-- Left paint sprayer -->
-  <path d="M80 180 L110 180 L110 200 L80 200 Z" fill="#f97316"/>
-  <path d="M110 190 C130 190 160 210 180 230"
-        stroke="#f97316" stroke-width="10" stroke-linecap="round"/>
+  <!-- Headlight -->
+  <path d="M 420 260 L 440 260 L 440 280 L 420 280 Z" fill="#fef08a" opacity="0.9"/>
 
-  <!-- Right paint sprayer -->
-  <path d="M400 180 L430 180 L430 200 L400 200 Z" fill="#0ea5e9"/>
-  <path d="M400 190 C380 190 350 210 330 230"
-        stroke="#0ea5e9" stroke-width="10" stroke-linecap="round"/>
+  <!-- Taillight -->
+  <path d="M 70 280 L 90 280 L 90 300 L 70 300 Z" fill="#ef4444" opacity="0.9"/>
+
+  <!-- Front wheel -->
+  <circle cx="340" cy="350" r="40" fill="#0f172a" stroke="#334155" stroke-width="6"/>
+  <circle cx="340" cy="350" r="20" fill="#334155"/>
+  <circle cx="340" cy="350" r="8" fill="#64748b"/>
+
+  <!-- Rear wheel -->
+  <circle cx="160" cy="350" r="40" fill="#0f172a" stroke="#334155" stroke-width="6"/>
+  <circle cx="160" cy="350" r="20" fill="#334155"/>
+  <circle cx="160" cy="350" r="8" fill="#64748b"/>
+
+  <!-- Paint spray accent left -->
+  <path d="M 50 140 L 80 140 L 80 180 L 50 180 Z" fill="#f97316" opacity="0.9"/>
+  <path d="M 80 160 C 110 160, 140 190, 160 220"
+        stroke="#f97316" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Paint spray accent right -->
+  <path d="M 420 140 L 450 140 L 450 180 L 420 180 Z" fill="#0ea5e9" opacity="0.9"/>
+  <path d="M 420 160 C 390 160, 360 190, 340 220"
+        stroke="#0ea5e9" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
 
   <!-- Text -->
-  <text x="256" y="420"
+  <text x="256" y="460"
         text-anchor="middle"
         font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
-        font-size="42"
+        font-size="48"
         font-weight="700"
         fill="#f1f5f9">
     FORZA COLOR REPO

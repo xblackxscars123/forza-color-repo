@@ -5079,16 +5079,21 @@ export default function App() {
 
   const handleLoadSavedTune = (saved) => {
     if (!saved || !saved.appState) return
-    setAppState(saved.appState)
-    if (saved.tunePages && Object.keys(saved.tunePages).length) {
-      setTunePages(saved.tunePages)
-    } else {
-      const generated = clampTunePages(calcTune(saved.appState))
-      setTunePages(generated)
+    try {
+      setAppState(saved.appState)
+      if (saved.tunePages && Object.keys(saved.tunePages).length) {
+        setTunePages(saved.tunePages)
+      } else {
+        const generated = clampTunePages(calcTune(saved.appState))
+        setTunePages(generated)
+      }
+      setScreen('output')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      setToast('Tune loaded!')
+    } catch (e) {
+      console.error('Load tune failed:', e)
+      setToast('Failed to load tune — see console for details')
     }
-    setScreen('output')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    setToast('Tune loaded!')
   }
 
   return (

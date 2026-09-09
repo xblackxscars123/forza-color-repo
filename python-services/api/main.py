@@ -107,7 +107,7 @@ def _udp_receiver_thread():
             
             with _telemetry_lock:
                 _telemetry_state['connected'] = True
-                _telemetry_state['frame'] = {**derived.to_dict(), 'timestamp': now}
+                _telemetry_state['frame'] = {**derived, 'timestamp': now}
                 _telemetry_state['last_update'] = now
                 
                 if _telemetry_recorder is not None:

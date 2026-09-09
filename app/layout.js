@@ -2,8 +2,10 @@ import './globals.css'
 import './wrench-scrollbar.css'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
 import AccessibilityController from '@/components/system/AccessibilityController'
-import TutorialPopup from '@/components/tutorial/TutorialPopup'
 import SprayPaintLoader from '@/components/animations/SprayPaintLoader'
+import dynamic from 'next/dynamic'
+
+const TutorialPopup = dynamic(() => import('@/components/tutorial/TutorialPopup'), { ssr: false })
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'),
@@ -159,7 +161,7 @@ export default function RootLayout({ children }) {
 
         {/* Resource hints for faster external resource loading */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Plus+Jakarta+Sans:wght@200..800&display=swap" />
         <link rel="preconnect" href="https://vercel.live" />
 

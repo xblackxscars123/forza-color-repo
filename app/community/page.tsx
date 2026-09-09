@@ -2,12 +2,16 @@
 
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useTheme } from '@/hooks/useTheme'
+import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import PostModal from '@/components/color/PostModal'
+import CreateTopicModal from '@/components/forum/CreateTopicModal'
+import ForumTopicCard from '@/components/forum/ForumTopicCard'
 import { useChat } from '@ai-sdk/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import LazyImage from '@/components/ui/LazyImage'
+import type { ForumTopic } from '@/types'
 
 interface Post {
   id: string
@@ -46,9 +50,15 @@ export default function CommunityPage() {
 
 function CommunityPageInner() {
   const { isDarkMode, toggleTheme } = useTheme()
-  const [activeTab, setActiveTab] = useState<'feed' | 'tunebot'>('tunebot')
+  const router = useRouter()
+  const [activeTab, setActiveTab] = useState<'forum' | 'feed' | 'tunebot'>('tunebot')
   const [posts, setPosts] = useState<Post[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [topics, setTopics] = useState<ForumTopic[]>([])
+  const [isTopicModalOpen, setIsTopicModalOpen] = useState(false)
+  const [isLoadingTopics, setIsLoadingTopics] = useState(false)
+  const [forumSearchQuery, setForumSearchQuery] = useState('')
+  const [likeAnimations, setLikeAnimations] = useState<Record<string, boolean>>({})
 
   // Feed enhancements
   const [searchQuery, setSearchQuery] = useState('')
@@ -56,7 +66,6 @@ function CommunityPageInner() {
   const [sortBy, setSortBy] = useState<'latest' | 'popular'>('latest')
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE)
   const [isLoadingPosts, setIsLoadingPosts] = useState(false)
-  const [likeAnimations, setLikeAnimations] = useState<Record<string, boolean>>({})
   const feedEndRef = useRef<HTMLDivElement>(null)
 
   // Community trends
@@ -109,10 +118,37 @@ function CommunityPageInner() {
         setPosts(data)
         setIsLoadingPosts(false)
       })
-      .catch(err => {
+      .catch(() => {
         setIsLoadingPosts(false)
       })
   }, [])
+
+  const fetchTopics = useCallback(() => {
+    setIsLoadingTopics(true)
+    fetch('/api/community/topics')
+      .then(res => res.json())
+      .then(data => {
+        setTopics(data)
+        setIsLoadingTopics(false)
+      })
+      .catch(() => {
+        setIsLoadingTopics(false)
+      })
+  }, [])
+
+  const handleTopicLike = useCallback(async (topicId: string) => {
+    if (likeAnimations[topicId]) return
+    setLikeAnimations(prev => ({ ...prev, [topicId]: true }))
+    setTopics(prev => prev.map(t => (t.id === topicId ? { ...t, likes: t.likes + 1 } : t)))
+    setTimeout(() => {
+      setLikeAnimations(prev => ({ ...prev, [topicId]: false }))
+    }, 600)
+    try {
+      await fetch(`/api/community/topics/${topicId}/like`, { method: 'POST' })
+    } catch {
+      setTopics(prev => prev.map(t => (t.id === topicId ? { ...t, likes: Math.max(0, t.likes - 1) } : t)))
+    }
+  }, [likeAnimations])
 
   const fetchCommunityTrends = useCallback(async () => {
     setIsLoadingTrends(true)
@@ -142,8 +178,10 @@ function CommunityPageInner() {
     if (activeTab === 'feed') {
       fetchPosts()
       setDisplayCount(PAGE_SIZE)
+    } else if (activeTab === 'forum') {
+      fetchTopics()
     }
-  }, [activeTab, fetchPosts])
+  }, [activeTab, fetchPosts, fetchTopics])
 
   // Memoized filtered + sorted posts
   const filteredPosts = useMemo(() => {
@@ -274,6 +312,27 @@ function CommunityPageInner() {
                       🤖
                     </span>
                     AI TuneBot
+                  </span>
+                </button>
+                <button
+                  onClick={() => setActiveTab('forum')}
+                  className={`group relative text-left px-5 py-4 rounded-xl font-bold transition-all overflow-hidden ${
+                    activeTab === 'forum'
+                      ? 'text-white'
+                      : isDarkMode
+                        ? 'text-gray-400 hover:text-white'
+                        : 'text-gray-600 hover:text-black'
+                  }`}
+                >
+                  {activeTab === 'forum' && (
+                    <motion.div
+                      layoutId="nav-bg"
+                      className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 z-0"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-3">
+                    <span className="text-xl transition-transform group-hover:scale-125">💬</span>
+                    Forum
                   </span>
                 </button>
                 <button
@@ -544,6 +603,109 @@ function CommunityPageInner() {
                       </span>
                     </button>
                   </form>
+                </div>
+              </motion.div>
+            ) : activeTab === 'forum' ? (
+              <motion.div
+                key="forum"
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -20, opacity: 0 }}
+                className="flex-1 flex flex-col gap-6"
+              >
+                {/* Forum Controls */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-black italic tracking-tighter">
+                      <span className="text-blue-500">FORUM</span> DISCUSSIONS
+                    </h2>
+                    <p className="text-[10px] uppercase tracking-widest opacity-40 mt-1 font-bold">
+                      {topics.length} topics
+                    </p>
+                  </div>
+                  <button
+                    className="bg-blue-600 hover:bg-blue-500 text-white rounded-full px-6 py-2.5 text-xs font-bold shadow-lg shadow-blue-600/20 transition-all flex items-center gap-2 hover:scale-105 active:scale-95"
+                    onClick={() => setIsTopicModalOpen(true)}
+                  >
+                    <span className="text-lg leading-none">+</span> NEW TOPIC
+                  </button>
+                </div>
+
+                {/* Forum Search */}
+                <div className="relative flex-1">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm opacity-40">
+                    🔍
+                  </span>
+                  <input
+                    value={forumSearchQuery}
+                    onChange={e => setForumSearchQuery(e.target.value)}
+                    placeholder="Search topics..."
+                    className={`w-full rounded-2xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
+                      isDarkMode
+                        ? 'bg-white/5 border border-white/10 text-white placeholder-gray-600'
+                        : 'bg-white border border-gray-200 text-gray-900'
+                    }`}
+                  />
+                  {forumSearchQuery && (
+                    <button
+                      onClick={() => setForumSearchQuery('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 opacity-40 hover:opacity-100 transition-opacity text-sm"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+
+                {/* Topics Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-12">
+                  {isLoadingTopics && topics.length === 0 ? (
+                    [1, 2, 3].map(i => (
+                      <div
+                        key={i}
+                        className={`rounded-3xl border overflow-hidden ${
+                          isDarkMode ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'
+                        }`}
+                      >
+                        <div className="aspect-[16/10] bg-gray-700/20 animate-pulse" />
+                        <div className="p-6 space-y-3">
+                          <div className="h-4 w-3/4 bg-gray-700/20 rounded animate-pulse" />
+                          <div className="h-3 w-full bg-gray-700/10 rounded animate-pulse" />
+                        </div>
+                      </div>
+                    ))
+                  ) : topics.length > 0 ? (
+                    topics
+                      .filter(t => {
+                        if (!forumSearchQuery.trim()) return true
+                        const q = forumSearchQuery.toLowerCase()
+                        return (
+                          t.title.toLowerCase().includes(q) ||
+                          t.content.toLowerCase().includes(q) ||
+                          t.username.toLowerCase().includes(q) ||
+                          t.category.toLowerCase().includes(q)
+                        )
+                      })
+                      .map((topic) => (
+                        <ForumTopicCard
+                          key={topic.id}
+                          topic={topic}
+                          isDarkMode={isDarkMode}
+                          onClick={() => router.push(`/community/topics/${topic.id}`)}
+                          onLike={() => handleTopicLike(topic.id)}
+                          isLiking={!!likeAnimations[topic.id]}
+                        />
+                      ))
+                  ) : (
+                    <div className="col-span-full flex flex-col items-center justify-center py-20 opacity-60">
+                      <span className="text-5xl mb-4">💬</span>
+                      <h3 className="text-lg font-black italic tracking-tighter mb-2">
+                        No topics yet
+                      </h3>
+                      <p className="text-xs opacity-50 max-w-xs text-center">
+                        Be the first to start a discussion in the forum!
+                      </p>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             ) : (
@@ -818,6 +980,16 @@ function CommunityPageInner() {
       </main>
 
       <Footer isDarkMode={isDarkMode} />
+
+      <CreateTopicModal
+        isOpen={isTopicModalOpen}
+        onClose={() => setIsTopicModalOpen(false)}
+        onTopicCreated={() => {
+          setActiveTab('forum')
+          fetchTopics()
+        }}
+        isDarkMode={isDarkMode}
+      />
 
       <PostModal
         isOpen={isModalOpen}

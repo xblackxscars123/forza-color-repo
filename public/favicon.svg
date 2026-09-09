@@ -9,32 +9,87 @@
       <stop offset="50%" stop-color="#facc15"/>
       <stop offset="100%" stop-color="#0ea5e9"/>
     </linearGradient>
+    <linearGradient id="highlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
   </defs>
 
   <!-- Background -->
   <rect width="100" height="100" rx="20" fill="url(#bg)"/>
 
-  <!-- Car silhouette -->
-  <path d="M20 60 C28 50 44 48 60 48 C72 48 84 52 88 60 L84 68 L24 68 Z"
-        fill="url(#carPaint)" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Ground shadow -->
+  <ellipse cx="50" cy="78" rx="34" ry="3" fill="#000000" opacity="0.3"/>
+
+  <!-- Car body - sleek sports car profile -->
+  <path d="
+    M 16 58
+    C 16 56, 18 54, 22 54
+    L 30 54
+    C 32 48, 36 44, 44 42
+    L 56 42
+    C 64 42, 70 44, 74 48
+    L 82 48
+    C 86 48, 88 50, 88 54
+    L 88 58
+    C 88 60, 86 62, 84 62
+    L 82 62
+    C 80 62, 78 64, 78 66
+    L 78 70
+    C 78 72, 76 74, 74 74
+    L 68 74
+    C 66 74, 64 72, 64 70
+    L 64 66
+    C 64 64, 62 62, 60 62
+    L 40 62
+    C 38 62, 36 64, 36 66
+    L 36 70
+    C 36 72, 34 74, 32 74
+    L 26 74
+    C 24 74, 22 72, 22 70
+    L 22 66
+    C 22 64, 20 62, 18 62
+    L 16 62
+    C 14 62, 12 60, 12 58
+    Z
+  " fill="url(#carPaint)" stroke="#64748b" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <!-- Roof highlight -->
+  <path d="M 36 46 C 40 44, 48 43, 56 43 C 64 43, 70 44, 74 46"
+        fill="none" stroke="url(#highlight)" stroke-width="3" stroke-linecap="round"/>
 
   <!-- Windows -->
-  <path d="M40 52 L56 52 C62 52 66 56 68 60 L44 60 Z"
-        fill="#e0f2fe" opacity="0.9"/>
+  <path d="M 38 50 L 52 50 C 56 50, 58 52, 58 56 L 38 56 C 38 52, 38 50, 38 50 Z"
+        fill="#0ea5e9" opacity="0.85"/>
+  <path d="M 60 50 L 72 50 C 76 50, 78 52, 78 56 L 60 56 C 60 52, 60 50, 60 50 Z"
+        fill="#0ea5e9" opacity="0.85"/>
 
-  <!-- Wheels -->
-  <circle cx="36" cy="68" r="5" fill="#0f172a"/>
-  <circle cx="36" cy="68" r="2.5" fill="#94a3b8"/>
-  <circle cx="72" cy="68" r="5" fill="#0f172a"/>
-  <circle cx="72" cy="68" r="2.5" fill="#94a3b8"/>
+  <!-- Window divider -->
+  <line x1="58" y1="50" x2="58" y2="56" stroke="#1e293b" stroke-width="1.5"/>
 
-  <!-- Left paint sprayer -->
-  <path d="M16 36 L22 36 L22 42 L16 42 Z" fill="#f97316"/>
-  <path d="M22 40 C28 40 38 48 44 54"
-        stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Headlight -->
+  <path d="M 84 52 L 88 52 L 88 56 L 84 56 Z" fill="#fef08a" opacity="0.9"/>
 
-  <!-- Right paint sprayer -->
-  <path d="M78 36 L84 36 L84 42 L78 42 Z" fill="#0ea5e9"/>
-  <path d="M78 40 C72 40 62 48 56 54"
-        stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Taillight -->
+  <path d="M 14 56 L 18 56 L 18 60 L 14 60 Z" fill="#ef4444" opacity="0.9"/>
+
+  <!-- Front wheel -->
+  <circle cx="68" cy="70" r="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="68" cy="70" r="4" fill="#334155"/>
+  <circle cx="68" cy="70" r="1.5" fill="#64748b"/>
+
+  <!-- Rear wheel -->
+  <circle cx="32" cy="70" r="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="32" cy="70" r="4" fill="#334155"/>
+  <circle cx="32" cy="70" r="1.5" fill="#64748b"/>
+
+  <!-- Paint spray accent left -->
+  <path d="M 10 28 L 16 28 L 16 36 L 10 36 Z" fill="#f97316" opacity="0.9"/>
+  <path d="M 16 32 C 22 32, 28 38, 32 44"
+        stroke="#f97316" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Paint spray accent right -->
+  <path d="M 84 28 L 90 28 L 90 36 L 84 36 Z" fill="#0ea5e9" opacity="0.9"/>
+  <path d="M 84 32 C 78 32, 72 38, 68 44"
+        stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
 </svg>

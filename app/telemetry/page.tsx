@@ -42,23 +42,22 @@ function TelemetryPageInner() {
     }
   }, [])
 
-  const checkBridgePort = useCallback(() => {
-    if (bridgeStatus === 'running') return; // Skip if already confirmed running
+  const checkBridgePort = useCallback(async () => {
     setPortStatus('checking')
-    const ws = new WebSocket('ws://127.0.0.1:8080')
-    const timer = setTimeout(() => {
-      ws.close()
+    try {
+      const r = await fetch('/api/telemetry/health', { cache: 'no-store' })
+      if (r.ok) {
+        setPortStatus('open')
+        setBridgeStatus('running')
+      } else {
+        setPortStatus('closed')
+        setBridgeStatus('stopped')
+      }
+    } catch {
       setPortStatus('closed')
       setBridgeStatus('stopped')
-    }, 4000)
-    ws.onopen = () => {
-      clearTimeout(timer)
-      ws.close()
-      setPortStatus('open')
-      setBridgeStatus('running')
     }
-    ws.onerror = () => {
-      clearTimeout(timer)
+  }, [])
       setPortStatus('closed')
       setBridgeStatus('stopped')
     }
