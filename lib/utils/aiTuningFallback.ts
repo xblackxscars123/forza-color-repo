@@ -6,9 +6,8 @@
  * current AI assistant response shape.
  */
 
-import { TuningCalculator } from './tuning-calculator'
+import { getTuneTypeRecommendations, mapTuneType } from './tune-engine'
 import { brakeBalanceToFrontBias } from './tuneLimits'
-import type { Car } from '@/types/car'
 
 export type FallbackTuneType =
   | 'Basic (General)'
@@ -110,44 +109,6 @@ function resolveFixItText(goal: string): string | null {
   return null
 }
 
-function estimateStats(piValue?: number): Car['stats'] {
-  const v = typeof piValue === 'number' ? piValue : 700
-  const t = Math.max(0, Math.min(1, (v - 500) / 500))
-  return {
-    speed: +(5 + t * 5).toFixed(1),
-    handling: +(5 + t * 5).toFixed(1),
-    acceleration: +(5 + t * 5).toFixed(1),
-    launch: +(5 + t * 5).toFixed(1),
-    braking: +(5 + t * 5).toFixed(1),
-    offroad: +(3 + t * 4).toFixed(1),
-  }
-}
-
-function buildSyntheticCar(input: AiTuningFallbackInput): any {
-  const weightKg = typeof input.weight === 'number' && input.weight > 0 ? input.weight : 1500
-  const hp = typeof input.power === 'number' && input.power > 0 ? input.power : 400
-  const drivetrain = ['FWD', 'RWD', 'AWD'].includes(input.drivetrain as string)
-    ? (input.drivetrain as 'FWD' | 'RWD' | 'AWD')
-    : 'RWD'
-  const piClass = (input.piClass as Car['pi']['class']) || 'A'
-  const piValue = typeof input.piValue === 'number' ? input.piValue : 700
-
-  return {
-    year: new Date().getFullYear().toString(),
-    manufacturer: (input.carInfo || 'Unknown').split(' ').slice(0, 1)[0] || 'Unknown',
-    model: input.carInfo || 'Unknown',
-    type: 'Sports Car',
-    price: 0,
-    rarity: 'Common',
-    country: '',
-    stats: estimateStats(piValue),
-    pi: { class: piClass, value: piValue },
-    _weightKg: weightKg,
-    _horsepower: hp,
-    _drivetrain: drivetrain,
-  }
-}
-
 function fmtNum(n: number, decimals = 0): string {
   if (Number.isInteger(n)) return String(n)
   return n.toFixed(decimals)
@@ -218,22 +179,8 @@ function formatTuneMarkdown(
 
 export function generateDeterministicTune(input: AiTuningFallbackInput): AiTuningFallbackResult {
   const tuneType = resolveTuneType(input.userGoal)
-  const car = buildSyntheticCar(input)
 
-  const gameVersion = input.piValue && input.piValue >= 900 ? 'FH6' : 'FH5'
-
-  const calculator = new TuningCalculator(car as any, {
-    weight: car._weightKg,
-    frontWeight: 0.52,
-    gearCount: 6,
-    handlingBalance: 0,
-    bumpStiffness: 60,
-    springFrequency: 2.5,
-    gameVersion,
-    compound: input.compound || 'Sport',
-  })
-
-  const tune = calculator.getTuneTypeRecommendations(tuneType)
+  const tune = getTuneTypeRecommendations(mapTuneType(tuneType))
   const response = formatTuneMarkdown(tuneType, tune, input.carInfo)
 
   return { response, tuneType, tune }

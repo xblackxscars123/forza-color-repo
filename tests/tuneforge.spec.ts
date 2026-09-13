@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test'
 
 test.describe('TuneForge - Current UI Flows', () => {
   test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('forza-tutorial-seen', 'true')
+      localStorage.setItem('forza-spray-seen', 'true')
+    })
     await page.goto('/tuneforge')
   })
 

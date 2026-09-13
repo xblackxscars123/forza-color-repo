@@ -6,7 +6,7 @@ import { CarStatsRadarChart } from '../../../components/CarStatsRadarChart'
 import { getCountryFlag, formatPrice } from '@/lib/utils/countryFlags'
 import TokyoBackground from '@/components/backgrounds/TokyoBackground'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
-import { TuningCalculator } from '@/lib/utils/tuning-calculator'
+import { calcTune, mapTuneType } from '@/lib/utils/tune-engine'
 import { useTheme } from '@/hooks/useTheme'
 
 interface Car {
@@ -230,18 +230,95 @@ export default function TuneCalcClient({ car }: { car: Car }) {
 
     setTimeout(() => {
       try {
-        const calculator = new TuningCalculator(car, {
+        const state = {
+          tuneId: mapTuneType(tuneType),
+          driveType: car.drivetrain || 'RWD',
+          surface: weatherCondition === 'snow' ? 'Snow' : weatherCondition === 'wet' ? 'Rain' : 'Road',
+          inputDevice: 'controller',
           weight: carWeight,
-          frontWeight: frontDistribution / 100,
-          gearCount,
-          handlingBalance: (handlingBalance - 50) / 5,
-          bumpStiffness,
-          springFrequency,
-          gameVersion,
-        })
+          weightDist: frontDistribution,
+          redlineRpm: 7000,
+          peakTorqueRpm: 5000,
+          maxTorque: car.engine?.horsepower ? Math.round(car.engine.horsepower * 0.7) : 400,
+          topspeed: 250,
+          gears: gearCount,
+          tireWF: '275/35R19',
+          tireWR: '275/35R19',
+          compound: 'Sport',
+          hasAero: true,
+          aeroF: 150,
+          aeroR: 150,
+          dragCd: 0.3,
+          pi: car.pi?.value || 700,
+          carClass: car.pi?.class || 'A',
+          units: { weight: 'kg', pressure: 'psi', speed: 'kmh', springs: 'lb/in' },
+          feelBalance: 50,
+          feelAggression: drivingStyle === 'aggressive' ? 75 : drivingStyle === 'smooth' ? 35 : 50,
+          stockFd: 3.5,
+          stockGears: [3.5, 2.5, 1.8, 1.4, 1.1, 0.9],
+          includeGearing: true,
+          dragDist: 'quarter',
+        }
 
-        const tune = calculator.getTuneTypeRecommendations(tuneType)
-        setTuneData(tune)
+        const pages = calcTune(state)
+        const flat: Record<string, number> = {}
+        const slotMap: Array<[RegExp, string]> = [
+          [/front pressure/i, 'tire-pressure-front'],
+          [/rear pressure/i, 'tire-pressure-rear'],
+          [/front camber/i, 'camber-front'],
+          [/rear camber/i, 'camber-rear'],
+          [/front toe/i, 'toe-front'],
+          [/rear toe/i, 'toe-rear'],
+          [/caster/i, 'caster'],
+          [/front spring/i, 'spring-rate-front'],
+          [/rear spring/i, 'spring-rate-rear'],
+          [/front ride height/i, 'ride-height-front'],
+          [/rear ride height/i, 'ride-height-rear'],
+          [/front arb/i, 'anti-roll-bar-front'],
+          [/rear arb/i, 'anti-roll-bar-rear'],
+          [/front rebound/i, 'damping-rebound-front'],
+          [/rear rebound/i, 'damping-rebound-rear'],
+          [/front bump/i, 'damping-bump-front'],
+          [/rear bump/i, 'damping-bump-rear'],
+          [/front accel/i, 'differential-front-accel'],
+          [/front decel/i, 'differential-front-decel'],
+          [/rear accel/i, 'differential-rear-accel'],
+          [/rear decel/i, 'differential-rear-decel'],
+          [/center balance/i, 'differential-center'],
+          [/final drive/i, 'final-drive'],
+          [/front downforce/i, 'aero-front'],
+          [/rear downforce/i, 'aero-rear'],
+          [/brake balance/i, 'brake-balance'],
+          [/brake pressure/i, 'brake-pressure'],
+        ]
+        const extractNum = (v: unknown): number | null => {
+          if (typeof v === 'number') return v
+          if (typeof v !== 'string') return null
+          const m = v.match(/-?\d+\.?\d*/)
+          return m ? parseFloat(m[0]) : null
+        }
+        const gearIdx: number[] = []
+        for (const page of Object.values(pages)) {
+          if (!page || !Array.isArray((page as any).values)) continue
+          for (const row of (page as any).values) {
+            const num = extractNum(row.value)
+            if (num === null) continue
+            let matched = false
+            for (const [re, slot] of slotMap) {
+              if (re.test(row.key)) {
+                if (slot === 'final-drive') { flat[slot] = num; matched = true; break }
+                flat[slot] = num
+                matched = true
+                break
+              }
+            }
+            if (!matched && /^\d+(?:st|nd|rd|th) gear$/i.test(row.key)) {
+              gearIdx.push(num)
+            }
+          }
+        }
+        gearIdx.forEach((v, i) => { flat[`gear-${i + 1}`] = v })
+        setTuneData(flat)
       } catch (error) {
         console.error('Calculate Tune error:', error)
         setCalculationError(error instanceof Error ? error.message : 'Failed to calculate tune')

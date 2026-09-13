@@ -69,22 +69,41 @@ export function useCars() {
       const allCars: BaseCar[] = await res.json()
       if (!allCars || allCars.length === 0) throw new Error('No car data available')
 
-      const processedCars: Car[] = allCars.map((car: BaseCar) => ({
-        year: car.year,
-        manufacturer: car.manufacturer,
-        model: car.model,
-        type: car.type,
-        fullName: `${car.year} ${car.manufacturer} ${car.model}`,
-        price: car.price,
-        rarity: car.rarity,
-        country: car.country,
-        stats: car.stats,
-        pi: car.pi,
-        drivetrain: estimateDrivetrain(car.type, car.stats),
-        weight: estimateWeight(car.type, car.pi.class),
-        engine: estimateEngine(car.pi.value, car.stats.acceleration),
-        tags: [car.country, car.type],
-      }))
+      const processedCars: Car[] = allCars.map((car: BaseCar & {
+        drivetrain?: string
+        weight?: number
+        engine?: {
+          displacement: number
+          cylinders: number
+          aspiration: string
+          horsepower: number
+        }
+      }) => {
+        const drivetrain = ['AWD', 'FWD', 'RWD'].includes(car.drivetrain || '')
+          ? car.drivetrain || 'RWD'
+          : estimateDrivetrain(car.type, car.stats)
+        const weight = Number(car.weight) > 0
+          ? Number(car.weight)
+          : estimateWeight(car.type, car.pi.class)
+        const engine = car.engine || estimateEngine(car.pi.value, car.stats?.acceleration || 5)
+
+        return {
+          year: car.year,
+          manufacturer: car.manufacturer,
+          model: car.model,
+          type: car.type,
+          fullName: `${car.year} ${car.manufacturer} ${car.model}`,
+          price: car.price,
+          rarity: car.rarity,
+          country: car.country,
+          stats: car.stats,
+          pi: car.pi,
+          drivetrain,
+          weight,
+          engine,
+          tags: [car.country, car.type],
+        }
+      })
 
       setCars(processedCars)
       setSelectedCar(processedCars[0])

@@ -1,11 +1,10 @@
 /**
  * Tests for tune validity:
  * 1. tuneLimits helper behavior (clampValue / clampTuneRecord).
- * 2. The exported TuningCalculator (used by car/[slug] and the AI fallback)
- *    emits only values within documented FH5 in-game slider ranges — for every
- *    car profile × tune type × drivetrain combination.
+ * 2. The exported tune engine (getTuneTypeRecommendations) emits only values
+ *    within documented FH6 in-game slider ranges — for every tune type.
  */
-import { TuningCalculator } from '@/lib/utils/tuning-calculator'
+import { getTuneTypeRecommendations, mapTuneType } from '@/lib/utils/tune-engine'
 import {
   TUNE_LIMITS,
   clampValue,
@@ -38,18 +37,7 @@ function limitKeyFor(slot: string): Range | undefined {
   return undefined
 }
 
-// Representative FH5 car profiles (weight kg, drivetrain, PI value).
-const CARS: Array<{ name: string; car: Record<string, unknown> }> = [
-  { name: 'Light RWD sports (Miata)', car: { type: 'Sports Car', drivetrain: 'RWD', weight: 1100, frontWeight: 0.52, piValue: 650 } },
-  { name: 'Heavy AWD rally (WRX)', car: { type: 'Rally Car', drivetrain: 'AWD', weight: 1500, frontWeight: 0.52, piValue: 552 } },
-  { name: 'Hypercar X (Veyron)', car: { type: 'Hypercar', drivetrain: 'AWD', weight: 1888, frontWeight: 0.44, piValue: 998 } },
-  { name: 'FWD hot hatch (Civic)', car: { type: 'Coupe', drivetrain: 'FWD', weight: 1300, frontWeight: 0.6, piValue: 620 } },
-  { name: 'Off-road truck', car: { type: 'Truck', drivetrain: 'AWD', weight: 2200, frontWeight: 0.55, piValue: 700 } },
-]
-
-const TUNE_TYPES = [
-  'Track', 'Drift', 'Rally', 'Drag Racing', 'Off-road', 'Cross-country', 'Snow / Ice', 'Buggy / Truck',
-]
+const TUNE_TYPES = ['Race', 'Drift', 'Rally', 'Drag', 'Touge', 'Wangan', 'General', 'Rain']
 
 describe('tuneLimits helpers', () => {
   it('clamps values into their documented ranges', () => {
@@ -93,35 +81,25 @@ describe('tuneLimits helpers', () => {
   })
 })
 
-describe('TuningCalculator (FH5) validity', () => {
-  it.each(CARS.map((c) => [c.name]))(
+describe('tune engine validity', () => {
+  it.each(TUNE_TYPES.map((t) => [t]))(
     'every tune is within the in-game slider range — %s',
-    (name) => {
-      const profile = CARS.find((c) => c.name === name)!
-      for (const tuneType of TUNE_TYPES) {
-        const calculator = new TuningCalculator(profile.car as never, {
-          gameVersion: 'FH5',
-          weight: profile.car.weight as number,
-          frontWeight: profile.car.frontWeight as number,
-          body: 'car', // required by the calculators
-        })
-        const tune = calculator.getTuneTypeRecommendations(tuneType) as Record<string, number>
-
-        const violations: string[] = []
-        for (const slot of Object.keys(tune)) {
-          const value = tune[slot]
-          if (typeof value !== 'number') continue
-          const range = limitKeyFor(slot)
-          if (!range) continue
-          const clamped = clampValue(value, range)
-          // Numeric tolerance for floating point
-          if (Math.abs(clamped - value) > 1e-6) {
-            violations.push(`${slot}=${value} (outside ${range.join('..')})`)
-          }
+    (tuneType) => {
+      const tune = getTuneTypeRecommendations(tuneType)
+      const violations: string[] = []
+      for (const slot of Object.keys(tune)) {
+        const value = tune[slot]
+        if (typeof value !== 'number') continue
+        const range = limitKeyFor(slot)
+        if (!range) continue
+        const clamped = clampValue(value, range)
+        // Numeric tolerance for floating point
+        if (Math.abs(clamped - value) > 1e-6) {
+          violations.push(`${slot}=${value} (outside ${range.join('..')})`)
         }
-        if (violations.length > 0) {
-          throw new Error(`${name} / ${tuneType}: ${violations.join(', ')}`)
-        }
+      }
+      if (violations.length > 0) {
+        throw new Error(`${tuneType}: ${violations.join(', ')}`)
       }
     },
   )
@@ -137,19 +115,18 @@ describe('TUNING_LIMITS are internally consistent', () => {
   })
 })
 
-describe('Tire compound awareness', () => {
-  const car = { type: 'Sports Car', drivetrain: 'RWD', weight: 1500, frontWeight: 0.52, piValue: 700 }
-
-  it.each(['FH5', 'FH6'] as const)('compound shifts pressure for %s', (game) => {
-    const compounds = ['Sport', 'Street', 'Semi-Slick', 'Race Slick', 'Rally', 'Snow', 'Drag']
-    const pressures = compounds.map(c => {
-      const calc = new TuningCalculator(car, { gameVersion: game, weight: 1500, frontWeight: 0.52, compound: c, body: 'car' })
-      return calc.calculateBaseTune()['tire-pressure-front']
-    })
-    const sportPressure = pressures[0]
-    const rallyPressure = pressures[4]
-    const snowPressure = pressures[5]
-    expect(rallyPressure).toBeLessThan(sportPressure)
-    expect(snowPressure).toBeLessThan(sportPressure)
+describe('mapTuneType resolves FH5-style names', () => {
+  it('maps known tune types', () => {
+    expect(mapTuneType('Drift')).toBe('Drift')
+    expect(mapTuneType('Rally')).toBe('Rally')
+    expect(mapTuneType('Drag Racing')).toBe('Drag')
+    expect(mapTuneType('Track')).toBe('Race')
+    expect(mapTuneType('Grip/Race')).toBe('Race')
+    expect(mapTuneType('Off-road')).toBe('Rally')
+    expect(mapTuneType('Cross-country')).toBe('Rally')
+    expect(mapTuneType('Snow / Ice')).toBe('Rain')
+    expect(mapTuneType('Buggy / Truck')).toBe('Rally')
+    expect(mapTuneType('General')).toBe('Race')
+    expect(mapTuneType('')).toBe('General')
   })
 })

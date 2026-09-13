@@ -1,20 +1,20 @@
 // @ts-nocheck
 'use client'
 
-import React, { useState, useEffect, useCallback, useRef, Component } from "react"
-import { 
-  Settings, 
-  RefreshCw, 
-  Sparkles, 
-  Car, 
+import React, { useState, useEffect, useCallback, useRef, Component, useMemo } from "react"
+import {
+  Settings,
+  RefreshCw,
+  Sparkles,
+  Car,
   Wind,
   MessageSquare,
   Lightbulb,
   Upload
 } from 'lucide-react'
-// Shared FH5 in-game slider limits — guarantees generated tunes stay enterable.
+// FH6 in-game slider limits -- guarantees generated tunes stay enterable.
 import { clampTuneRecord } from "../../lib/utils/tuneLimits"
-import { buildTune } from "../../lib/utils/tune-builder.js"
+import { calcTune as calcTuneEngine, PHYSICS } from "../../lib/utils/tune-engine"
 import { useSearchParams } from "next/navigation"
 
 const VERSION = "1.7.6"
@@ -405,69 +405,6 @@ const LS = {
 
 const TUNE_PAGES = ["Tires", "Gearing", "Alignment", "Antiroll Bars", "Springs", "Damping", "Aero", "Differential", "Brake", "Build"]
 
-
-// ─── PHYSICS CONSTANTS ────────────────────────────────────────────────────────
-const PHYSICS_FH6 = {
-  freqMult: {
-    Race:    {f:1.10, r:1.01},
-    Touge:   {f:1.08, r:0.99},
-    Drift:   {f:0.85, r:0.78},
-    Rally:   {f:0.63, r:0.58},
-    Drag:    {f:0.95, r:0.72},
-    Wangan:  {f:1.04, r:0.97},
-    Rain:    {f:0.85, r:0.79},
-    General: {f:0.96, r:0.91},
-  },
-  dampRebound:      0.73,
-  goldenRatio:      1.618,
-  horizonDampMult:  1.0,
-  casterBase:       5.0,
-  casterPIScale:    900,
-  tirePressureMin:  26.0,
-  tirePressureMax:  34.0,
-  camberMin:        -2.5,
-  camberMax:        -0.5,
-  toeRange:         0.3,
-  arbModifier:      0.72,
-  diffRwdAccelMin:  45,
-  diffRwdAccelMax:  85,
-  diffCenterInvert: true,
-  brakePressureMin: 95,
-  brakePressureMax: 130,
-}
-
-const PHYSICS_FH5 = {
-  freqMult: {
-    Race:    {f:1.00, r:0.92},
-    Touge:   {f:0.98, r:0.90},
-    Drift:   {f:0.80, r:0.72},
-    Rally:   {f:0.63, r:0.58},
-    Drag:    {f:0.90, r:0.68},
-    Wangan:  {f:0.95, r:0.88},
-    Rain:    {f:0.77, r:0.71},
-    General: {f:0.87, r:0.82},
-  },
-  dampRebound:      0.65,
-  goldenRatio:      1.618,
-  horizonDampMult:  1.0,
-  casterBase:       5.5,
-  casterPIScale:    900,
-  tirePressureMin:  15.0,
-  tirePressureMax:  50.0,
-  camberMin:        -5.0,
-  camberMax:        -0.5,
-  toeRange:         0.0,
-  arbModifier:      1.0,
-  diffRwdAccelMin:  25,
-  diffRwdAccelMax:  55,
-  diffCenterInvert: false,
-  brakePressureMin: 80,
-  brakePressureMax: 100,
-}
-
-function getPhysics(gameVersion) {
-  return gameVersion === 'FH5' ? PHYSICS_FH5 : PHYSICS_FH6
-}
 
 const CAR_PRIORS = {
   "Porsche 911": {
@@ -2058,7 +1995,7 @@ function getBuildTips(cls) {
 }
 
 function calcTune(s) {
-  return buildTune(s, { getCarPrior, getBuildTips })
+  return calcTuneEngine(s)
 }
 // ─── OUTPUT CLAMPER ───────────────────────────────────────────────────────────
 // Ensures no tune page value can escape in-game slider limits. calcTune() is
@@ -2218,7 +2155,6 @@ async function callAI(providerId, apiKey, sys, usr) {
       if(r.status===401||r.status===403) throw new Error("Gemini key invalid or not authorised — check AI settings");
       if(r.status===503) {
         // Google overloaded — retry same model up to 3x with increasing delay
-        let succeeded = false;
         for(let attempt=1; attempt<=3; attempt++){
           const wait = attempt * 5000;
           console.log(`TuneLab AI: 503 on ${model} — waiting ${wait/1000}s (attempt ${attempt}/3)`);
@@ -4151,9 +4087,9 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
     }
   }, [carParam, dbCars, setAppState, setMakeQuery, setModelQuery])
 
-  const allMakes = dbCars && dbCars.length
+  const allMakes = useMemo(() => dbCars && dbCars.length
     ? [...new Set(dbCars.map((c) => c.make))].sort((a, b) => a.localeCompare(b))
-    : MAKES
+    : MAKES, [dbCars])
 
   const findDbCar = (mk, modelQ) => {
     if (!dbCars || !dbCars.length) return null
@@ -4712,12 +4648,14 @@ function mapApiCar(car) {
   const model = car.model || ""
   const year = String(car.year || "")
   const drive = car.drive || car.drivetrain || "RWD"
-  const cls = car.cls || "N/A"
+  const cls = car.cls || car.piClass || "N/A"
   const weightKg = Number(car.weight) > 0 ? Number(car.weight) : 1500
-  const pi = Number(car.pi) || 500
+  const pi = Number(car.pi?.value ?? car.piValue ?? car.pi) || 500
   const fd = Number(car.fd) || 3.5
   const gears = Array.isArray(car.gears) && car.gears.length > 0 ? car.gears : [3.5, 2.5, 1.8, 1.4, 1.1, 0.9]
-  const frontPct = drive === "FWD" ? 63 : drive === "RWD" ? 47 : 53
+  const frontPct = Number(car.frontPct) > 0
+    ? Number(car.frontPct)
+    : drive === "FWD" ? 63 : drive === "RWD" ? 47 : 53
 
   return {
     make,
@@ -5077,14 +5015,23 @@ export default function App() {
     window.location.href = "/"
   }
 
+  const openSavedTunes = () => {
+    const saved = LS.get("tl_v1_saves", [])
+    if (!Array.isArray(saved) || saved.length === 0) {
+      setToast("No saved tunes yet — generate and save one first.")
+    }
+    setOverlay("mytunes")
+  }
+
   const handleLoadSavedTune = (saved) => {
     if (!saved || !saved.appState) return
     try {
-      setAppState(saved.appState)
+      const appState = { ...saved.appState, gameVersion: "FH6" }
+      setAppState(appState)
       if (saved.tunePages && Object.keys(saved.tunePages).length) {
         setTunePages(saved.tunePages)
       } else {
-        const generated = clampTunePages(calcTune(saved.appState))
+        const generated = clampTunePages(calcTune(appState))
         setTunePages(generated)
       }
       setScreen('output')

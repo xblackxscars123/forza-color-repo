@@ -71,6 +71,8 @@ desktop.ini
 # Data & Extraction Outputs
 *.enc
 data/
+!app/data/
+!app/data/master_database.json
 *.db
 *.sqlite
 Designer-30-768x768*.json
