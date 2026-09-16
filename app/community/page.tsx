@@ -9,6 +9,7 @@ import PostModal from '@/components/color/PostModal'
 import CreateTopicModal from '@/components/forum/CreateTopicModal'
 import ForumTopicCard from '@/components/forum/ForumTopicCard'
 import { useChat } from '@ai-sdk/react'
+import { DefaultChatTransport } from 'ai'
 import { motion, AnimatePresence } from 'framer-motion'
 import LazyImage from '@/components/ui/LazyImage'
 import type { ForumTopic } from '@/types'
@@ -75,8 +76,40 @@ function CommunityPageInner() {
 
   // Chat
   const [input, setInput] = useState('')
+  const [showSettings, setShowSettings] = useState(false)
+  const [userKey, setUserKey] = useState('')
+  const [keySaved, setKeySaved] = useState(false)
+
+  // Read the same key the TuneForge AI settings panel saves, so users only
+  // ever enter it once.
+  useEffect(() => {
+    try {
+      const keys = JSON.parse(localStorage.getItem('tl_v1_keys') || '{}')
+      const provider = localStorage.getItem('tl_v1_provider') || 'none'
+      const key = provider === 'none' ? '' : (keys[provider] || '')
+      setUserKey(key)
+    } catch {
+      setUserKey('')
+    }
+  }, [])
+
+  const saveUserKey = () => {
+    try {
+      const keys = JSON.parse(localStorage.getItem('tl_v1_keys') || '{}')
+      const provider = localStorage.getItem('tl_v1_provider') || 'gemini'
+      keys[provider] = userKey.trim()
+      localStorage.setItem('tl_v1_keys', JSON.stringify(keys))
+      localStorage.setItem('tl_v1_provider', provider)
+      setKeySaved(true)
+      setTimeout(() => setKeySaved(false), 2000)
+    } catch {}
+  }
 
   const { messages, sendMessage, status } = useChat({
+    transport: new DefaultChatTransport({
+      api: '/api/chat',
+      body: { apiKey: userKey },
+    }),
     messages: [
       {
         id: 'welcome-msg',
@@ -480,6 +513,18 @@ function CommunityPageInner() {
                       Professional Racing Intelligence
                     </p>
                   </div>
+                  <button
+                    onClick={() => setShowSettings(true)}
+                    className={`px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border transition-all ${
+                      userKey
+                        ? 'border-green-500/40 text-green-400 hover:bg-green-500/10'
+                        : isDarkMode
+                          ? 'border-white/10 text-gray-400 hover:text-white'
+                          : 'border-gray-200 text-gray-600 hover:text-black'
+                    }`}
+                  >
+                    {userKey ? '● Key set' : '⚙ Settings'}
+                  </button>
                 </div>
 
                 {/* Quick Prompts */}
@@ -1001,6 +1046,94 @@ function CommunityPageInner() {
         }}
         isDarkMode={isDarkMode}
       />
+
+      {/* TuneBot settings — shares the same key as TuneForge's AI panel */}
+      <AnimatePresence>
+        {showSettings && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+            onClick={() => setShowSettings(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={e => e.stopPropagation()}
+              className={`w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden ${
+                isDarkMode ? 'bg-[#0a0f0d] border-white/10' : 'bg-white border-gray-200'
+              }`}
+            >
+              <div className={`p-6 border-b flex items-center justify-between ${isDarkMode ? 'border-white/5 bg-white/5' : 'border-gray-100 bg-gray-50'}`}>
+                <div>
+                  <h2 className="text-lg font-black italic tracking-tighter">
+                    <span className="text-blue-500">TUNEBOT</span> SETTINGS
+                  </h2>
+                  <p className="text-[10px] uppercase tracking-widest opacity-50 mt-1 font-bold">
+                    One key, shared with TuneForge
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowSettings(false)}
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg ${isDarkMode ? 'bg-white/5 text-gray-400 hover:text-white' : 'bg-gray-100 text-gray-500 hover:text-black'}`}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="p-6 space-y-5">
+                <div className={`rounded-2xl p-4 border ${isDarkMode ? 'bg-blue-500/5 border-blue-500/20' : 'bg-blue-50 border-blue-200'}`}>
+                  <div className="text-sm font-bold mb-1 flex items-center gap-2">
+                    <span>🔑</span> Use your own Gemini key
+                  </div>
+                  <p className="text-[11px] opacity-70 leading-relaxed">
+                    Same key used by the TuneForge AI panel. Get one free at{' '}
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="text-blue-500 underline">
+                      aistudio.google.com
+                    </a>{' '}
+                    — 1,500 free requests/day, no credit card.
+                  </p>
+                </div>
+
+                <div className="relative">
+                  <input
+                    type="password"
+                    value={userKey}
+                    onChange={e => setUserKey(e.target.value)}
+                    placeholder="Paste your Gemini API key…"
+                    className={`w-full rounded-2xl pl-4 pr-28 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all font-mono ${
+                      isDarkMode
+                        ? 'bg-black/40 border border-white/10 text-white placeholder-gray-600'
+                        : 'bg-white border border-gray-200 text-gray-900 placeholder-gray-400'
+                    }`}
+                  />
+                  <button
+                    onClick={saveUserKey}
+                    className="absolute right-2 top-2 bottom-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl px-4 text-xs font-black italic tracking-tighter"
+                  >
+                    {keySaved ? '✓' : 'SAVE'}
+                  </button>
+                </div>
+
+                {keySaved && (
+                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-xs text-green-400 font-bold">
+                    ✓ Key saved — TuneBot will use it for every chat.
+                  </motion.p>
+                )}
+
+                <div className={`text-[10px] uppercase tracking-widest font-black opacity-40`}>Or use the server default</div>
+                <div className={`rounded-2xl p-4 border ${isDarkMode ? 'bg-white/5 border-white/10' : 'bg-gray-50 border-gray-200'}`}>
+                  <div className="text-xs opacity-60 leading-relaxed">
+                    If the host operator has configured a shared key, TuneBot falls back to it automatically when your field is empty.
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

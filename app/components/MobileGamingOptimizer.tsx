@@ -56,8 +56,9 @@ export default function MobileGamingOptimizer({ deviceInfo }: MobileGamingOptimi
     })
 
     // 2. Optimize touch interactions — enable manipulation, disable callout
+    // NOTE: we do NOT set touch-action on <body> — it can break nested
+    // scrollable regions (grids, modals) on iOS Safari / Chrome.
     const applyTouchOptimizations = () => {
-      body.style.touchAction = 'manipulation'
       body.style.userSelect = 'text'
       ;(body.style as any).webkitUserSelect = 'text'
       ;(body.style as any).webkitTouchCallout = 'default'
@@ -65,7 +66,6 @@ export default function MobileGamingOptimizer({ deviceInfo }: MobileGamingOptimi
     }
     applyTouchOptimizations()
     optimizations.push(() => {
-      body.style.touchAction = ''
       body.style.userSelect = ''
       ;(body.style as any).webkitUserSelect = ''
       ;(body.style as any).webkitTouchCallout = ''

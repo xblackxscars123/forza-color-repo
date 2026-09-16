@@ -1,15 +1,7 @@
-import { streamText } from 'ai';
+import { streamText, type ModelMessage } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { NextResponse } from 'next/server';
 import tuningMeta from '@/data/tuning-meta.json';
-
-function getGeminiClient() {
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not set. Configure it in your environment variables.')
-  }
-  return createGoogleGenerativeAI({ apiKey })
-}
 
 interface TuningMetaCar {
   manufacturer: string;
@@ -67,8 +59,24 @@ const metaKnowledge = buildMetaKnowledge();
 
 export async function POST(req: Request) {
   try {
-    const { messages } = await req.json();
-    const google = getGeminiClient();
+    const body = await req.json().catch(() => ({}))
+    const { messages, apiKey, provider } = body as {
+      messages: ModelMessage[]
+      apiKey?: string
+      provider?: string
+    }
+
+    // Prefer the user's own key saved in TuneForge (tl_v1_keys / tl_v1_provider).
+    // Fall back to the server-side env var for self-hosted deployments.
+    const key = (apiKey && apiKey.trim()) || process.env.GEMINI_API_KEY
+    if (!key) {
+      return NextResponse.json(
+        { error: 'No API key configured. Open TuneBot settings and paste your Gemini key.' },
+        { status: 401 },
+      )
+    }
+
+    const google = createGoogleGenerativeAI({ apiKey: key })
 
     const result = await streamText({
       model: google('gemini-1.5-flash'),

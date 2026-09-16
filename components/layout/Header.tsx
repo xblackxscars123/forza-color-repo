@@ -48,7 +48,7 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
           </span>
         </h1>
         <p className={`mt-2 text-base font-medium max-w-full mx-auto px-4 break-words ${isDarkMode ? 'text-[color:var(--bamboo-ink-secondary)]' : 'text-gray-600'}`}>
-          Made with love by ResiRonin with credits to the legends at GTPLANET
+          Made with love by Logic with credits to the legends at GTPLANET
         </p>
 
         {/* Primary nav — simplified to reduce visual density */}

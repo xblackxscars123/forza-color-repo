@@ -522,7 +522,7 @@ export function getTuneTypeRecommendations(tuneType: string): Record<string, num
   const out: Record<string, number> = {}
   const gearIdx: number[] = []
   for (const page of Object.values(pages)) {
-    if (!page || !Array.isArray(page.values)) continue
+    if (!page || typeof page !== 'object' || !Array.isArray(page.values)) continue
     for (const row of page.values) {
       const key = row.key
       const num = extractNumber(row.value)

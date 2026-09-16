@@ -280,7 +280,11 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
                   e.stopPropagation()
                   onToggleFavorite()
                 }}
-                className={`transition-colors p-1.5 sm:p-2 rounded-full min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center bamboo-button-ghost relative z-10 active:scale-95 ${
+                onTouchStart={e => {
+                  // Prevent the swatch's onClick from also firing on mobile
+                  e.stopPropagation()
+                }}
+                className={`transition-colors p-2 sm:p-2.5 rounded-full min-w-[48px] min-h-[48px] flex items-center justify-center bamboo-button-ghost relative z-10 active:scale-95 ${
                   isFavorite ? 'text-red-500' : ''
                 }`}
                 aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -299,7 +303,11 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
                   onSelect(color)
                 }
               }}
-              className="transition-colors p-1.5 sm:p-2 rounded-full min-w-[36px] min-h-[36px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center bamboo-button-ghost relative z-10 active:scale-95"
+              onTouchStart={e => {
+                // Prevent the swatch's onClick from also firing on mobile
+                e.stopPropagation()
+              }}
+              className="transition-colors p-2 sm:p-2.5 rounded-full min-w-[48px] min-h-[48px] flex items-center justify-center bamboo-button-ghost relative z-10 active:scale-95"
               aria-label={`Learn more about ${color.colorName}`}
             >
               <span className="text-lg sm:text-xl">ℹ️</span>

@@ -58,10 +58,6 @@ function TelemetryPageInner() {
       setBridgeStatus('stopped')
     }
   }, [])
-      setPortStatus('closed')
-      setBridgeStatus('stopped')
-    }
-  }, [bridgeStatus])
 
   const loadSessions = useCallback(async () => {
     try {

@@ -41,11 +41,34 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
   const columnsCount = Math.max(1, Math.floor((containerSize.width + GAP) / (CARD_WIDTH + GAP)))
   const rowsCount = Math.ceil(colors.length / columnsCount)
 
+  // Use visualViewport when available so the grid height tracks the
+  // *visible* viewport (URL bar / bottom chrome collapse on mobile).
+  // Falls back to window.innerHeight for older browsers.
+  const getViewportHeight = (): number => {
+    if (typeof window !== 'undefined' && window.visualViewport) {
+      return window.visualViewport.height
+    }
+    return typeof window !== 'undefined' ? window.innerHeight : 768
+  }
+
   useEffect(() => {
     const updateHeight = () => {
-      setGridHeight(Math.max(320, window.innerHeight - (isMobile ? 160 : 220)))
+      setGridHeight(Math.max(320, getViewportHeight() - (isMobile ? 160 : 220)))
     }
     updateHeight()
+
+    // visualViewport fires when the browser chrome (URL bar, tab bar)
+    // slides in/out on mobile — resize alone misses this.
+    const vv = window.visualViewport
+    if (vv) {
+      vv.addEventListener('resize', updateHeight)
+      window.addEventListener('resize', updateHeight)
+      return () => {
+        vv.removeEventListener('resize', updateHeight)
+        window.removeEventListener('resize', updateHeight)
+      }
+    }
+
     window.addEventListener('resize', updateHeight)
     return () => window.removeEventListener('resize', updateHeight)
   }, [isMobile])

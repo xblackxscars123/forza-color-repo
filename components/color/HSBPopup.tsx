@@ -87,12 +87,12 @@ const HSBPopup: React.FC<HSBPopupProps> = ({ color, isOpen, onClose, isDarkMode 
       onClose={onClose}
       titleId="hsb-popup-title"
       initialFocusRef={closeButtonRef}
-      overlayClassName="fixed inset-0 z-[999999] overflow-y-auto bg-black/60 flex justify-center items-center p-4"
-      panelClassName={`p-4 rounded-xl max-w-md w-full shadow-2xl border-2 max-h-[90vh] sm:max-h-[85vh] overflow-y-auto ${
+      overlayClassName="fixed inset-0 z-[999999] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      panelClassName={`p-4 rounded-xl max-w-md w-full shadow-2xl border-2 max-h-[95vh] sm:max-h-[85vh] overflow-y-auto ${
         isDarkMode
           ? 'bg-[#12141F] border-[rgba(255,255,255,0.08)] text-[#F8FAFC] shadow-[0_0_60px_rgba(0,0,0,0.7)]'
           : 'bg-[rgba(245,241,230,0.96)] border-[rgba(0,0,0,0.15)] text-gray-900 shadow-[0_0_30px_rgba(0,0,0,0.2)]'
-      }`}
+        }`}
     >
       <div style={{ zIndex: 1000000 }}>
         <div className="flex justify-between items-center mb-3">

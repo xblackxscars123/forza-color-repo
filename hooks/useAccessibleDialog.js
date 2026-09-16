@@ -75,10 +75,13 @@ export function useAccessibleDialog({ isOpen, onClose, dialogRef, initialFocusRe
       }
     }
 
-    // Prevent focus from leaving the modal when clicking/interacting outside
+    // Prevent focus from leaving the modal when clicking/interacting outside.
+    // NOTE: we no longer stopPropagation() on focusin — that broke touch
+    // interactions inside the dialog on some mobile browsers. Instead we
+    // only restore focus when the *document-level* focus moves outside the
+    // dialog (e.g. user taps an address-bar suggestion or an external link).
     const handleFocusIn = event => {
       if (dialogRef.current && !dialogRef.current.contains(event.target)) {
-        event.stopPropagation()
         const focusable = getFocusableElements()
         if (focusable.length > 0) {
           focusable[0].focus()
