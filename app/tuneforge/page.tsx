@@ -4050,8 +4050,8 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
   const [tireWF, setTireWF] = useState(appState.tireWF || "275/35R19")
   const [tireWR, setTireWR] = useState(appState.tireWR || "275/35R19")
   const [hasAero, setHasAero] = useState(appState.hasAero ?? true)
-  const [aeroF, setAeroF] = useState(appState.aeroF || 150)
-  const [aeroR, setAeroR] = useState(appState.aeroR || 150)
+  const [aeroF, setAeroF] = useState(appState.aeroF || 200)
+  const [aeroR, setAeroR] = useState(appState.aeroR || 200)
   const [dragCd, setDragCd] = useState(appState.dragCd || 0.3)
   const [dragDist, setDragDist] = useState(appState.dragDist || "quarter")
   const [feelBalance, setFeelBalance] = useState(appState.feelBalance || 50)
@@ -4522,11 +4522,11 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
 
             {hasAero && (
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <Sel label="Front Downforce" opts={["Min","Balanced","High","Max"]} val={aeroF} set={(v) => {
+                <Sel label="Front Downforce" opts={["Min","Balanced","High","Max"]} val={aeroF === 100 ? "Min" : aeroF === 200 ? "Balanced" : aeroF === 350 ? "High" : aeroF === 500 ? "Max" : "Balanced"} set={(v) => {
                   const map = {"Min":100,"Balanced":200,"High":350,"Max":500};
                   setAeroF(map[v] ?? aeroF);
                 }} />
-                <Sel label="Rear Downforce" opts={["Min","Balanced","High","Max"]} val={aeroR} set={(v) => {
+                <Sel label="Rear Downforce" opts={["Min","Balanced","High","Max"]} val={aeroR === 100 ? "Min" : aeroR === 200 ? "Balanced" : aeroR === 350 ? "High" : aeroR === 500 ? "Max" : "Balanced"} set={(v) => {
                   const map = {"Min":100,"Balanced":200,"High":350,"Max":500};
                   setAeroR(map[v] ?? aeroR);
                 }} />

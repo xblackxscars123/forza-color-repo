@@ -147,7 +147,7 @@ export function calcTune(s: any) {
   const pwr2wt    = torqueNm / (wKg / 1000)
 
   const piNum    = Math.max(100, Math.min(999, pi || 500))
-  const baseFreq = 7.35e-7 * Math.pow(piNum - 100, 2) + 2.65
+  const baseFreq = 6.79e-7 * Math.pow(piNum - 100, 2) + 2.45
 
   const mod  = (PHYSICS.freqMult as Record<string, { f: number; r: number }>)[tuneId] || PHYSICS.freqMult.General
   const freq = { f: baseFreq * mod.f, r: baseFreq * mod.r }
@@ -158,8 +158,8 @@ export function calcTune(s: any) {
   const calcSpring = (cornerMass: number, f: number) => {
     const k = cornerMass * Math.pow(2 * Math.PI * f, 2)
     if (sUnit === 'lbs/in') return +(k / 175.127).toFixed(1)
-    if (sUnit === 'n/mm')   return +(k / 1000 * 10).toFixed(1)
-    if (sUnit === 'kgf/mm') return +(k / 9806.65 * 10).toFixed(2)
+    if (sUnit === 'n/mm')   return +(k / 1000).toFixed(1)
+    if (sUnit === 'kgf/mm') return +(k / 9806.65).toFixed(2)
     return +(k / 175.127).toFixed(1)
   }
   let fSpring = calcSpring(cwFL, freq.f)
