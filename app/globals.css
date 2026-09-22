@@ -89,21 +89,21 @@ body {
    ============================================================ */
 .dark {
   /* Deep slate canvas — no pure #000000, eliminates halation */
-  --bamboo-canvas: #0A0E17;
-  --bamboo-card: #1A1D27;
+  --bamboo-canvas: #0a0e17;
+  --bamboo-card: #1a1d27;
 
   /* Text: off-white headings, muted gray body */
-  --bamboo-ink: #F8FAFC;
-  --bamboo-ink-secondary: #94A3B8;
+  --bamboo-ink: #f8fafc;
+  --bamboo-ink-secondary: #94a3b8;
 
   /* Surfaces */
   --bamboo-paper: rgba(10, 14, 23, 0.92);
   --bamboo-paper-2: rgba(26, 29, 39, 0.7);
 
   /* Slightly desaturated neon accents — no pure #00FFFF / #FF00FF */
-  --bamboo-stalk: #38BDF8;
-  --bamboo-stalk-2: #0EA5E9;
-  --bamboo-moss: #A855F7;
+  --bamboo-stalk: #38bdf8;
+  --bamboo-stalk-2: #0ea5e9;
+  --bamboo-moss: #a855f7;
 
   /* Borders: subtle by default, neon on hover via components */
   --bamboo-bark: rgba(148, 163, 184, 0.15);
@@ -114,7 +114,7 @@ body {
 /* Dark mode body background — applied by layout */
 .dark body,
 .dark html {
-  background-color: #0A0E17;
+  background-color: #0a0e17;
 }
 
 /* Component-specific styles */
@@ -302,6 +302,32 @@ body {
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+
+    .animate-note-float {
+      animation: none;
+      opacity: 0;
+    }
+
+    .animate-fade-in {
+      animation: none !important;
+    }
+
+    .animate-spin-slow {
+      animation: none !important;
+    }
+
+    .skeleton-card {
+      animation: none;
+      opacity: 0.5;
+    }
+
+    .iridescent-text {
+      background: none;
+      -webkit-background-clip: unset;
+      background-clip: unset;
+      color: var(--bamboo-stalk);
+      animation: none;
+    }
   }
 
   .reduced-motion * {
@@ -474,6 +500,14 @@ body {
     color: var(--bamboo-stalk);
     animation: none;
   }
+
+  .animate-fade-in {
+    animation: none !important;
+  }
+
+  .animate-spin-slow {
+    animation: none !important;
+  }
 }
 
 /* New Dynamic Background Animations */
@@ -552,6 +586,77 @@ body {
   box-shadow: 0 0 12px var(--bamboo-stalk-2);
 }
 
+.focus-ring:focus-visible {
+  outline: 3px solid #3b82f6 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.25) !important;
+  border-radius: 0.5rem;
+}
+
+/* Skeleton loader styles */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.skeleton-card {
+  background: var(--bamboo-card, #1a1d27);
+  border-radius: 0.5rem;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  min-height: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-card {
+    animation: none;
+    opacity: 0.5;
+  }
+
+  .animate-fade-in {
+    animation: none !important;
+  }
+
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}
+
+/* Back-to-top button */
+.back-to-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 50;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    opacity 0.3s ease;
+}
+
+.back-to-top:active {
+  transform: scale(0.9);
+}
+
+.back-to-top:focus-visible {
+  outline: 3px solid #3b82f6 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.25) !important;
+}
+
 /* Container queries for responsive design */
 @container (max-width: 400px) {
   .container-responsive {
@@ -581,7 +686,7 @@ body {
   .btn-secondary,
   .bamboo-button,
   .bamboo-button-ghost,
-  [role="button"],
+  [role='button'],
   a:not(.skip-link) {
     min-height: var(--touch-target-min, 48px);
     min-width: var(--touch-target-min, 48px);
@@ -592,12 +697,20 @@ body {
 @media (max-width: 768px) {
   /* Improve touch targets */
   button,
+  a,
   .btn-primary,
   .btn-secondary {
     min-height: 44px;
     min-width: 44px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Active/tap states for color cards on touch */
+  .color-card:active,
+  .group:active {
+    transform: scale(0.97);
+    transition: transform 0.08s ease;
   }
 
   /* Optimize button feedback */
@@ -670,7 +783,7 @@ body {
 
   /* Subtle press feedback for cards on touch */
   .touch-device .color-card:active,
-  .touch-device [class*="bamboo-surface"]:active {
+  .touch-device [class*='bamboo-surface']:active {
     transform: scale(0.97);
     transition: transform 0.08s ease;
   }

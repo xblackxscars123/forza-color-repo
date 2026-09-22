@@ -5,11 +5,7 @@
  *    within documented FH6 in-game slider ranges — for every tune type.
  */
 import { getTuneTypeRecommendations, mapTuneType } from '@/lib/utils/tune-engine'
-import {
-  TUNE_LIMITS,
-  clampValue,
-  clampTuneRecord,
-} from '@/lib/utils/tuneLimits'
+import { TUNE_LIMITS, clampValue, clampTuneRecord } from '@/lib/utils/tuneLimits'
 
 type Range = readonly [number, number]
 
@@ -52,16 +48,16 @@ describe('tuneLimits helpers', () => {
 
   it('maps slot labels to the correct slider range', () => {
     const dirt = clampTuneRecord({
-      'tire-pressure-rear': 14,        // below min → 15
-      'spring-rate-front': 700,        // above max → 2000
-      'ride-height-rear': 22,          // above max → 15
-      'differential-rear-accel': 100,  // ok
-      'brake-balance': 45,             // ok
-      'brake-pressure': 130,           // within 0-200 FH6 range
-      'anti-roll-bar-front': 30,       // ok
-      'final-drive': 7,                // above max → 6
-      caster: 9,                       // above max → 7
-      'gear-1': 0.2,                   // below min → 0.4
+      'tire-pressure-rear': 14, // below min → 15
+      'spring-rate-front': 700, // above max → 2000
+      'ride-height-rear': 22, // above max → 15
+      'differential-rear-accel': 100, // ok
+      'brake-balance': 45, // ok
+      'brake-pressure': 130, // within 0-200 FH6 range
+      'anti-roll-bar-front': 30, // ok
+      'final-drive': 7, // above max → 6
+      caster: 9, // above max → 7
+      'gear-1': 0.2, // below min → 0.4
     })
     expect(dirt['tire-pressure-rear']).toBe(15)
     expect(dirt['spring-rate-front']).toBe(700)
@@ -76,15 +72,18 @@ describe('tuneLimits helpers', () => {
   })
 
   it('leaves non-numeric values untouched', () => {
-    const out = clampTuneRecord({ 'tire-pressure-front': '28 psi' } as unknown as Record<string, number>)
+    const out = clampTuneRecord({ 'tire-pressure-front': '28 psi' } as unknown as Record<
+      string,
+      number
+    >)
     expect(out['tire-pressure-front']).toBe('28 psi')
   })
 })
 
 describe('tune engine validity', () => {
-  it.each(TUNE_TYPES.map((t) => [t]))(
+  it.each(TUNE_TYPES.map(t => [t]))(
     'every tune is within the in-game slider range — %s',
-    (tuneType) => {
+    tuneType => {
       const tune = getTuneTypeRecommendations(tuneType)
       const violations: string[] = []
       for (const slot of Object.keys(tune)) {
@@ -101,7 +100,7 @@ describe('tune engine validity', () => {
       if (violations.length > 0) {
         throw new Error(`${tuneType}: ${violations.join(', ')}`)
       }
-    },
+    }
   )
 })
 

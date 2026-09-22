@@ -51,7 +51,7 @@ export default function SprayPaintLoader() {
     const w = canvas.width
     const h = canvas.height
 
-    let startTime = Date.now()
+    const startTime = Date.now()
 
     const createSprayLine = (progress: number) => {
       const sweepX = w * 0.1 + progress * w * 0.8

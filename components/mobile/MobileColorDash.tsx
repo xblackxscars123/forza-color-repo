@@ -35,8 +35,8 @@ const MAX_COLORS = 12
 function generateMobileColor(index: number, mode: string): { h: number; s: number; b: number; name: string; make: string; type: string } {
   const baseHue = (index * 137.508 + Math.random() * 40) % 360
   const h = baseHue / 360
-  let s = 0.5 + Math.random() * 0.5
-  let b = 0.4 + Math.random() * 0.6
+  const s = 0.5 + Math.random() * 0.5
+  const b = 0.4 + Math.random() * 0.6
 
   const makes = ['Honda', 'Toyota', 'Nissan', 'BMW', 'Mercedes', 'Audi', 'Porsche', 'Ford', 'Chevrolet', 'Dodge', 'Ferrari', 'Lamborghini', 'McLaren', 'Mazda', 'Subaru', 'Volkswagen', 'Hyundai', 'Kia']
   const types = ['Solid', 'Gloss', 'Matte', 'Metallic', 'Metal Flake', 'Two-Tone', 'Pearlescent', 'Chrome', 'Semigloss']

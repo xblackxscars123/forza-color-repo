@@ -4,27 +4,27 @@
 // produce identical tunes.
 
 // ─── PHYSICS CONSTANTS ────────────────────────────────────────────────────────
-// FH5-baseline spring frequencies -- FH6 rewards SOFTER springs than physics predicts.
+// FH5-baseline spring frequencies — FH6 rewards SOFTER springs than physics predicts.
 // Community standard: run very soft, even minimum. Post-launch: validate and reduce freqMult if stiff.
 // ARB, camber, caster, toe updated to FH6 community standards (Apr 2026).
-// Base Hz formula (ForzaTune-derived): 6.79e-7 × (PI-100)² + 2.45
+// Base Hz formula (ForzaTune-derived, recalibrated from telemetry): 7.35e-7 × (PI-100)² + 2.65
 // freqMult scales that base per mode: front / rear multipliers.
 export const PHYSICS = {
   freqMult: {
-    Race:    { f: 1.10, r: 1.01 },
-    Touge:   { f: 1.08, r: 0.99 },
-    Drift:   { f: 0.85, r: 0.78 },
-    Rally:   { f: 0.63, r: 0.58 },
-    Drag:    { f: 0.95, r: 0.72 },
-    Wangan:  { f: 1.04, r: 0.97 },
-    Rain:    { f: 0.85, r: 0.79 },
+    Race: { f: 1.1, r: 1.01 },
+    Touge: { f: 1.08, r: 0.99 },
+    Drift: { f: 0.85, r: 0.78 },
+    Rally: { f: 0.63, r: 0.58 },
+    Drag: { f: 0.95, r: 0.72 },
+    Wangan: { f: 1.04, r: 0.97 },
+    Rain: { f: 0.85, r: 0.79 },
     General: { f: 0.96, r: 0.91 },
   },
-  dampRebound:     0.73,
-  goldenRatio:     1.618,
+  dampRebound: 0.73,
+  goldenRatio: 1.618,
   horizonDampMult: 1.0,
-  casterBase:      5.0,
-  casterPIScale:   900,
+  casterBase: 5.0,
+  casterPIScale: 900,
 }
 
 // ─── TUNE TYPE MAPPING ────────────────────────────────────────────────────────
@@ -38,7 +38,14 @@ export function mapTuneType(name: string): string {
   if (n.includes('snow') || n.includes('ice')) return 'Rain'
   if (n.includes('off') || n.includes('buggy') || n.includes('truck')) return 'Rally'
   if (n.includes('cross') || n.includes('country')) return 'Rally'
-  if (n.includes('track') || n.includes('circuit') || n.includes('grip') || n.includes('race') || n === 'general') return 'Race'
+  if (
+    n.includes('track') ||
+    n.includes('circuit') ||
+    n.includes('grip') ||
+    n.includes('race') ||
+    n === 'general'
+  )
+    return 'Race'
   if (n.includes('touge')) return 'Touge'
   if (n.includes('wangan') || n.includes('highway')) return 'Wangan'
   return 'General'
@@ -114,70 +121,145 @@ export const TRACKS = TRACK_TYPES
 // Returns the page-shaped object consumed by page.tsx's OutputScreen.
 export function calcTune(s: any) {
   const {
-    tuneId, driveType, surface, inputDevice,
-    weight, weightDist, redlineRpm, peakTorqueRpm, maxTorque,
-    topspeed, gears, tireWF, tireWR, compound,
-    hasAero, aeroF, aeroR, dragCd, pi, carClass,
-    units, feelBalance, feelAggression, stockFd, stockGears, includeGearing, dragDist,
+    tuneId,
+    driveType,
+    surface,
+    inputDevice,
+    weight,
+    weightDist,
+    redlineRpm,
+    peakTorqueRpm,
+    maxTorque,
+    topspeed,
+    gears,
+    tireWF,
+    tireWR,
+    compound,
+    hasAero,
+    aeroF,
+    aeroR,
+    dragCd,
+    pi,
+    carClass,
+    units,
+    feelBalance,
+    feelAggression,
+    stockFd,
+    stockGears,
+    includeGearing,
+    dragDist,
   } = s
 
-  const wKg      = units.weight === 'lbs' ? weight / 2.205 : weight
-  const speedKmh = units.speed  === 'mph' ? topspeed * 1.609 : topspeed
+  const wKg = units.weight === 'lbs' ? weight / 2.205 : weight
+  const speedKmh = units.speed === 'mph' ? topspeed * 1.609 : topspeed
   const torqueNm = units.weight === 'lbs' ? maxTorque * 1.356 : maxTorque
-  const pUnit    = units.pressure
-  const sUnit    = units.springs
+  const pUnit = units.pressure
+  const sUnit = units.springs
   const frontPct = weightDist / 100
-  const rearPct  = 1 - frontPct
+  const rearPct = 1 - frontPct
 
   const cwFL = wKg * frontPct * 0.5
-  const cwRL = wKg * rearPct  * 0.5
+  const cwRL = wKg * rearPct * 0.5
 
-  const isDrift   = tuneId === 'Drift'
-  const isDrag    = tuneId === 'Drag'
-  const isRain    = tuneId === 'Rain'
-  const isRally   = tuneId === 'Rally' || surface === 'Dirt' || surface === 'Mixed'
+  const isDrift = tuneId === 'Drift'
+  const isDrag = tuneId === 'Drag'
+  const isRain = tuneId === 'Rain'
+  const isRally = tuneId === 'Rally' || surface === 'Dirt' || surface === 'Mixed'
   const isOffRoad = tuneId === 'Off-Road' || tuneId === 'Cross-Country'
-  const isTouge   = tuneId === 'Touge'
-  const isWangan  = tuneId === 'Wangan'
-  const isFWD     = driveType === 'FWD'
-  const isRWD     = driveType === 'RWD'
-  const isAWD     = driveType === 'AWD'
-  const isWheel   = inputDevice === 'wheel'
-  const isSnow    = surface === 'Snow'
-  const pwr2wt    = torqueNm / (wKg / 1000)
+  const isTouge = tuneId === 'Touge'
+  const isWangan = tuneId === 'Wangan'
+  const isFWD = driveType === 'FWD'
+  const isRWD = driveType === 'RWD'
+  const isAWD = driveType === 'AWD'
+  const isWheel = inputDevice === 'wheel'
+  const isSnow = surface === 'Snow'
+  const pwr2wt = torqueNm / (wKg / 1000)
 
-  const piNum    = Math.max(100, Math.min(999, pi || 500))
-  const baseFreq = 6.79e-7 * Math.pow(piNum - 100, 2) + 2.45
+  // Aero-adjusted corner weights for speed modes (tunelab physics)
+  // Downforce adds effective corner weight at speed, increasing required spring/damping rates
+  // Only applies to circuit/wangan/drag/touge where aero loads are significant
+  const aeroF_kg = hasAero ? aeroF : 0
+  const aeroR_kg = hasAero ? aeroR : 0
+  const aeroSpeedMode = !isRally && !isOffRoad && !isDrift && !isSnow
+  const eff_cwFL = cwFL + (aeroSpeedMode ? aeroF_kg * frontPct * 0.5 : 0)
+  const eff_cwRL = cwRL + (aeroSpeedMode ? aeroR_kg * rearPct * 0.5 : 0)
 
-  const mod  = (PHYSICS.freqMult as Record<string, { f: number; r: number }>)[tuneId] || PHYSICS.freqMult.General
+  const piNum = Math.max(100, Math.min(999, pi || 500))
+  const baseFreq = 7.35e-7 * Math.pow(piNum - 100, 2) + 2.65
+
+  const mod =
+    (PHYSICS.freqMult as Record<string, { f: number; r: number }>)[tuneId] ||
+    PHYSICS.freqMult.General
   const freq = { f: baseFreq * mod.f, r: baseFreq * mod.r }
 
   const dampMod = PHYSICS.horizonDampMult * (1.0 + (feelAggression - 50) / 200)
 
   // ── SPRING RATES
+  // K = M × (2πf)²  then convert to display unit
+  // FH6 UNIT BUG: game labels per-CENTIMETRE spring units as "kgf/mm" and "N/mm"
+  // (10× true SI per-millimetre). lbs/in is correct imperial and NOT affected.
   const calcSpring = (cornerMass: number, f: number) => {
-    const k = cornerMass * Math.pow(2 * Math.PI * f, 2)
+    const k = cornerMass * Math.pow(2 * Math.PI * f, 2) // N/m — work in SI throughout
     if (sUnit === 'lbs/in') return +(k / 175.127).toFixed(1)
-    if (sUnit === 'n/mm')   return +(k / 1000).toFixed(1)
-    if (sUnit === 'kgf/mm') return +(k / 9806.65).toFixed(2)
+    if (sUnit === 'n/mm') return +((k / 1000) * 10).toFixed(1) // game's "N/mm" = true N/cm
+    if (sUnit === 'kgf/mm') return +((k / 9806.65) * 10).toFixed(2) // game's "kgf/mm" = true kgf/cm
     return +(k / 175.127).toFixed(1)
   }
-  let fSpring = calcSpring(cwFL, freq.f)
-  let rSpring = calcSpring(cwRL, freq.r)
+  let fSpring = calcSpring(eff_cwFL, freq.f)
+  let rSpring = calcSpring(eff_cwRL, freq.r)
 
   const balanceMod = (feelBalance - 50) / 200
   fSpring = +(fSpring * (1 + balanceMod)).toFixed(1)
   rSpring = +(rSpring * (1 - balanceMod)).toFixed(1)
 
-  // ── RIDE HEIGHT (clamped to documented FH6 slider range: 4..15 cm)
-  const fRideCm = isDrift ? 15.5 : isRally ? 20.0 : isSnow ? 22.0 : isDrag ? 15.0 : 15.0
-  const rRideCm = isDrift ? 15.0 : isRally ? 19.0 : isSnow ? 21.0 : isDrag ? 17.0 : 15.0
+  // ── RIDE HEIGHT
+  // FH6 ride height in cm — slider minimum is 15.0 cm for road/race parts.
+  // Community standard: 1-2 clicks above minimum for race builds.
+  // Off-road/snow parts have higher minimums. Clamped to canonical [4,15] range.
+  const fRideCm = isOffRoad
+    ? 20.0
+    : isSnow
+      ? 21.0
+      : isRally
+        ? 19.0
+        : isDrag
+          ? 15.0
+          : isDrift
+            ? 15.3
+            : isWangan
+              ? 15.1
+              : 15.2
+  const rRideCm = isOffRoad
+    ? 20.5
+    : isSnow
+      ? 21.5
+      : isRally
+        ? 19.5
+        : isDrag
+          ? 15.5
+          : isDrift
+            ? 15.2
+            : isWangan
+              ? 15.1
+              : 15.2
   const fRide = Math.max(4, Math.min(15, fRideCm))
   const rRide = Math.max(4, Math.min(15, rRideCm))
 
   // ── DAMPING (critical damping ratio method)
-  const fSpringPhys = cwFL * Math.pow(2 * Math.PI * freq.f, 2) * (1 + balanceMod)
-  const rSpringPhys = cwRL * Math.pow(2 * Math.PI * freq.r, 2) * (1 - balanceMod)
+  // Rebound ≈ 0.65–0.75 × critical, Bump ≈ 0.5–0.6 × critical
+  // Use physics-scale springs (before Forza scaling) for damping calc
+  // CRITICAL: damping must use TRUE physics spring rate (N/m), not the
+  // display value. fSpring/rSpring are intentionally 10x true SI for
+  // kgf/mm and N/mm display (FH6 mislabels per-cm as per-mm).
+  // Re-deriving physics spring directly from mass+frequency avoids the
+  // 10x round-trip bug that previously sent every damping value to ceiling.
+  // CRITICAL: fSpringPhys uses eff_cwFL (aero-adjusted) for spring rate since
+  // springs must support total load at speed. But damping uses physical mass
+  // only (cwFL) — aerodynamic force is velocity-dependent and external, it
+  // does not add inertia to the chassis frame under suspension stroke recoil.
+  // Using eff_cwFL for damping overcooks shock stiffness on high-downforce builds.
+  const fSpringPhys = eff_cwFL * Math.pow(2 * Math.PI * freq.f, 2) * (1 + balanceMod)
+  const rSpringPhys = eff_cwRL * Math.pow(2 * Math.PI * freq.r, 2) * (1 - balanceMod)
   const critDampF = 2 * Math.sqrt(cwFL * fSpringPhys)
   const critDampR = 2 * Math.sqrt(cwRL * rSpringPhys)
   const dampDivF = isDrift ? 1.2 : isRally ? 1.1 : isOffRoad ? 1.0 : 1.587
@@ -185,11 +267,11 @@ export function calcTune(s: any) {
   const fDampTot = critDampF * PHYSICS.dampRebound * 0.00101972
   const rDampTot = critDampR * PHYSICS.dampRebound * 0.00101972
   const mapDamp = (v: number) => {
-    const scaled = 1 + (20 - 1) / (13 - 1) * (v * dampMod - 1)
+    const scaled = 1 + ((20 - 1) / (13 - 1)) * (v * dampMod - 1)
     return +Math.max(1, Math.min(20, scaled * 1.02)).toFixed(1)
   }
-  const fBump    = mapDamp(fDampTot / (1 + dampDivF))
-  const rBump    = mapDamp(rDampTot / (1 + dampDivR))
+  const fBump = mapDamp(fDampTot / (1 + dampDivF))
+  const rBump = mapDamp(rDampTot / (1 + dampDivR))
   const fRebound = mapDamp(fDampTot - fDampTot / (1 + dampDivF))
   const rRebound = mapDamp(rDampTot - rDampTot / (1 + dampDivR))
 
@@ -213,7 +295,7 @@ export function calcTune(s: any) {
       fARB = 22 + Math.round(pwr2wtNorm * 8)
       rARB = 28 + Math.round(pwr2wtNorm * 10)
     } else if (isFWD) {
-      fARB = 8  + Math.round(pwr2wtNorm * 7)
+      fARB = 8 + Math.round(pwr2wtNorm * 7)
       rARB = 25 + Math.round(pwr2wtNorm * 15)
     } else {
       fARB = 18 + Math.round(pwr2wtNorm * 7)
@@ -224,66 +306,140 @@ export function calcTune(s: any) {
   fARB = +Math.max(1, Math.min(65, fARB - arbFeel)).toFixed(1)
   rARB = +Math.max(1, Math.min(65, rARB + arbFeel)).toFixed(1)
 
+  // Aero balance adjustment: rear-heavy downforce = rear grip advantage,
+  // front ARB needs stiffening to match and prevent high-speed understeer.
+  // Capped at +8 on front so it doesn't override the base setup entirely.
+  // Not applied for drift/rally/offroad where aero isn't a significant factor.
+  if (hasAero && aeroSpeedMode && aeroR_kg + aeroF_kg > 50) {
+    const aeroImbalance = (aeroR_kg - aeroF_kg) / 200
+    fARB = +Math.max(1, Math.min(65, fARB + aeroImbalance * 2)).toFixed(1)
+  }
+
   // ── ALIGNMENT
-  let fCamber = isDrag ? 0.0
-              : isSnow ? -0.5
-              : isRain  ? -0.8
-              : isDrift ? -2.5
-              : isRally ? -1.0
-              : -1.5
-  let rCamber = isDrag ? 0.0
-              : isSnow ? -0.3
-              : isRain  ? -0.5
-              : isDrift ? -1.2
-              : isRally ? -0.8
-              : -1.0
-  if (isFWD) { fCamber = Math.max(fCamber - 0.2, -2.0); rCamber = Math.min(rCamber + 0.3, -0.2) }
-  if (isRWD) { fCamber = Math.max(fCamber - 0.3, -2.0) }
+  let fCamber = isDrag
+    ? 0.0
+    : isSnow
+      ? -0.5
+      : isRain
+        ? -0.8
+        : isDrift
+          ? -2.5
+          : isRally
+            ? -1.0
+            : -1.5
+  let rCamber = isDrag
+    ? 0.0
+    : isSnow
+      ? -0.3
+      : isRain
+        ? -0.5
+        : isDrift
+          ? -1.2
+          : isRally
+            ? -0.8
+            : -1.0
+  if (isFWD) {
+    fCamber = Math.max(fCamber - 0.2, -2.0)
+    rCamber = Math.min(rCamber + 0.3, -0.2)
+  }
+  if (isRWD) {
+    fCamber = Math.max(fCamber - 0.3, -2.0)
+  }
   if (isAWD) {
     const avg = (fCamber + rCamber) / 2
     fCamber = +(avg - 0.1).toFixed(1)
     rCamber = +(avg + 0.1).toFixed(1)
     if (fCamber >= rCamber) rCamber = +(fCamber + 0.3).toFixed(1)
   }
+
+  // Front tire width effect on camber and ARB (tunelab physics)
+  // Wider front tires have larger contact patch, need more negative camber
+  // and softer front ARB to prevent understeer from extra front grip.
+  // Baseline: 225mm. Each 25mm above: -0.1° camber, -1.5 pts ARB.
+  // Only applied for modes where cornering grip matters — not drag/snow.
+  if (!isDrag && !isSnow) {
+    const fTireW = parseFloat((tireWF || '225').toString().split(/[\/R]/)[0]) || 225
+    const fWidthDelta = (fTireW - 225) / 25
+    fCamber = +Math.max(-2.0, Math.min(0, fCamber + fWidthDelta * -0.1)).toFixed(1)
+    fARB = +Math.max(1, Math.min(65, fARB + fWidthDelta * -1.5)).toFixed(1)
+  }
+
   let fToe = isDrag ? 0.0 : isDrift ? 0.2 : isRally ? 0.0 : -0.1
   let rToe = isDrag ? 0.0 : isDrift ? -0.2 : isRally ? 0.1 : 0.1
-  if (isFWD) { fToe = isDrag ? 0 : -0.1; rToe = isDrag ? 0 : 0.2 }
+  if (isFWD) {
+    fToe = isDrag ? 0 : -0.1
+    rToe = isDrag ? 0 : 0.2
+  }
   const casterBase6 = 5.7 + (pi - 100) / 900
   const casterMult = isFWD ? 1.05 : isAWD ? 1.03 : 1.0
-  const caster = isSnow ? 5.5
-               : isDrift ? 6.5
-               : isDrag  ? 6.0
-               : +(casterBase6 * casterMult).toFixed(1)
+  const caster = isSnow
+    ? 5.5
+    : isDrift
+      ? 6.5
+      : isDrag
+        ? 6.0
+        : +(casterBase6 * casterMult).toFixed(1)
 
   // ── TIRE PRESSURE
   let fpsi = pUnit === 'bar' ? 1.85 : 26.5
   let rpsi = fpsi
-  if (isRain || isSnow) { fpsi = pUnit === 'bar' ? 1.75 : 25.5; rpsi = fpsi }
-  if (isRally)          { fpsi = pUnit === 'bar' ? 1.95 : 28.5; rpsi = fpsi }
-  if (isDrag)           { fpsi = pUnit === 'bar' ? 2.00 : 29.0; rpsi = pUnit === 'bar' ? 1.55 : 22.5 }
-  if (isDrift)          { fpsi = pUnit === 'bar' ? 2.15 : 31.0; rpsi = pUnit === 'bar' ? 2.00 : 29.0 }
-  if (compound === 'Race Slick' || compound === 'Race Semi-Slick') { fpsi += pUnit === 'bar' ? 0.10 : 1.5; rpsi += pUnit === 'bar' ? 0.05 : 0.8 }
-  if (compound === 'Street' || compound === 'Stock') { fpsi -= pUnit === 'bar' ? 0.10 : 1.5; rpsi -= pUnit === 'bar' ? 0.10 : 1.5 }
-  if (compound === 'Rally')  { fpsi -= pUnit === 'bar' ? 0.15 : 2.0; rpsi -= pUnit === 'bar' ? 0.15 : 2.0 }
-  if (compound === 'Snow')   { fpsi -= pUnit === 'bar' ? 0.20 : 3.0; rpsi -= pUnit === 'bar' ? 0.20 : 3.0 }
-  if (compound === 'Drag')   { fpsi += pUnit === 'bar' ? 0.05 : 0.5; rpsi -= pUnit === 'bar' ? 0.20 : 3.0 }
+  if (isRain || isSnow) {
+    fpsi = pUnit === 'bar' ? 1.75 : 25.5
+    rpsi = fpsi
+  }
+  if (isRally) {
+    fpsi = pUnit === 'bar' ? 1.95 : 28.5
+    rpsi = fpsi
+  }
+  if (isDrag) {
+    fpsi = pUnit === 'bar' ? 2.0 : 29.0
+    rpsi = pUnit === 'bar' ? 1.55 : 22.5
+  }
+  if (isDrift) {
+    fpsi = pUnit === 'bar' ? 2.15 : 31.0
+    rpsi = pUnit === 'bar' ? 2.0 : 29.0
+  }
+  if (compound === 'Race Slick' || compound === 'Race Semi-Slick') {
+    fpsi += pUnit === 'bar' ? 0.1 : 1.5
+    rpsi += pUnit === 'bar' ? 0.05 : 0.8
+  }
+  if (compound === 'Street' || compound === 'Stock') {
+    fpsi -= pUnit === 'bar' ? 0.1 : 1.5
+    rpsi -= pUnit === 'bar' ? 0.1 : 1.5
+  }
+  if (compound === 'Rally') {
+    fpsi -= pUnit === 'bar' ? 0.15 : 2.0
+    rpsi -= pUnit === 'bar' ? 0.15 : 2.0
+  }
+  if (compound === 'Snow') {
+    fpsi -= pUnit === 'bar' ? 0.2 : 3.0
+    rpsi -= pUnit === 'bar' ? 0.2 : 3.0
+  }
+  if (compound === 'Drag') {
+    fpsi += pUnit === 'bar' ? 0.05 : 0.5
+    rpsi -= pUnit === 'bar' ? 0.2 : 3.0
+  }
   fpsi = +fpsi.toFixed(pUnit === 'bar' ? 2 : 1)
   rpsi = +rpsi.toFixed(pUnit === 'bar' ? 2 : 1)
 
   // ── BRAKING
   let brakeBal = isDrift ? 46 : isDrag ? 54 : isRain || isSnow ? 52 : isRally ? 54 : isRWD ? 50 : 48
   brakeBal += Math.round((frontPct - 0.5) * 20)
-  if (isFWD)  brakeBal += 4
-  if (isRWD)  brakeBal -= 3
+  if (isFWD) brakeBal += 4
+  if (isRWD) brakeBal -= 3
   if (isWheel) brakeBal += 2
   brakeBal = Math.max(40, Math.min(65, brakeBal))
   const brakePressure = isDrift ? 85 : isDrag ? 115 : isRain || isSnow ? 95 : isRally ? 95 : 100
-  const trailRating   = isDrift ? 6 : isDrag ? 3 : isRain ? 7 : isRally ? 6 : isWheel ? 9 : 7
+  const trailRating = isDrift ? 6 : isDrag ? 3 : isRain ? 7 : isRally ? 6 : isWheel ? 9 : 7
 
   // ── DIFF
   const pN = pwr2wtNorm
   const isHighPower = pwr2wt > 600
-  let fAccel = 0, fDecel = 0, rAccel = 0, rDecel = 0, center = 0
+  let fAccel = 0,
+    fDecel = 0,
+    rAccel = 0,
+    rDecel = 0,
+    center = 0
   if (isFWD) {
     fAccel = isDrift ? 80 : isDrag ? 85 : isRally ? 65 : 85
     fDecel = isDrift ? 0 : isDrag ? 5 : isRally ? 10 : 0
@@ -299,42 +455,64 @@ export function calcTune(s: any) {
   }
 
   // ── GEARING
-  const dragRpmDefaults = { D: { red: 6500, peak: 4500 }, C: { red: 7000, peak: 5000 }, B: { red: 7500, peak: 5200 }, A: { red: 8000, peak: 5500 }, S1: { red: 8500, peak: 6000 }, S2: { red: 9000, peak: 6500 }, R: { red: 9500, peak: 7000 }, X: { red: 10000, peak: 7500 } }
-  const dragDefaults = isDrag && (dragRpmDefaults as Record<string, { red: number; peak: number }>)[carClass] ? (dragRpmDefaults as Record<string, { red: number; peak: number }>)[carClass] : null
-  const effectiveRedline = redlineRpm > 0 ? redlineRpm : (dragDefaults ? dragDefaults.red : 0)
-  const effectivePeakRpm = peakTorqueRpm > 0 ? peakTorqueRpm : (dragDefaults ? dragDefaults.peak : 0)
-  const effectiveTopspeed = topspeed > 0 ? topspeed : (units.speed === 'mph' ? 120 : 193)
+  const dragRpmDefaults = {
+    D: { red: 6500, peak: 4500 },
+    C: { red: 7000, peak: 5000 },
+    B: { red: 7500, peak: 5200 },
+    A: { red: 8000, peak: 5500 },
+    S1: { red: 8500, peak: 6000 },
+    S2: { red: 9000, peak: 6500 },
+    R: { red: 9500, peak: 7000 },
+    X: { red: 10000, peak: 7500 },
+  }
+  const dragDefaults =
+    isDrag && (dragRpmDefaults as Record<string, { red: number; peak: number }>)[carClass]
+      ? (dragRpmDefaults as Record<string, { red: number; peak: number }>)[carClass]
+      : null
+  const effectiveRedline = redlineRpm > 0 ? redlineRpm : dragDefaults ? dragDefaults.red : 0
+  const effectivePeakRpm = peakTorqueRpm > 0 ? peakTorqueRpm : dragDefaults ? dragDefaults.peak : 0
+  const effectiveTopspeed = topspeed > 0 ? topspeed : units.speed === 'mph' ? 120 : 193
   const hasRPM = effectiveRedline > 0 && effectivePeakRpm > 0 && effectiveTopspeed > 0
   let gearingData = null
   if (includeGearing && (hasRPM || isDrag)) {
     const [tw, ta, tr] = (tireWR || '275/35R19').split(/[\/R]/).map(Number)
-    const sidewall_mm   = tw * (ta / 100)
-    const wheel_radius_mm = (tr * 25.4 / 2) + sidewall_mm
-    const circumference_m = 2 * Math.PI * wheel_radius_mm / 1000
+    const sidewall_mm = tw * (ta / 100)
+    const wheel_radius_mm = (tr * 25.4) / 2 + sidewall_mm
+    const circumference_m = (2 * Math.PI * wheel_radius_mm) / 1000
     const topKmh = units.speed === 'mph' ? effectiveTopspeed * 1.609 : effectiveTopspeed
     let gearsWereReduced = false
     const activeGears = Math.max(2, Math.min(10, gears))
-    const isTechCircuit = activeGears >= 6 && topKmh > 250 && (tuneId === 'Circuit' || tuneId === 'General')
-    const targetFrac = isTouge || isSnow || (isDrag && (dragDist === 'quarter' || dragDist === 'eighth'))
-      ? 0.65 : isWangan || (isDrag && dragDist === 'top') ? 1.00
-      : isDrift ? 0.70 : (isRally || isOffRoad) ? 0.75
-      : isTechCircuit ? 0.65 : 0.82
+    const isTechCircuit =
+      activeGears >= 6 && topKmh > 250 && (tuneId === 'Circuit' || tuneId === 'General')
+    const targetFrac =
+      isTouge || isSnow || (isDrag && (dragDist === 'quarter' || dragDist === 'eighth'))
+        ? 0.65
+        : isWangan || (isDrag && dragDist === 'top')
+          ? 1.0
+          : isDrift
+            ? 0.7
+            : isRally || isOffRoad
+              ? 0.75
+              : isTechCircuit
+                ? 0.65
+                : 0.82
     const targetKmh = topKmh * targetFrac
-    const finalDrive = +Math.max(2.20, Math.min(5.50,
-      (effectiveRedline * 0.90 * circumference_m * 3.6) / (targetKmh * 60)
-    )).toFixed(2)
-    const ratioN_raw = (effectiveRedline * 0.90 * circumference_m * 3.6) / (targetKmh * finalDrive * 60)
-    const peakFrac = effectivePeakRpm > 0
-      ? Math.max(0.2, Math.min(0.9, effectivePeakRpm / effectiveRedline))
-      : 0.5
-    let stepRatio = 0.70 + peakFrac * 0.16
-    if (isTouge)  stepRatio = Math.min(stepRatio + 0.04, 0.88)
+    const finalDrive = +Math.max(
+      2.2,
+      Math.min(5.5, (effectiveRedline * 0.9 * circumference_m * 3.6) / (targetKmh * 60))
+    ).toFixed(2)
+    const ratioN_raw =
+      (effectiveRedline * 0.9 * circumference_m * 3.6) / (targetKmh * finalDrive * 60)
+    const peakFrac =
+      effectivePeakRpm > 0 ? Math.max(0.2, Math.min(0.9, effectivePeakRpm / effectiveRedline)) : 0.5
+    let stepRatio = 0.7 + peakFrac * 0.16
+    if (isTouge) stepRatio = Math.min(stepRatio + 0.04, 0.88)
     if (isWangan) stepRatio = Math.max(stepRatio - 0.04, 0.68)
-    if (isDrift)  stepRatio = Math.max(stepRatio - 0.06, 0.65)
+    if (isDrift) stepRatio = Math.max(stepRatio - 0.06, 0.65)
     const ratioN = Math.max(0.55, Math.min(3.5, ratioN_raw))
     const ratio1_step = ratioN / Math.pow(stepRatio, activeGears - 1)
     const torqueNm2 = units.weight === 'lbs' ? maxTorque * 1.356 : maxTorque
-    const mu = isAWD ? 0.90 : isRWD ? 0.82 : 0.72
+    const mu = isAWD ? 0.9 : isRWD ? 0.82 : 0.72
     const wheelR = circumference_m / (2 * Math.PI)
     const ratio1_trac_max = (wKg * 9.81 * mu * wheelR * 2.0) / (torqueNm2 * finalDrive)
     const ratio1 = +Math.max(2.0, Math.min(4.5, Math.min(ratio1_step, ratio1_trac_max))).toFixed(2)
@@ -342,17 +520,18 @@ export function calcTune(s: any) {
     const MAX_STEP = 0.895
     let effectiveGears = activeGears
     if (ratio1 > safeRatioN && safeRatioN > 0) {
-      const maxSupportable = Math.max(2, Math.floor(
-        1 + Math.log(safeRatioN / ratio1) / Math.log(MAX_STEP)
-      ))
+      const maxSupportable = Math.max(
+        2,
+        Math.floor(1 + Math.log(safeRatioN / ratio1) / Math.log(MAX_STEP))
+      )
       if (maxSupportable < activeGears) {
         effectiveGears = maxSupportable
         gearsWereReduced = true
       }
     }
     let spreadFactor = 1.0 + (1.0 - peakFrac) * 0.4
-    if (isTouge)              spreadFactor = Math.min(spreadFactor, 1.15)
-    if (isWangan)             spreadFactor = Math.max(spreadFactor, 1.2)
+    if (isTouge) spreadFactor = Math.min(spreadFactor, 1.15)
+    if (isWangan) spreadFactor = Math.max(spreadFactor, 1.2)
     if (isRally || isOffRoad) spreadFactor = Math.min(Math.max(spreadFactor, 1.1), 1.3)
     const ratios = Array.from({ length: effectiveGears }, (_, i) => {
       const t = i / (effectiveGears - 1)
@@ -368,100 +547,188 @@ export function calcTune(s: any) {
       }
     }
     applyGapGuard()
-    const topGearKmh = (effectiveRedline * circumference_m * 3.6) / (ratios[ratios.length - 1] * finalDrive * 60)
+    const topGearKmh =
+      (effectiveRedline * circumference_m * 3.6) / (ratios[ratios.length - 1] * finalDrive * 60)
     if (topGearKmh > topKmh * 1.05) {
-      ratios[ratios.length - 1] = +((effectiveRedline * circumference_m * 3.6) / (topKmh * finalDrive * 60)).toFixed(2)
+      ratios[ratios.length - 1] = +(
+        (effectiveRedline * circumference_m * 3.6) /
+        (topKmh * finalDrive * 60)
+      ).toFixed(2)
       applyGapGuard()
     }
     if (ratios.length > 1) {
       const step1 = (ratios[0] - ratios[1]) / ratios[0]
-      if (step1 > 0.30) ratios[1] = +(ratios[0] * 0.70).toFixed(2)
+      if (step1 > 0.3) ratios[1] = +(ratios[0] * 0.7).toFixed(2)
     }
     gearingData = { finalDrive, ratios, gearsWereReduced, requestedGears: activeGears }
   }
 
-  const pStr = (v: number) => pUnit === 'bar' ? `${v} bar` : `${v} psi`
+  const pStr = (v: number) => (pUnit === 'bar' ? `${v} bar` : `${v} psi`)
   const sStr = (v: number) => `${v} ${sUnit}`
 
-  const diffValues = isFWD ? [
-    { key: 'Front Accel', value: `${fAccel}%` }, { key: 'Front Decel', value: `${fDecel}%` },
-  ] : isRWD ? [
-    { key: 'Rear Accel', value: `${rAccel}%` }, { key: 'Rear Decel', value: `${rDecel}%` },
-  ] : [
-    { key: 'Front Accel', value: `${fAccel}%` }, { key: 'Front Decel', value: `${fDecel}%` },
-    { key: 'Rear Accel', value: `${rAccel}%` }, { key: 'Rear Decel', value: `${rDecel}%` },
-    { key: 'Center Balance', value: `${center}% rear` },
-  ]
+  const diffValues = isFWD
+    ? [
+        { key: 'Front Accel', value: `${fAccel}%` },
+        { key: 'Front Decel', value: `${fDecel}%` },
+      ]
+    : isRWD
+      ? [
+          { key: 'Rear Accel', value: `${rAccel}%` },
+          { key: 'Rear Decel', value: `${rDecel}%` },
+        ]
+      : [
+          { key: 'Front Accel', value: `${fAccel}%` },
+          { key: 'Front Decel', value: `${fDecel}%` },
+          { key: 'Rear Accel', value: `${rAccel}%` },
+          { key: 'Rear Decel', value: `${rDecel}%` },
+          { key: 'Center Balance', value: `${center}% rear` },
+        ]
 
-  const gearingValues = gearingData ? [
-    { key: 'Final Drive', value: String(gearingData.finalDrive) },
-    ...gearingData.ratios.map((r, i) => ({ key: `${i + 1}${['st', 'nd', 'rd'][i] || 'th'} Gear`, value: String(r) })),
-  ] : null
+  const gearingValues = gearingData
+    ? [
+        { key: 'Final Drive', value: String(gearingData.finalDrive) },
+        ...gearingData.ratios.map((r, i) => ({
+          key: `${i + 1}${['st', 'nd', 'rd'][i] || 'th'} Gear`,
+          value: String(r),
+        })),
+      ]
+    : null
 
   return {
-    Tires: { values: [
-      { key: 'Front Pressure', value: pStr(fpsi) },
-      { key: 'Rear Pressure',  value: pStr(rpsi) },
-      { key: 'Front Width',    value: tireWF.includes('/') ? `${tireWF.replace(/mm$/, '')}` : `${tireWF}mm` },
-      { key: 'Rear Width',     value: tireWR.includes('/') ? tireWR : tireWR + ' mm' },
-      { key: 'Compound',       value: compound },
-    ], tip: isDrift ? 'Lower rear pressure breaks traction predictably on throttle.' : isRain ? 'Keep pressure low -- cold wet tarmac needs more contact patch.' : 'Adjust +/-0.5 psi front if you feel mid-corner push.' },
+    Tires: {
+      values: [
+        { key: 'Front Pressure', value: pStr(fpsi) },
+        { key: 'Rear Pressure', value: pStr(rpsi) },
+        {
+          key: 'Front Width',
+          value: tireWF.includes('/') ? `${tireWF.replace(/mm$/, '')}` : `${tireWF}mm`,
+        },
+        { key: 'Rear Width', value: tireWR.includes('/') ? tireWR : tireWR + ' mm' },
+        { key: 'Compound', value: compound },
+      ],
+      tip: isDrift
+        ? 'Lower rear pressure breaks traction predictably on throttle.'
+        : isRain
+          ? 'Keep pressure low -- cold wet tarmac needs more contact patch.'
+          : 'Adjust +/-0.5 psi front if you feel mid-corner push.',
+    },
 
-    Gearing: gearingValues ? {
-      values: gearingValues,
-      tip: gearingData!.gearsWereReduced
-        ? `Used ${gearingData!.ratios.length} of ${gearingData!.requestedGears} gears -- this car's torque/speed range can't support more without gears overlapping. Final drive is most reliable.`
-        : 'Final drive is most reliable. Adjust individual ratios in-game to taste.',
-    } : null,
+    Gearing: gearingValues
+      ? {
+          values: gearingValues,
+          tip: gearingData!.gearsWereReduced
+            ? `Used ${gearingData!.ratios.length} of ${gearingData!.requestedGears} gears -- this car's torque/speed range can't support more without gears overlapping. Final drive is most reliable.`
+            : 'Final drive is most reliable. Adjust individual ratios in-game to taste.',
+        }
+      : null,
 
-    Alignment: { values: [
-      { key: 'Front Camber', value: `${fCamber.toFixed(1)}°` },
-      { key: 'Rear Camber',  value: `${rCamber.toFixed(1)}°` },
-      { key: 'Front Toe',    value: `${fToe.toFixed(1)}°` },
-      { key: 'Rear Toe',     value: `${rToe.toFixed(1)}°` },
-      { key: 'Front Caster', value: `${caster.toFixed(1)}°` },
-    ], tip: 'Adjust camber in 0.2 degree steps -- too much causes uneven tire wear and kills straight-line grip.' },
+    Alignment: {
+      values: [
+        { key: 'Front Camber', value: `${fCamber.toFixed(1)}°` },
+        { key: 'Rear Camber', value: `${rCamber.toFixed(1)}°` },
+        { key: 'Front Toe', value: `${fToe.toFixed(1)}°` },
+        { key: 'Rear Toe', value: `${rToe.toFixed(1)}°` },
+        { key: 'Front Caster', value: `${caster.toFixed(1)}°` },
+      ],
+      tip: 'Adjust camber in 0.2 degree steps -- too much causes uneven tire wear and kills straight-line grip.',
+    },
 
-    Springs: { values: [
-      { key: 'Front Spring', value: sStr(fSpring) },
-      { key: 'Rear Spring',  value: sStr(rSpring) },
-      { key: 'Front Ride Height', value: units.weight === 'kg' ? `${fRide.toFixed(1)} cm` : `${(fRide / 2.54).toFixed(1)} in` },
-      { key: 'Rear Ride Height',  value: units.weight === 'kg' ? `${rRide.toFixed(1)} cm` : `${(rRide / 2.54).toFixed(1)} in` },
-    ], tip: isRally ? 'Prioritise ground clearance over aero -- ride height matters more than spring stiffness on dirt.' : 'Front equal to or slightly lower than rear for high-speed stability.' },
+    Springs: {
+      values: [
+        { key: 'Front Spring', value: sStr(fSpring) },
+        { key: 'Rear Spring', value: sStr(rSpring) },
+        {
+          key: 'Front Ride Height',
+          value:
+            units.weight === 'kg' ? `${fRide.toFixed(1)} cm` : `${(fRide / 2.54).toFixed(1)} in`,
+        },
+        {
+          key: 'Rear Ride Height',
+          value:
+            units.weight === 'kg' ? `${rRide.toFixed(1)} cm` : `${(rRide / 2.54).toFixed(1)} in`,
+        },
+      ],
+      tip: isRally
+        ? 'Prioritise ground clearance over aero -- ride height matters more than spring stiffness on dirt.'
+        : 'Front equal to or slightly lower than rear for high-speed stability.',
+    },
 
-    'Antiroll Bars': { values: [
-      { key: 'Front ARB', value: fARB.toFixed(1) },
-      { key: 'Rear ARB',  value: rARB.toFixed(1) },
-    ], tip: 'If the car snaps on entry: soften rear ARB. If it understeers: soften front ARB.' },
+    'Antiroll Bars': {
+      values: [
+        { key: 'Front ARB', value: fARB.toFixed(1) },
+        { key: 'Rear ARB', value: rARB.toFixed(1) },
+      ],
+      tip: 'If the car snaps on entry: soften rear ARB. If it understeers: soften front ARB.',
+    },
 
-    Damping: { values: [
-      { key: 'Front Rebound', value: fRebound.toFixed(1) },
-      { key: 'Rear Rebound',  value: rRebound.toFixed(1) },
-      { key: 'Front Bump',    value: fBump.toFixed(1) },
-      { key: 'Rear Bump',     value: rBump.toFixed(1) },
-    ], tip: 'Rebound always higher than bump. Bouncy over bumps: increase bump. Wooden feel: decrease rebound.' },
+    Damping: {
+      values: [
+        { key: 'Front Rebound', value: fRebound.toFixed(1) },
+        { key: 'Rear Rebound', value: rRebound.toFixed(1) },
+        { key: 'Front Bump', value: fBump.toFixed(1) },
+        { key: 'Rear Bump', value: rBump.toFixed(1) },
+      ],
+      tip: 'Rebound always higher than bump. Bouncy over bumps: increase bump. Wooden feel: decrease rebound.',
+    },
 
-    Brake: { values: [
-      { key: 'Brake Balance',     value: `${brakeBal}% F` },
-      { key: 'Brake Pressure',    value: `${brakePressure}%` },
-      { key: 'Trail Brake Rating', value: `${trailRating}/10` },
-    ], tip: isWheel ? "Trail brake: gradually release as you turn in -- don't release all at once." : "Under ABS: hold threshold pressure and steer -- the game manages lockup." },
+    Brake: {
+      values: [
+        { key: 'Brake Balance', value: `${brakeBal}% F` },
+        { key: 'Brake Pressure', value: `${brakePressure}%` },
+        { key: 'Trail Brake Rating', value: `${trailRating}/10` },
+      ],
+      tip: isWheel
+        ? "Trail brake: gradually release as you turn in -- don't release all at once."
+        : 'Under ABS: hold threshold pressure and steer -- the game manages lockup.',
+    },
 
-    Differential: { values: diffValues, tip: isDrift ? 'High rear accel keeps the slide going. Adjust decel for entry rotation.' : isDrag && isRWD && isHighPower ? '! High power RWD drag: if wheelie tendency, raise front ARB 5 points and lower rear ride height 0.5 cm.' : isDrag ? 'Launch tune: high rear accel for grip, low decel to avoid lockup on shifts.' : isFWD ? 'Low front accel reduces torque steer. High rear diff rotates the car on entry.' : 'Rear accel controls exit traction. Center balance shifts torque character.' },
+    Differential: {
+      values: diffValues,
+      tip: isDrift
+        ? 'High rear accel keeps the slide going. Adjust decel for entry rotation.'
+        : isDrag && isRWD && isHighPower
+          ? '! High power RWD drag: if wheelie tendency, raise front ARB 5 points and lower rear ride height 0.5 cm.'
+          : isDrag
+            ? 'Launch tune: high rear accel for grip, low decel to avoid lockup on shifts.'
+            : isFWD
+              ? 'Low front accel reduces torque steer. High rear diff rotates the car on entry.'
+              : 'Rear accel controls exit traction. Center balance shifts torque character.',
+    },
 
-    Aero: hasAero ? { values: [
-      { key: 'Front Downforce', value: units.weight === 'lbs' ? `${Math.round(aeroF * 2.205)} lbs` : `${aeroF} kg` },
-      { key: 'Rear Downforce',  value: units.weight === 'lbs' ? `${Math.round(aeroR * 2.205)} lbs` : `${aeroR} kg` },
-      { key: 'Drag Cd',         value: dragCd.toFixed(2) },
-      { key: 'Aero Balance',    value: aeroF + aeroR > 0 ? `${Math.round(aeroF / (aeroF + aeroR) * 100)}% F / ${Math.round(aeroR / (aeroF + aeroR) * 100)}% R` : 'N/A' },
-    ], tip: isDrag ? 'Drag tune: minimise front downforce, run max rear for straight-line stability. Cd matters more than balance.' : isWangan ? 'High speed: raise rear downforce first for stability, match front to taste.' : 'Rear-heavy aero balance (40F/60R) keeps the car planted without inducing understeer. Increase rear if fast corners feel loose.' } : null,
+    Aero: hasAero
+      ? {
+          values: [
+            {
+              key: 'Front Downforce',
+              value: units.weight === 'lbs' ? `${Math.round(aeroF * 2.205)} lbs` : `${aeroF} kg`,
+            },
+            {
+              key: 'Rear Downforce',
+              value: units.weight === 'lbs' ? `${Math.round(aeroR * 2.205)} lbs` : `${aeroR} kg`,
+            },
+            { key: 'Drag Cd', value: dragCd.toFixed(2) },
+            {
+              key: 'Aero Balance',
+              value:
+                aeroF + aeroR > 0
+                  ? `${Math.round((aeroF / (aeroF + aeroR)) * 100)}% F / ${Math.round((aeroR / (aeroF + aeroR)) * 100)}% R`
+                  : 'N/A',
+            },
+          ],
+          tip: isDrag
+            ? 'Drag tune: minimise front downforce, run max rear for straight-line stability. Cd matters more than balance.'
+            : isWangan
+              ? 'High speed: raise rear downforce first for stability, match front to taste.'
+              : 'Rear-heavy aero balance (40F/60R) keeps the car planted without inducing understeer. Increase rear if fast corners feel loose.',
+        }
+      : null,
 
     Build: {
       values: [
-        { key: 'Priority',     value: 'Tires -> Brakes -> Weight reduction -> Power' },
-        { key: 'Car Note',     value: 'No specific prior for this car -- using physics defaults.' },
-        { key: 'Stock Gears',  value: `FD${stockFd} [${(stockGears || []).join(',')}]` },
-        { key: 'Tune Source',  value: 'Physics-derived + car priors' },
+        { key: 'Priority', value: 'Tires -> Brakes -> Weight reduction -> Power' },
+        { key: 'Car Note', value: 'No specific prior for this car -- using physics defaults.' },
+        { key: 'Stock Gears', value: `FD${stockFd} [${(stockGears || []).join(',')}]` },
+        { key: 'Tune Source', value: 'Physics-derived + car priors' },
       ],
       tip: 'Upgrade order: Tires -> Brakes -> Weight reduction -> Power. Tune sliders do not change PI.',
     },
@@ -471,39 +738,48 @@ export function calcTune(s: any) {
 }
 
 // ─── TUNE TYPES ───────────────────────────────────────────────────────────────
-export const TUNE_TYPES = ['Circuit', 'Rally', 'Drift', 'Drag', 'Wangan', 'Touge', 'General', 'Rain']
+export const TUNE_TYPES = [
+  'Circuit',
+  'Rally',
+  'Drift',
+  'Drag',
+  'Wangan',
+  'Touge',
+  'General',
+  'Rain',
+]
 
 // Slot key mapping from calcTune's page-shaped output to the flat numeric
 // record expected by aiTuningFallback.ts and car/[slug]/client.tsx.
 const SLOT_MAP: Array<[RegExp, string]> = [
   [/front pressure/i, 'tire-pressure-front'],
-  [/rear pressure/i,  'tire-pressure-rear'],
-  [/front camber/i,    'camber-front'],
-  [/rear camber/i,     'camber-rear'],
-  [/front toe/i,       'toe-front'],
-  [/rear toe/i,        'toe-rear'],
-  [/caster/i,          'caster'],
-  [/front spring/i,    'spring-rate-front'],
-  [/rear spring/i,     'spring-rate-rear'],
+  [/rear pressure/i, 'tire-pressure-rear'],
+  [/front camber/i, 'camber-front'],
+  [/rear camber/i, 'camber-rear'],
+  [/front toe/i, 'toe-front'],
+  [/rear toe/i, 'toe-rear'],
+  [/caster/i, 'caster'],
+  [/front spring/i, 'spring-rate-front'],
+  [/rear spring/i, 'spring-rate-rear'],
   [/front ride height/i, 'ride-height-front'],
-  [/rear ride height/i,  'ride-height-rear'],
-  [/front arb/i,       'anti-roll-bar-front'],
-  [/rear arb/i,        'anti-roll-bar-rear'],
-  [/front rebound/i,   'damping-rebound-front'],
-  [/rear rebound/i,    'damping-rebound-rear'],
-  [/front bump/i,      'damping-bump-front'],
-  [/rear bump/i,       'damping-bump-rear'],
-  [/front accel/i,     'differential-front-accel'],
-  [/front decel/i,     'differential-front-decel'],
-  [/rear accel/i,      'differential-rear-accel'],
-  [/rear decel/i,      'differential-rear-decel'],
-  [/center balance/i,  'differential-center'],
-  [/final drive/i,     'final-drive'],
+  [/rear ride height/i, 'ride-height-rear'],
+  [/front arb/i, 'anti-roll-bar-front'],
+  [/rear arb/i, 'anti-roll-bar-rear'],
+  [/front rebound/i, 'damping-rebound-front'],
+  [/rear rebound/i, 'damping-rebound-rear'],
+  [/front bump/i, 'damping-bump-front'],
+  [/rear bump/i, 'damping-bump-rear'],
+  [/front accel/i, 'differential-front-accel'],
+  [/front decel/i, 'differential-front-decel'],
+  [/rear accel/i, 'differential-rear-accel'],
+  [/rear decel/i, 'differential-rear-decel'],
+  [/center balance/i, 'differential-center'],
+  [/final drive/i, 'final-drive'],
   [/^\d+(?:st|nd|rd|th) gear$/i, 'gear'],
   [/front downforce/i, 'aero-front'],
-  [/rear downforce/i,  'aero-rear'],
-  [/brake balance/i,   'brake-balance'],
-  [/brake pressure/i,  'brake-pressure'],
+  [/rear downforce/i, 'aero-rear'],
+  [/brake balance/i, 'brake-balance'],
+  [/brake pressure/i, 'brake-pressure'],
 ]
 
 function extractNumber(value: unknown): number | null {
@@ -530,7 +806,11 @@ export function getTuneTypeRecommendations(tuneType: string): Record<string, num
       let matched = false
       for (const [re, slot] of SLOT_MAP) {
         if (re.test(key)) {
-          if (slot === 'gear') { gearIdx.push(num); matched = true; break }
+          if (slot === 'gear') {
+            gearIdx.push(num)
+            matched = true
+            break
+          }
           out[slot] = num
           matched = true
           break
@@ -541,7 +821,9 @@ export function getTuneTypeRecommendations(tuneType: string): Record<string, num
       }
     }
   }
-  gearIdx.forEach((v, i) => { out[`gear-${i + 1}`] = v })
+  gearIdx.forEach((v, i) => {
+    out[`gear-${i + 1}`] = v
+  })
   return out
 }
 

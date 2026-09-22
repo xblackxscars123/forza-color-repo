@@ -7,7 +7,7 @@ const isDev = process.env.NODE_ENV === 'development'
 export const logger = {
   log: (...args: any[]) => {
     if (isDev) {
-      // eslint-disable-next-line no-console
+       
     }
   },
   error: (...args: any[]) => {

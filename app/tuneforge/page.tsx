@@ -16,6 +16,7 @@ import {
 import { clampTuneRecord } from "../../lib/utils/tuneLimits"
 import { calcTune as calcTuneEngine, PHYSICS } from "../../lib/utils/tune-engine"
 import { useSearchParams } from "next/navigation"
+import { PaintLabScreen, PaintLabErrorBoundary } from "./PaintLab"
 
 const VERSION = "1.7.6"
 
@@ -246,7 +247,6 @@ const S = {
   },
   btnHover: { 
     cursor: "pointer", 
-    border: "none", 
     display: "flex", 
     alignItems: "center", 
     justifyContent: "center",
@@ -2375,7 +2375,6 @@ function formatTuneText(s, pages) {
   }
   out.push(`\n─────────────────────────────`);
   out.push(`Tuned with TuneLab — free FH6 tuning calculator`);
-  if(PLAY_STORE) out.push(`Get it: ${PLAY_STORE}`);
   out.push(`Support the dev: ${KOFI_URL}`);
   const cfg = encodeShareConfig(s);
   if (cfg) out.push(`\n<!--TL:${cfg}:LT-->`);
@@ -5012,7 +5011,8 @@ export default function App() {
   }
 
   const handleGoToPaintLab = () => {
-    window.location.href = "/"
+    setScreen('paintlab')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const openSavedTunes = () => {
@@ -5026,7 +5026,58 @@ export default function App() {
   const handleLoadSavedTune = (saved) => {
     if (!saved || !saved.appState) return
     try {
-      const appState = { ...saved.appState, gameVersion: "FH6" }
+      const defaultState = {
+        make: "",
+        model: "",
+        year: "",
+        pi: 500,
+        driveType: "RWD",
+        tuneId: "Balanced",
+        carClass: "N/A",
+        units: { weight: "lbs", springs: "lbs/in", pressure: "psi", speed: "mph" },
+        inputDevice: "controller",
+        surface: "Road",
+        weight: 3500,
+        weightDist: 50,
+        redlineRpm: 7000,
+        peakTorqueRpm: 4000,
+        maxTorque: 400,
+        topspeed: 155,
+        gears: 6,
+        tireWF: "275/35R19",
+        tireWR: "275/35R19",
+        compound: "Sport",
+        hasAero: false,
+        aeroF: 150,
+        aeroR: 150,
+        dragCd: 0.32,
+        feelBalance: 50,
+        feelAggression: 50,
+        stockFd: null,
+        stockGears: null,
+        includeGearing: true,
+        dragDist: "quarter",
+        arbMode: "standard",
+        gameVersion: "FH6",
+      }
+      const savedUnits = saved.appState.units ?? {}
+      const mergedUnits = {
+        weight: savedUnits.weight ?? defaultState.units.weight,
+        springs: savedUnits.springs ?? defaultState.units.springs,
+        pressure: savedUnits.pressure ?? defaultState.units.pressure,
+        speed: savedUnits.speed ?? defaultState.units.speed,
+      }
+      const normalizedDragDist = (saved.appState.dragDist ?? defaultState.dragDist)
+        .toLowerCase()
+        .replace(" mile", "")
+        .replace(" ", "")
+      const appState = {
+        ...defaultState,
+        ...saved.appState,
+        units: mergedUnits,
+        dragDist: normalizedDragDist,
+        gameVersion: "FH6",
+      }
       setAppState(appState)
       if (saved.tunePages && Object.keys(saved.tunePages).length) {
         setTunePages(saved.tunePages)
@@ -5190,6 +5241,14 @@ export default function App() {
         >
           {screen === "input" ? (
             <InputScreen appState={appState} setAppState={setAppState} onGenerate={handleGenerate} onLoadTune={() => setOverlay("mytunes")} />
+          ) : screen === "paintlab" ? (
+            <PaintLabErrorBoundary fallback={<div style={{padding:40,textAlign:"center",color:C.red}}>PaintLab error — please reload</div>}>
+              <PaintLabScreen
+                onBack={() => setScreen("output")}
+                accentColor={TUNE_MODES.find(t=>t.id===appState.tuneId)?.color||C.accent}
+                isDarkMode={isDarkMode}
+              />
+            </PaintLabErrorBoundary>
           ) : (
             <OutputScreen
               appState={appState}
@@ -5222,4 +5281,5 @@ export default function App() {
     </div>
   )
 }
+
 

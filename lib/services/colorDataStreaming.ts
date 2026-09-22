@@ -258,7 +258,7 @@ export async function loadCarColorsProgressive(
   // Prefer the minified payload when available to reduce download size.
   const tryUrls = ['/carColors.min.json', '/carColors.json']
 
-  let data: CarColor[] = []
+  const data: CarColor[] = []
   for (const url of tryUrls) {
     try {
       const response = await fetch(url)

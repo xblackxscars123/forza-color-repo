@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import ColorCard from '@/components/color/ColorCard'
 import { CarColor } from '@/types'
 import { useZoomDetection, ZoomLevel } from '@/hooks/useZoomDetection'
@@ -30,21 +30,25 @@ const SimpleColorGrid: React.FC<SimpleColorGridProps> = ({
 }) => {
   const [displayCount, setDisplayCount] = useState(100)
   const [isLoading, setIsLoading] = useState(false)
+  const [visibleRange, setVisibleRange] = useState({ start: 0, end: 200 })
   const internalZoomInfo = useZoomDetection()
   const zoomInfo = externalZoomInfo || internalZoomInfo
+  const observerRef = useRef<IntersectionObserver | null>(null)
+  const observedElements = useRef<Set<Element>>(new Set())
+  const cardRefs = useRef<HTMLDivElement[]>([])
 
-  // Dynamic grid classes based on zoom level
   const getGridClasses = () => {
-    const transitionClass = zoomInfo.isMobile || zoomInfo.isTouch 
-      ? 'transition-none' 
-      : 'transition-all duration-500 ease-out'
-    
+    const transitionClass =
+      zoomInfo.isMobile || zoomInfo.isTouch
+        ? 'transition-none'
+        : 'transition-all duration-500 ease-out'
+
     const baseClasses = `grid ${transitionClass} p-2 sm:p-3`
-    
+
     if (zoomInfo.isMobile || zoomInfo.isTouch) {
-      return `${baseClasses} grid-cols-2 gap-2`
+      return `${baseClasses} grid-cols-3 gap-2`
     }
-    
+
     const columnClasses = {
       xs: 'grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 xl:grid-cols-14 2xl:grid-cols-16',
       sm: 'grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 2xl:grid-cols-14',
@@ -94,12 +98,61 @@ const SimpleColorGrid: React.FC<SimpleColorGridProps> = ({
     setDisplayCount(100)
   }, [colors])
 
-  if (colors.length === 0) {
-    return (
-      <div className="text-center py-8 opacity-75">
-        No colors to display
-      </div>
+  useEffect(() => {
+    observerRef.current = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute('data-index'))
+            if (idx !== undefined && !Number.isNaN(idx)) {
+              setVisibleRange(prev => {
+                const newStart = Math.min(prev.start, idx)
+                const newEnd = Math.max(prev.end, idx + 40)
+                if (newStart !== prev.start || newEnd !== prev.end) {
+                  return { start: newStart, end: newEnd }
+                }
+                return prev
+              })
+            }
+          }
+        })
+      },
+      { rootMargin: '200px', threshold: 0 }
     )
+
+    const observed = observedElements.current
+
+    cardRefs.current.forEach(el => {
+      observerRef.current?.observe(el)
+    })
+
+    return () => {
+      observerRef.current?.disconnect()
+      observed.clear()
+    }
+  }, [])
+
+  useEffect(() => {
+    cardRefs.current.forEach(el => {
+      if (el && !observedElements.current.has(el)) {
+        observedElements.current.add(el)
+        observerRef.current?.observe(el)
+      }
+    })
+  }, [displayCount])
+
+  const observeElement = useCallback((el: HTMLDivElement | null, index: number) => {
+    if (!el) return
+    if (observedElements.current.has(el)) return
+    observedElements.current.add(el)
+    if (cardRefs.current[index] !== el) {
+      cardRefs.current[index] = el
+    }
+    observerRef.current?.observe(el)
+  }, [])
+
+  if (colors.length === 0) {
+    return <div className="text-center py-8 opacity-75">No colors to display</div>
   }
 
   const displayedColors = colors.slice(0, displayCount)
@@ -111,19 +164,31 @@ const SimpleColorGrid: React.FC<SimpleColorGridProps> = ({
           const colorId = `${color.make}-${color.colorName}-${color.year || 'unknown'}`
           const uniqueKey = `${colorId}-${index}`
           const isFavorite = favorites.includes(colorId)
+          const isVisible = index >= visibleRange.start && index <= visibleRange.end
 
           return (
-            <ColorCard
+            <div
               key={uniqueKey}
-              color={color}
-              onSelect={onColorSelect}
-              onShowInfo={onShowInfo}
-              isFavorite={isFavorite}
-              onToggleFavorite={() => onToggleFavorite(colorId)}
-              isTrending={trendingIds?.has(colorId)}
-              isCommunityChoice={communityChoiceIds?.has(colorId)}
-              _isDarkMode={isDarkMode}
-            />
+              data-index={index}
+              ref={el => {
+                observeElement(el, index)
+              }}
+            >
+              {isVisible ? (
+                <ColorCard
+                  color={color}
+                  onSelect={onColorSelect}
+                  onShowInfo={onShowInfo}
+                  isFavorite={isFavorite}
+                  onToggleFavorite={() => onToggleFavorite(colorId)}
+                  isTrending={trendingIds?.has(colorId)}
+                  isCommunityChoice={communityChoiceIds?.has(colorId)}
+                  _isDarkMode={isDarkMode}
+                />
+              ) : (
+                <div className="w-full h-16 sm:h-20 md:h-24 rounded-lg skeleton-card" />
+              )}
+            </div>
           )
         })}
       </div>
@@ -131,8 +196,10 @@ const SimpleColorGrid: React.FC<SimpleColorGridProps> = ({
       {displayCount < colors.length && (
         <div className="text-center py-8 mt-4">
           {isLoading ? (
-            <div className="text-sm opacity-75">
-              Loading more colors...
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 p-2 sm:p-3">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="h-16 sm:h-20 md:h-24 rounded-lg skeleton-card" />
+              ))}
             </div>
           ) : (
             <>

@@ -34,7 +34,7 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
 
   const isMobile = deviceInfo.isMobile || deviceInfo.screenWidth < 640
 
-  const CARD_WIDTH = isMobile ? 150 : 190
+  const CARD_WIDTH = isMobile ? 112 : 190
   const CARD_HEIGHT = isMobile ? 130 : 160
   const GAP = isMobile ? 8 : 10
 
@@ -89,7 +89,15 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
   }, [])
 
   const Cell = useCallback(
-    ({ columnIndex, rowIndex, style }: { columnIndex: number; rowIndex: number; style: React.CSSProperties }) => {
+    ({
+      columnIndex,
+      rowIndex,
+      style,
+    }: {
+      columnIndex: number
+      rowIndex: number
+      style: React.CSSProperties
+    }) => {
       const index = rowIndex * columnsCount + columnIndex
       const color = colors[index]
 
@@ -100,7 +108,15 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
 
       return (
         <div style={style}>
-          <div style={{ padding: GAP / 2 }}>
+          <div
+            style={{
+              padding: GAP / 2,
+              willChange: 'transform',
+              contain: 'layout style paint',
+              touchAction: 'manipulation',
+              WebkitTapHighlightColor: 'transparent',
+            }}
+          >
             <ColorCard
               color={color}
               onSelect={onColorSelect}
@@ -115,7 +131,18 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
         </div>
       )
     },
-    [colors, favorites, onColorSelect, onShowInfo, onToggleFavorite, isDarkMode, columnsCount, GAP, trendingIds, communityChoiceIds]
+    [
+      colors,
+      favorites,
+      onColorSelect,
+      onShowInfo,
+      onToggleFavorite,
+      isDarkMode,
+      columnsCount,
+      GAP,
+      trendingIds,
+      communityChoiceIds,
+    ]
   )
 
   if (colors.length === 0) {

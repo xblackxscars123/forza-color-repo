@@ -137,16 +137,36 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
         onMouseLeave={handleMouseLeave}
       >
         <div
-          className={`w-full h-16 sm:h-20 md:h-24 relative overflow-hidden cursor-pointer ${
+          className={`w-full h-16 sm:h-20 md:h-24 relative overflow-hidden cursor-pointer focus-ring ${
             finish === 'matte' ? '' : 'shadow-inner'
           } ${finish === 'chrome' || finish === 'pearlescent' ? 'glow-effect' : ''}`}
           style={{
             backgroundImage: `url(${swatchDataUrl})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
+            WebkitTapHighlightColor: 'transparent',
+            touchAction: 'manipulation',
           }}
-          role="img"
-          aria-label={`Color preview for ${color.colorName}`}
+          role="button"
+          tabIndex={0}
+          aria-label={`Select color ${color.colorName}`}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              const hue = (color.color1?.h ?? 0) * 360
+              playNoteForHue(hue)
+              onSelect(color)
+              const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+              const id = ++animIdRef.current
+              setNoteAnim({
+                id,
+                emoji: getNoteEmojiForHue(hue),
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+              })
+              setTimeout(() => setNoteAnim(prev => (prev?.id === id ? null : prev)), 900)
+            }
+          }}
           onClick={handleSwatchClick}
         >
           {/* Use enhanced 2D swatch as default background */}
