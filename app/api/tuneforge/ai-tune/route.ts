@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { withRateLimit } from '@/lib/utils/rateLimit'
 import { getAiRateLimiter, type AiRateLimiterPermit } from '@/lib/utils/aiRateLimiter'
-import { generateFallbackResponse } from '@/lib/utils/aiTuningFallback'
+import { generateFallbackResponse, type AiTuningFallbackInput } from '@/lib/utils/aiTuningFallback'
 
 const SYSTEM_PROMPT = `You are an expert Forza Horizon 6 tuning engineer. You give specific, numeric tune setups based on the car and the player's goal. You know every tuning parameter in FH6 inside out.
 
@@ -257,6 +257,25 @@ function parseRetryAfterMs(errorText: string | undefined): number {
   return Math.min(candidate, MAX_RETRY_AFTER_MS)
 }
 
+/**
+ * Build the JSON body for a fallback tune response.
+ *
+ * Every non-AI exit from the handler - no API key, limiter acquire timeout,
+ * limiter denial, auth rejection, 429, exhausted model chain, unexpected throw
+ * - must look identical on the wire, so they all funnel through here:
+ * `source: 'fallback'` and `model: null` are added in exactly one place and no
+ * call site can forget them. `reason` is spread in only when a caller supplies
+ * one, so the paths with nothing useful to report omit the key entirely.
+ */
+function fallbackJson(input: AiTuningFallbackInput, reason?: string) {
+  return NextResponse.json({
+    response: generateFallbackResponse(input),
+    source: 'fallback',
+    model: null,
+    ...(reason ? { reason } : {}),
+  })
+}
+
 async function aiTuneHandler(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY
 
@@ -307,7 +326,7 @@ async function aiTuneHandler(req: Request) {
 
   // If no API key, skip straight to the deterministic fallback so it never fails.
   if (!apiKey) {
-    return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+    return fallbackJson(fallbackInput)
   }
 
   const limiter = getAiRateLimiter()
@@ -385,14 +404,11 @@ async function aiTuneHandler(req: Request) {
           if (p.proceed && p.slotToken) limiter.release(p.slotToken)
         })
         .catch(() => {})
-      return NextResponse.json({
-        response: generateFallbackResponse(fallbackInput),
-        reason: 'timeout: rate limiter queue was full',
-      })
+      return fallbackJson(fallbackInput, 'timeout: rate limiter queue was full')
     }
 
     if (!permit.proceed) {
-      return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+      return fallbackJson(fallbackInput)
     }
 
     if (permit.delayMs && permit.delayMs > 0) {
@@ -425,7 +441,7 @@ async function aiTuneHandler(req: Request) {
         const result = await callGemini(apiKey, model, geminiBody, AbortSignal.timeout(30_000))
 
         if (result.ok && result.text) {
-          return NextResponse.json({ response: result.text, model })
+          return NextResponse.json({ response: result.text, model, source: 'ai' })
         }
 
         lastErrorStatus = result.status
@@ -435,10 +451,7 @@ async function aiTuneHandler(req: Request) {
         // exist / bad request shape) so trying the next model is correct.
         if (result.status === 401 || result.status === 403) {
           console.error(`Gemini auth failure (${result.status}) for ${model}:`, result.errorText)
-          return NextResponse.json({
-            response: generateFallbackResponse(fallbackInput),
-            reason: 'auth: Gemini rejected the API key',
-          })
+          return fallbackJson(fallbackInput, 'auth: Gemini rejected the API key')
         }
 
         if (result.status === 429) {
@@ -448,7 +461,7 @@ async function aiTuneHandler(req: Request) {
           const retryAfterMs = parseRetryAfterMs(result.errorText)
 
           limiter.markRateLimited(retryAfterMs)
-          return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+          return fallbackJson(fallbackInput)
         }
 
         if (result.status === 404 || result.status === 400) {
@@ -457,14 +470,14 @@ async function aiTuneHandler(req: Request) {
       }
 
       console.error('All Gemini models failed. Last status:', lastErrorStatus)
-      return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+      return fallbackJson(fallbackInput)
     } finally {
       // Fix 3: pass the permit token so release is per-request rather than
       // popping an arbitrary outstanding grant.
       limiter.release(permit.slotToken)
     }
   } catch {
-    return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
+    return fallbackJson(fallbackInput)
   }
 }
 

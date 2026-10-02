@@ -595,3 +595,187 @@ describe('car-detail client contract (app/tuneforge/car/[slug]/client.tsx)', () 
     expect(init.signal!.aborted).toBe(false)
   })
 })
+/**
+ * Every successful tune response must identify where its text came from:
+ * `source: 'ai'` with a model id string, or `source: 'fallback'` with
+ * `model: null`. `model` is always present on a 200 - never omitted, never the
+ * literal string 'fallback'.
+ */
+describe('response source/model contract', () => {
+  it('marks the no-API-key response as a fallback with a null model', async () => {
+    delete process.env.GEMINI_API_KEY
+
+    const { status, data } = await callRoute(validBody())
+
+    expect(status).toBe(200)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expectRenderableResponse(data)
+    expect(data.source).toBe('fallback')
+    expect(data.model).toBeNull()
+    expect(data.reason).toBeUndefined()
+  })
+
+  it('marks a rate-limiter-denied response as a fallback with a null model', async () => {
+    process.env.AI_MAX_CONCURRENCY = '1'
+    process.env.AI_REQUESTS_PER_MINUTE = '1'
+    process.env.AI_QUEUE_MAX = '1'
+    fetchMock.mockResolvedValue(okResponse('NEVER REACHED'))
+
+    const { getAiRateLimiter } = loadLimiterModule()
+    const limiter = getAiRateLimiter()
+    limiterUnderTest = limiter
+
+    const held = await limiter.acquire()
+    expect(held.proceed).toBe(true)
+
+    // Occupy the single queue slot, so the route's own acquire() is refused
+    // outright. Left free, it would queue and take the 10s timeout branch
+    // instead of the permit-denied branch under test.
+    const queued = limiter.acquire()
+    await flush()
+    const internals = limiter as unknown as { queue: unknown[] }
+    expect(internals.queue.length).toBe(1)
+
+    const { status, data } = await callRoute(validBody())
+
+    expect(status).toBe(200)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expectRenderableResponse(data)
+    expect(data.source).toBe('fallback')
+    expect(data.model).toBeNull()
+    expect(data.reason).toBeUndefined()
+
+    limiter.release(held.slotToken)
+    // The queued grant lands on a limiter wake timer, so fake timers must reach it.
+    await jest.advanceTimersByTimeAsync(60_000)
+    await queued
+    limiter.dispose()
+    limiterUnderTest = null
+  })
+
+  it('keeps the acquire-timeout reason alongside the fallback contract', async () => {
+    process.env.AI_MAX_CONCURRENCY = '1'
+
+    const { getAiRateLimiter } = loadLimiterModule()
+    const POST = loadRoute()
+    const limiter = getAiRateLimiter()
+    limiterUnderTest = limiter
+
+    const held = await limiter.acquire()
+    expect(held.proceed).toBe(true)
+
+    const pending = POST(makeRequest(validBody()))
+    await flush()
+    await jest.advanceTimersByTimeAsync(10_000)
+
+    const res = await pending
+    const data = (await res.json()) as Record<string, unknown>
+
+    expect(res.status).toBe(200)
+    expectRenderableResponse(data)
+    expect(data.source).toBe('fallback')
+    expect(data.model).toBeNull()
+    expect(data.reason).toEqual('timeout: rate limiter queue was full')
+
+    limiter.release(held.slotToken)
+    await flush()
+  })
+
+  it('keeps the auth reason alongside the fallback contract on 403', async () => {
+    fetchMock.mockResolvedValue(errorResponse(403, 'API key not valid'))
+
+    const { status, data } = await callRoute(validBody())
+
+    expect(status).toBe(200)
+    expectRenderableResponse(data)
+    expect(data.source).toBe('fallback')
+    expect(data.model).toBeNull()
+    expect(data.reason).toEqual('auth: Gemini rejected the API key')
+  })
+
+  it('marks the 429 response as a fallback with a null model', async () => {
+    fetchMock.mockResolvedValue(errorResponse(429, 'RESOURCE_EXHAUSTED'))
+
+    const { status, data } = await callRoute(validBody())
+
+    expect(status).toBe(200)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expectRenderableResponse(data)
+    expect(data.source).toBe('fallback')
+    expect(data.model).toBeNull()
+    expect(data.reason).toBeUndefined()
+  })
+
+  it('marks the exhausted model chain as a fallback with a null model', async () => {
+    fetchMock.mockResolvedValue(errorResponse(404, 'model not found'))
+
+    const { status, data } = await callRoute(validBody())
+
+    expect(status).toBe(200)
+    expect(fetchMock).toHaveBeenCalledTimes(FALLBACK_MODELS.length)
+    expectRenderableResponse(data)
+    expect(data.source).toBe('fallback')
+    expect(data.model).toBeNull()
+    expect(data.reason).toBeUndefined()
+  })
+
+  it('marks the outer-catch response as a fallback with a null model', async () => {
+    // What fetch does when the 30s AbortSignal.timeout fires, which rejects
+    // out of the model loop and lands in the handler's outer catch.
+    fetchMock.mockRejectedValue(Object.assign(new Error('The operation was aborted'), { name: 'AbortError' }))
+
+    const { status, data } = await callRoute(validBody())
+
+    expect(status).toBe(200)
+    expectRenderableResponse(data)
+    expect(data.source).toBe('fallback')
+    expect(data.model).toBeNull()
+    expect(data.reason).toBeUndefined()
+  })
+
+  it('marks a real provider response as an ai response with a model id', async () => {
+    fetchMock.mockResolvedValue(okResponse('**Goal confirmed:** drift setup'))
+
+    const { status, data } = await callRoute(validBody())
+
+    expect(status).toBe(200)
+    expect(data.response).toBe('**Goal confirmed:** drift setup')
+    expect(data.source).toBe('ai')
+    expect(typeof data.model).toBe('string')
+    expect(data.model).toBe('gemini-2.5-flash')
+  })
+
+  it('reports source ai for whichever model in the chain finally answered', async () => {
+    fetchMock
+      .mockResolvedValueOnce(errorResponse(404, 'model not found'))
+      .mockResolvedValueOnce(okResponse('SECOND MODEL TUNE'))
+
+    const { data } = await callRoute(validBody())
+
+    expect(data.source).toBe('ai')
+    expect(data.model).toBe('gemini-2.5-flash-lite')
+  })
+
+  it('does not add source or model to the 400 validation errors', async () => {
+    const unparseable = {
+      headers: new Headers(),
+      json: async () => {
+        throw new SyntaxError('Unexpected token < in JSON')
+      },
+    } as unknown as Request
+
+    const badJson = await loadRoute()(unparseable)
+    expect(badJson.status).toBe(400)
+    expect(Object.keys((await badJson.json()) as Record<string, unknown>)).toEqual(['error'])
+
+    const missing = await callRoute({ userGoal: '   ', carInfo: '' })
+    expect(missing.status).toBe(400)
+    expect(Object.keys(missing.data)).toEqual(['error'])
+
+    const tooLong = await callRoute(validBody({ userGoal: 'x'.repeat(4001) }))
+    expect(tooLong.status).toBe(400)
+    expect(Object.keys(tooLong.data)).toEqual(['error'])
+
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
