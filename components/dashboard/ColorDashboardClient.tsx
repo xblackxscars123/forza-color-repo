@@ -74,6 +74,7 @@ export default function ColorDashboardClient() {
   const [favorites, setFavorites] = useState<string[]>([])
   const [colorHistory, setColorHistory] = useState<string[]>([])
   const [selectedHSBColor, setSelectedHSBColor] = useState<CarColor | null>(null)
+  const [hsbPopupPosition, setHsbPopupPosition] = useState<{ clientX: number; clientY: number } | null>(null)
   const [isOnline, setIsOnline] = useState(true)
   const { isDarkMode, toggleTheme } = useTheme()
   const [extractedColors, setExtractedColors] = useState<ExtractedColor[]>([])
@@ -432,9 +433,12 @@ export default function ColorDashboardClient() {
 
   // Show color HSB/details (used by child components)
   const showColorHSB = useCallback(
-    (color: CarColor) => {
+    (color: CarColor, position?: { clientX: number; clientY: number }) => {
       handleColorSelect(color)
       setSelectedHSBColor(color)
+      if (position) {
+        setHsbPopupPosition(position)
+      }
     },
     [handleColorSelect]
   )
@@ -1140,8 +1144,12 @@ export default function ColorDashboardClient() {
         <HSBPopup
           color={selectedHSBColor! as CarColor}
           isOpen={!!selectedHSBColor}
-          onClose={() => setSelectedHSBColor(null)}
+          onClose={() => {
+            setSelectedHSBColor(null)
+            setHsbPopupPosition(null)
+          }}
           isDarkMode={isDarkMode}
+          position={hsbPopupPosition}
         />
 
         <KeyboardShortcuts

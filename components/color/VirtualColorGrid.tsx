@@ -10,7 +10,7 @@ interface VirtualColorGridProps {
   colors: CarColor[]
   favorites: string[]
   onColorSelect: (_color: CarColor) => void
-  onShowInfo?: (_color: CarColor) => void
+  onShowInfo?: (_color: CarColor, _position?: { clientX: number; clientY: number }) => void
   onToggleFavorite: (_colorId: string) => void
   isDarkMode: boolean
   trendingIds?: Set<string>
@@ -34,8 +34,8 @@ const VirtualColorGrid: React.FC<VirtualColorGridProps> = ({
 
   const isMobile = deviceInfo.isMobile || deviceInfo.screenWidth < 640
 
-  const CARD_WIDTH = isMobile ? 112 : 190
-  const CARD_HEIGHT = isMobile ? 130 : 160
+  const CARD_WIDTH = isMobile ? 150 : 270
+  const CARD_HEIGHT = isMobile ? 230 : 240
   const GAP = isMobile ? 8 : 10
 
   const columnsCount = Math.max(1, Math.floor((containerSize.width + GAP) / (CARD_WIDTH + GAP)))

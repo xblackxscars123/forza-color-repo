@@ -9,7 +9,7 @@ interface SimpleColorGridProps {
   colors: CarColor[]
   favorites: string[]
   onColorSelect: (_color: CarColor) => void
-  onShowInfo?: (_color: CarColor) => void
+  onShowInfo?: (_color: CarColor, _position?: { clientX: number; clientY: number }) => void
   onToggleFavorite: (_colorId: string) => void
   isDarkMode: boolean
   trendingIds?: Set<string>

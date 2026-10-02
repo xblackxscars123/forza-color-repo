@@ -49,7 +49,7 @@ function getNoteEmojiForHue(hue: number): string {
 interface ColorCardProps {
   color: CarColor
   onSelect: (_color: CarColor) => void
-  onShowInfo?: (_color: CarColor) => void
+  onShowInfo?: (_color: CarColor, _position?: { clientX: number; clientY: number }) => void
   isFavorite?: boolean
   onToggleFavorite?: () => void
   isTrending?: boolean
@@ -243,12 +243,12 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
             </span>
           )}
         </div>
-        <div className="px-1.5 sm:px-2 pb-1.5 sm:pb-2 pt-0.5 sm:pt-1 flex justify-between items-center w-full relative z-10">
-          <div className="truncate mr-2 min-w-0">
+        <div className="px-1.5 sm:px-2 pb-1.5 sm:pb-2 pt-0.5 sm:pt-1 flex flex-col gap-1 w-full relative z-10">
+          <div className="mr-2 min-w-0">
             {color.colorType ? (
               <div className="flex flex-col">
                 <div className="text-[11px] sm:text-xs text-gray-400 opacity-90 uppercase tracking-wider font-semibold flex items-center gap-1 flex-wrap">
-                  <span className="truncate">{color.colorType}</span>
+                  <span>{color.colorType}</span>
                   {isDual && (
                     <span
                       className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-1 rounded border border-emerald-500/30"
@@ -270,7 +270,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
                     </span>
                   )}
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono opacity-70 truncate">
+                <div className="text-[10px] sm:text-xs font-mono opacity-70">
                   {isDual && color.color2 ? (
                     <span
                       title={`Base: ${formatSubTick(color.color1?.h)} ${formatSubTick(color.color1?.s)} ${formatSubTick(color.color1?.b)} | Flake: ${formatSubTick(color.color2?.h)} ${formatSubTick(color.color2?.s)} ${formatSubTick(color.color2?.b)}`}
@@ -291,7 +291,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
               <div className="text-[10px] opacity-0">―</div>
             )}
           </div>
-          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+          <div className="flex items-center justify-end gap-0.5 sm:gap-1 shrink-0">
             {onToggleFavorite && (
               <button
                 type="button"
@@ -318,7 +318,7 @@ const ColorCard: React.FC<ColorCardProps> = React.memo(
                 e.preventDefault()
                 e.stopPropagation()
                 if (onShowInfo) {
-                  onShowInfo(color)
+                  onShowInfo(color, { clientX: e.clientX, clientY: e.clientY })
                 } else {
                   onSelect(color)
                 }
