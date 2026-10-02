@@ -1,6 +1,7 @@
 import { CarColor } from '@/types'
+import { siteConfig } from '@/lib/config/site'
 
-export const PYTHON_API_BASE = process.env.NEXT_PUBLIC_PYTHON_API_URL || 'http://localhost:8000/api'
+export const PYTHON_API_BASE = siteConfig.pythonApiUrl
 
 export async function processImageWithML(imageData: string, colors: CarColor[]) {
   const response = await fetch(`${PYTHON_API_BASE}/process-image`, {

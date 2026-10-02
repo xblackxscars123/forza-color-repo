@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { siteConfig } from '@/lib/config/site'
 
 interface ForzaColorSheetSEOProps {
   colorCount?: number
@@ -103,13 +104,13 @@ export default function ForzaColorSheetSEO({
       '@graph': [
         {
           '@type': 'WebSite',
-          '@id': 'https://forza-color-repo.vercel.app/#website',
+          '@id': '${siteConfig.appUrl}/#website',
           name: 'Forza Color Repo',
-          url: 'https://forza-color-repo.vercel.app',
+          url: siteConfig.appUrl,
           description: 'Complete database of automotive paint colors from Forza racing games',
           potentialAction: {
             '@type': 'SearchAction',
-            target: 'https://forza-color-repo.vercel.app/?search={search_term_string}',
+            target: '${siteConfig.appUrl}/?search={search_term_string}',
             'query-input': 'required name=search_term_string',
           },
           sameAs: [
@@ -119,10 +120,10 @@ export default function ForzaColorSheetSEO({
         },
         {
           '@type': 'Dataset',
-          '@id': 'https://forza-color-repo.vercel.app/#colordata',
+          '@id': '${siteConfig.appUrl}/#colordata',
           name: 'Forza Automotive Color Repo Dataset',
           description: `Comprehensive collection of ${colorCount.toLocaleString()} automotive paint colors extracted from Forza racing games including Forza Horizon 5, Forza Motorsport 8, and previous titles`,
-          url: 'https://forza-color-repo.vercel.app',
+          url: siteConfig.appUrl,
           keywords: [
             'forza color sheet',
             'forza colors database',
@@ -137,7 +138,7 @@ export default function ForzaColorSheetSEO({
           creator: {
             '@type': 'Organization',
             name: 'Forza Color Repo Team',
-            url: 'https://forza-color-repo.vercel.app',
+            url: siteConfig.appUrl,
           },
           publisher: {
             '@type': 'Organization',
@@ -147,7 +148,7 @@ export default function ForzaColorSheetSEO({
           distribution: {
             '@type': 'DataDownload',
             encodingFormat: 'application/json',
-            contentUrl: 'https://forza-color-repo.vercel.app/api/colors',
+            contentUrl: '${siteConfig.appUrl}/api/colors',
           },
           temporalCoverage: '2021/..',
           spatialCoverage: 'Worldwide',
@@ -161,11 +162,11 @@ export default function ForzaColorSheetSEO({
         },
         {
           '@type': 'WebApplication',
-          '@id': 'https://forza-color-repo.vercel.app/#webapp',
+          '@id': '${siteConfig.appUrl}/#webapp',
           name: 'Forza Color Repo',
           applicationCategory: 'UtilityApplication',
           operatingSystem: 'Web Browser',
-          url: 'https://forza-color-repo.vercel.app',
+          url: siteConfig.appUrl,
           description:
             'Interactive Forza Color Repo with advanced search, filtering, and color matching capabilities',
           featureList: [
@@ -196,7 +197,7 @@ export default function ForzaColorSheetSEO({
             bestRating: '5',
             worstRating: '1',
           },
-          screenshot: 'https://forza-color-repo.vercel.app/forza-color-sheet-screenshot.jpg',
+          screenshot: '${siteConfig.appUrl}/forza-color-sheet-screenshot.jpg',
           softwareVersion: '2.0',
           datePublished: '2023-01-01',
           dateModified: new Date().toISOString().split('T')[0],
@@ -205,7 +206,7 @@ export default function ForzaColorSheetSEO({
         },
         {
           '@type': 'FAQPage',
-          '@id': 'https://forza-color-repo.vercel.app/#faq',
+          '@id': '${siteConfig.appUrl}/#faq',
           mainEntity: [
             {
               '@type': 'Question',
@@ -263,13 +264,13 @@ export default function ForzaColorSheetSEO({
           '@type': 'ListItem',
           position: 1,
           name: 'Home',
-          item: 'https://forza-color-repo.vercel.app',
+          item: siteConfig.appUrl,
         },
         {
           '@type': 'ListItem',
           position: 2,
           name: 'Forza Color Repo',
-          item: 'https://forza-color-repo.vercel.app',
+          item: siteConfig.appUrl,
         },
       ],
     }

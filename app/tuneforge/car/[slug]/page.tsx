@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { siteConfig } from '@/lib/config/site'
 import { notFound } from 'next/navigation'
 import TuneCalcClient from './client'
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 async function getCarBySlug(slug: string) {
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000')}/api/tuneforge/cars`,
+      `${siteConfig.apiUrl}/api/tuneforge/cars`,
       {
         cache: 'no-store',
       }

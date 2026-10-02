@@ -1,6 +1,7 @@
 'use client'
 
 import { CarColor } from '@/types'
+import { siteConfig } from '@/lib/config/site'
 
 interface StructuredDataProps {
   colors?: CarColor[]
@@ -15,10 +16,10 @@ const StructuredData: React.FC<StructuredDataProps> = ({ colors, type = 'website
       name: 'Forza Color Repo',
       description:
         'Comprehensive database of 40,000+ automotive paint colors from Forza racing games',
-      url: 'https://forza-color-repo.vercel.app',
+      url: `${siteConfig.appUrl}`,
       potentialAction: {
         '@type': 'SearchAction',
-        target: 'https://forza-color-repo.vercel.app/?search={search_term_string}',
+        target: `${siteConfig.appUrl}/?search={search_term_string}`,
         'query-input': 'required name=search_term_string',
       },
     }
@@ -68,4 +69,3 @@ const StructuredData: React.FC<StructuredDataProps> = ({ colors, type = 'website
 }
 
 export default StructuredData
-

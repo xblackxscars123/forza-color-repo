@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { siteConfig } from '@/lib/config/site'
 
 interface DeviceInfo {
   isMobile?: boolean
@@ -37,7 +38,7 @@ export default function GamingSEO({ isDarkMode, deviceInfo }: GamingSEOProps) {
       }
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'
+    const appUrl = siteConfig.appUrl
 
     const gamingMeta = [
       { name: 'theme-color', content: isDarkMode ? '#0f172a' : '#ffffff' },
@@ -116,7 +117,7 @@ export default function GamingSEO({ isDarkMode, deviceInfo }: GamingSEOProps) {
   }, [isDarkMode, deviceInfo])
 
   useEffect(() => {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'
+    const appUrl = siteConfig.appUrl
     const gamingStructuredData = {
       '@context': 'https://schema.org',
       '@graph': [
