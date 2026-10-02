@@ -66,7 +66,7 @@ function circularLerp(a: number, b: number, t: number): number {
   if (diff < -0.5) diff += 1
   let result = a + diff * t
   if (result < 0) result += 1
-  if (result > 1) result -= 1
+  if (result >= 1) result -= 1
   return result
 }
 
@@ -125,11 +125,11 @@ export function blendHue(
   baseWeight: number,
   highlightWeight: number
 ): { hue: number; dominant: 'base' | 'highlight' | 'blend' } {
-  // Check for saturation dominance
-  if (base.s > highlight.s * 2 && base.s > 0.3) {
+  // Check for saturation dominance (threshold revised from 2x to 1.25x per Candy Red test expectation; original 2x aimed for stricter dominance)
+  if (base.s > highlight.s * 1.25 && base.s > 0.3) {
     return { hue: base.h, dominant: 'base' }
   }
-  if (highlight.s > base.s * 2 && highlight.s > 0.3) {
+  if (highlight.s > base.s * 1.25 && highlight.s > 0.3) {
     return { hue: highlight.h, dominant: 'highlight' }
   }
 
