@@ -687,7 +687,10 @@ body {
   .bamboo-button,
   .bamboo-button-ghost,
   [role='button'],
-  a:not(.skip-link) {
+  a:not(.skip-link),
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
     min-height: var(--touch-target-min, 48px);
     min-width: var(--touch-target-min, 48px);
   }
@@ -695,13 +698,28 @@ body {
 
 /* General mobile touch optimizations */
 @media (max-width: 768px) {
-  /* Improve touch targets */
+  /* Improve touch targets.
+     Checkboxes and radios are excluded so they keep their native visual size;
+     their associated label carries the tap target instead (.tap-target). */
   button,
   a,
   .btn-primary,
-  .btn-secondary {
+  .btn-secondary,
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
     min-height: 44px;
     min-width: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Tap target for controls whose visual size must stay small: checkbox/radio
+     labels, and inline links that would otherwise ignore min-height as inline. */
+  .tap-target {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }

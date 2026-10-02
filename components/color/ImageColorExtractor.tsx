@@ -487,7 +487,7 @@ const ImageColorExtractor: React.FC<ImageColorExtractorProps> = ({
               <option value="basic">⚡ Fast Extract</option>
             </select>
 
-            <label className="flex items-center text-xs">
+            <label className="tap-target flex items-center text-xs">
               <input
                 type="checkbox"
                 checked={excludeGrays}
@@ -507,7 +507,7 @@ const ImageColorExtractor: React.FC<ImageColorExtractorProps> = ({
               id="python-ml-checkbox"
               aria-label="Use Python ML service"
             />
-            <label htmlFor="python-ml-checkbox" className="cursor-pointer">
+            <label htmlFor="python-ml-checkbox" className="tap-target cursor-pointer">
               Use Python ML service
               {!pythonAvailable && (
                 <span className="ml-1 text-yellow-400" title="Python backend is offline - will use fallback processing">

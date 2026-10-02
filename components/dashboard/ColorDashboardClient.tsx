@@ -840,7 +840,7 @@ export default function ColorDashboardClient() {
                         <div className="mt-2 text-xs text-center">
                           <a
                             href="/image-match"
-                            className="hover:underline"
+                            className="tap-target hover:underline"
                             style={{ color: 'var(--bamboo-stalk)' }}
                           >
                             Try standalone image‑to‑paint tool
