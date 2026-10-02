@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { withRateLimit } from '@/lib/utils/rateLimit'
-import { getAiRateLimiter } from '@/lib/utils/aiRateLimiter'
+import { getAiRateLimiter, type AiRateLimiterPermit } from '@/lib/utils/aiRateLimiter'
 import { generateFallbackResponse } from '@/lib/utils/aiTuningFallback'
 
 const SYSTEM_PROMPT = `You are an expert Forza Horizon 6 tuning engineer. You give specific, numeric tune setups based on the car and the player's goal. You know every tuning parameter in FH6 inside out.
@@ -200,8 +200,65 @@ When a user asks for a tune, structure your response as:
 
 Give only numbers they can enter straight into the game.`
 
+const DEFAULT_RETRY_AFTER_MS = 30_000
+const MAX_RETRY_AFTER_MS = 60_000
+
+/**
+ * Parse a provider-supplied duration into milliseconds.
+ *
+ * Accepts the shapes actually observed on 429 bodies:
+ * - `"45"` / `45`  -> seconds (Retry-After semantics)
+ * - `"45s"`         -> seconds with an explicit suffix
+ * - `"1500ms"`      -> milliseconds
+ *
+ * Returns null for anything malformed, and for non-positive values, so callers
+ * fall back to a default instead of propagating NaN. NaN reaching
+ * markRateLimited would silently disable the backoff, so the guards are
+ * deliberate rather than defensive noise.
+ */
+function parseDurationToMs(raw: string | undefined): number | null {
+  if (raw === undefined) return null
+  const match = raw.trim().match(/^(\d+(?:\.\d+)?)\s*(ms|s)?$/i)
+  if (!match) return null
+  const amount = Number.parseFloat(match[1])
+  if (!Number.isFinite(amount)) return null
+  const unit = (match[2] || 's').toLowerCase()
+  const ms = unit === 'ms' ? amount : amount * 1000
+  if (!Number.isFinite(ms) || ms <= 0) return null
+  return ms
+}
+
+/**
+ * Extract a provider backoff hint from a 429 body, in milliseconds.
+ *
+ * Handles every observed shape:
+ * - `"retry_after_seconds": 45`   bare number
+ * - `"retry_after_seconds": "45"` stringified number (what JSON.stringify emits)
+ * - `"retryDelay": "45s"`         Gemini RetryInfo duration string
+ * - `"retryDelay": "1500ms"`      millisecond duration string
+ * - `"retryDelay": 45` / `"retryDelay": "45"` bare seconds
+ * - `"retry_delay"` snake_case, as a courtesy
+ *
+ * Never returns NaN: every parse failure falls back to the 30s default and the
+ * result is clamped to (0, 60_000]. A provider hint of 0 is treated as no hint
+ * so a zero-length backoff can never disable the limiter.
+ */
+function parseRetryAfterMs(errorText: string | undefined): number {
+  const text = errorText || ''
+
+  const secondsMatch = text.match(/"retry_after_seconds"\s*:\s*"?(\d+(?:\.\d+)?)"?/i)
+  const secondsMs = secondsMatch ? parseDurationToMs(secondsMatch[1]) : null
+
+  const delayMatch = text.match(/"retry_?delay"\s*:\s*(?:"([^"]*)"|(\d+(?:\.\d+)?))/i)
+  const delayMs = delayMatch ? parseDurationToMs(delayMatch[1] ?? delayMatch[2]) : null
+
+  const candidate = delayMs ?? secondsMs ?? DEFAULT_RETRY_AFTER_MS
+  if (!Number.isFinite(candidate)) return DEFAULT_RETRY_AFTER_MS
+  return Math.min(candidate, MAX_RETRY_AFTER_MS)
+}
+
 async function aiTuneHandler(req: Request) {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY
+  const apiKey = process.env.GEMINI_API_KEY
 
   let body: {
     userGoal: string
@@ -227,6 +284,15 @@ async function aiTuneHandler(req: Request) {
     return NextResponse.json({ error: 'Missing required fields: userGoal and carInfo' }, { status: 400 })
   }
 
+  // Fix 6: reject arbitrarily long input before it reaches the prompt.
+  const MAX_INPUT_LEN = 4000
+  if (userGoal.length > MAX_INPUT_LEN || carInfo.length > MAX_INPUT_LEN) {
+    return NextResponse.json(
+      { error: 'Input too long: userGoal and carInfo must each be ' + MAX_INPUT_LEN + ' characters or fewer' },
+      { status: 400 },
+    )
+  }
+
   const fallbackInput = {
     userGoal: userGoal.trim(),
     carInfo: carInfo.trim(),
@@ -245,7 +311,6 @@ async function aiTuneHandler(req: Request) {
   }
 
   const limiter = getAiRateLimiter()
-  let retryAfterMs: number | undefined
 
   const FALLBACK_MODELS = [
     'gemini-2.5-flash',
@@ -255,13 +320,19 @@ async function aiTuneHandler(req: Request) {
     'gemini-1.5-flash',
   ]
 
-  async function callGemini(apiKey: string, model: string, body: object): Promise<{ ok: boolean; text?: string; status?: number; errorText?: string }> {
+  async function callGemini(
+    apiKey: string,
+    model: string,
+    body: object,
+    signal: AbortSignal,
+  ): Promise<{ ok: boolean; text?: string; status?: number; errorText?: string }> {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
+        signal,
       },
     )
 
@@ -278,13 +349,54 @@ async function aiTuneHandler(req: Request) {
   }
 
   try {
-    const permit = await limiter.acquire(retryAfterMs)
+    // Fix 4: requestsPerMinute is now enforced, so acquire() can wait up to a
+    // full 60s window. Bound the wait so a queued request does not hold the
+    // Next.js response open that long. The limiter exposes no cancellation
+    // path, so if the grant still resolves after the timeout we release it
+    // ourselves rather than leaking a slot.
+    const ACQUIRE_TIMEOUT_MS = 10_000
+    const acquirePromise = limiter.acquire()
+    let timedOut = false
+    let timeoutHandle: ReturnType<typeof setTimeout> | null = null
+    const timeoutPromise = new Promise<AiRateLimiterPermit>((resolve) => {
+      timeoutHandle = setTimeout(() => {
+        timedOut = true
+        resolve({ proceed: false })
+      }, ACQUIRE_TIMEOUT_MS)
+    })
+    // The 10s guard only needs to exist while the race is unsettled. Without the
+    // clear, every request where acquire() wins leaves a live timer holding the
+    // request closure for another 10s. Clearing a timer that already fired is a
+    // no-op, so this is correct on both outcomes and cannot desync `timedOut`
+    // from which promise actually won.
+    let permit: AiRateLimiterPermit
+    try {
+      permit = await Promise.race([acquirePromise, timeoutPromise])
+    } finally {
+      if (timeoutHandle !== null) {
+        clearTimeout(timeoutHandle)
+        timeoutHandle = null
+      }
+    }
+
+    if (timedOut) {
+      acquirePromise
+        .then((p) => {
+          if (p.proceed && p.slotToken) limiter.release(p.slotToken)
+        })
+        .catch(() => {})
+      return NextResponse.json({
+        response: generateFallbackResponse(fallbackInput),
+        reason: 'timeout: rate limiter queue was full',
+      })
+    }
+
     if (!permit.proceed) {
       return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
     }
 
     if (permit.delayMs && permit.delayMs > 0) {
-      await new Promise(resolve => setTimeout(resolve, permit.delayMs))
+      await new Promise((resolve) => setTimeout(resolve, permit.delayMs))
     }
 
     try {
@@ -294,7 +406,7 @@ async function aiTuneHandler(req: Request) {
         },
         contents: [
           {
-            parts: [{ text: `${carInfo}\n\n${userGoal}` }],
+            parts: [{ text: `${carInfo}` + "\n\n" + `${userGoal}` }],
             role: 'user',
           },
         ],
@@ -308,7 +420,9 @@ async function aiTuneHandler(req: Request) {
       let lastErrorStatus: number | undefined
 
       for (const model of FALLBACK_MODELS) {
-        const result = await callGemini(apiKey, model, geminiBody)
+        // Fix 6: a hung provider must not hang the request. Per-model so a slow,
+        //   but-alive model does not starve the next model in the chain.
+        const result = await callGemini(apiKey, model, geminiBody, AbortSignal.timeout(30_000))
 
         if (result.ok && result.text) {
           return NextResponse.json({ response: result.text, model })
@@ -316,15 +430,28 @@ async function aiTuneHandler(req: Request) {
 
         lastErrorStatus = result.status
 
+        // Fix 1: 401/403 are terminal auth failures. Retrying the same chain
+        // would just burn paid calls. 404/400 keep continuing (model does not
+        // exist / bad request shape) so trying the next model is correct.
+        if (result.status === 401 || result.status === 403) {
+          console.error(`Gemini auth failure (${result.status}) for ${model}:`, result.errorText)
+          return NextResponse.json({
+            response: generateFallbackResponse(fallbackInput),
+            reason: 'auth: Gemini rejected the API key',
+          })
+        }
+
         if (result.status === 429) {
-          const retryMatch = (result.errorText || '').match(/"retry_after_seconds"\s*:\s*(\d+)/i)
-          const retrySeconds = retryMatch ? parseInt(retryMatch[1], 10) : 30
-          retryAfterMs = Math.min(retrySeconds * 1000, 60_000)
+          // Fix 2: retryAfterMs only exists after the provider call, which is
+          // after acquire() already resolved. Consume it locally here and arm
+          // the limiter for *subsequent* requests via markRateLimited.
+          const retryAfterMs = parseRetryAfterMs(result.errorText)
+
           limiter.markRateLimited(retryAfterMs)
           return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
         }
 
-        if (result.status === 404 || result.status === 403 || result.status === 400) {
+        if (result.status === 404 || result.status === 400) {
           continue
         }
       }
@@ -332,7 +459,9 @@ async function aiTuneHandler(req: Request) {
       console.error('All Gemini models failed. Last status:', lastErrorStatus)
       return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
     } finally {
-      limiter.release()
+      // Fix 3: pass the permit token so release is per-request rather than
+      // popping an arbitrary outstanding grant.
+      limiter.release(permit.slotToken)
     }
   } catch {
     return NextResponse.json({ response: generateFallbackResponse(fallbackInput) })
