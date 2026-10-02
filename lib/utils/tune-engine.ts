@@ -3,6 +3,11 @@
 // Replaces the divergent FH6Calculator / buildTune engine so both repos
 // produce identical tunes.
 
+// Canonical bar/psi factors. The explicit .ts extension is required by the
+// root-level ts-node scripts (test-fh6-calculator.ts), which load this file as an
+// ES module; tsconfig enables allowImportingTsExtensions for exactly this.
+import { psiToBar } from './pressureUnits.ts'
+
 // ─── PHYSICS CONSTANTS ────────────────────────────────────────────────────────
 // FH5-baseline spring frequencies — FH6 rewards SOFTER springs than physics predicts.
 // Community standard: run very soft, even minimum. Post-launch: validate and reduce freqMult if stiff.
@@ -198,11 +203,20 @@ export function calcTune(s: any) {
   // K = M × (2πf)²  then convert to display unit
   // FH6 UNIT BUG: game labels per-CENTIMETRE spring units as "kgf/mm" and "N/mm"
   // (10× true SI per-millimetre). lbs/in is correct imperial and NOT affected.
+  // Unit-string normalisation: callers spell the spring unit six different ways
+  // across this repo -- the engine's own default 'lb/in' (line ~857), the Settings
+  // Seg 'n/mm' and 'kgf/mm', the display toggle's 'lbs/in' and 'N/mm' (capital N,
+  // app/tuneforge/types.ts and lib/utils/springUnits.ts), and 'lbf/in' (AI prompt and
+  // share/parse paths). The branches below compare case-sensitively, so 'N/mm' fell
+  // through to the imperial default and printed a 5.71x-too-soft rate. Normalise once
+  // here so all six spellings resolve to the same three physical units.
+  const sUnitNorm = String(sUnit ?? '').trim().toLowerCase()
   const calcSpring = (cornerMass: number, f: number) => {
     const k = cornerMass * Math.pow(2 * Math.PI * f, 2) // N/m — work in SI throughout
-    if (sUnit === 'lbs/in') return +(k / 175.127).toFixed(1)
-    if (sUnit === 'n/mm') return +((k / 1000) * 10).toFixed(1) // game's "N/mm" = true N/cm
-    if (sUnit === 'kgf/mm') return +((k / 9806.65) * 10).toFixed(2) // game's "kgf/mm" = true kgf/cm
+    if (sUnitNorm === 'lb/in' || sUnitNorm === 'lbs/in' || sUnitNorm === 'lbf/in')
+      return +(k / 175.127).toFixed(1)
+    if (sUnitNorm === 'n/mm') return +((k / 1000) * 10).toFixed(1) // game's "N/mm" = true N/cm
+    if (sUnitNorm === 'kgf/mm') return +((k / 9806.65) * 10).toFixed(2) // game's "kgf/mm" = true kgf/cm
     return +(k / 175.127).toFixed(1)
   }
   let fSpring = calcSpring(eff_cwFL, freq.f)
@@ -381,43 +395,53 @@ export function calcTune(s: any) {
         : +(casterBase6 * casterMult).toFixed(1)
 
   // ── TIRE PRESSURE
-  let fpsi = pUnit === 'bar' ? 1.85 : 26.5
+  // psi is the source of truth for this block: every base figure below is a
+  // designed psi value, and the bar output is derived from it through
+  // lib/utils/pressureUnits (1 psi = 0.0689476 bar). This block used to hand-pair
+  // independent psi and bar literals row by row, and the two columns disagreed:
+  // ~1.2% on the large base values and up to ~45% on the small-increment rows
+  // (0.5 psi was paired with 0.05 bar). The bar column is no longer hand-written.
+  let fpsi = 26.5
   let rpsi = fpsi
   if (isRain || isSnow) {
-    fpsi = pUnit === 'bar' ? 1.75 : 25.5
+    fpsi = 25.5
     rpsi = fpsi
   }
   if (isRally) {
-    fpsi = pUnit === 'bar' ? 1.95 : 28.5
+    fpsi = 28.5
     rpsi = fpsi
   }
   if (isDrag) {
-    fpsi = pUnit === 'bar' ? 2.0 : 29.0
-    rpsi = pUnit === 'bar' ? 1.55 : 22.5
+    fpsi = 29.0
+    rpsi = 22.5
   }
   if (isDrift) {
-    fpsi = pUnit === 'bar' ? 2.15 : 31.0
-    rpsi = pUnit === 'bar' ? 2.0 : 29.0
+    fpsi = 31.0
+    rpsi = 29.0
   }
   if (compound === 'Race Slick' || compound === 'Race Semi-Slick') {
-    fpsi += pUnit === 'bar' ? 0.1 : 1.5
-    rpsi += pUnit === 'bar' ? 0.05 : 0.8
+    fpsi += 1.5
+    rpsi += 0.8
   }
   if (compound === 'Street' || compound === 'Stock') {
-    fpsi -= pUnit === 'bar' ? 0.1 : 1.5
-    rpsi -= pUnit === 'bar' ? 0.1 : 1.5
+    fpsi -= 1.5
+    rpsi -= 1.5
   }
   if (compound === 'Rally') {
-    fpsi -= pUnit === 'bar' ? 0.15 : 2.0
-    rpsi -= pUnit === 'bar' ? 0.15 : 2.0
+    fpsi -= 2.0
+    rpsi -= 2.0
   }
   if (compound === 'Snow') {
-    fpsi -= pUnit === 'bar' ? 0.2 : 3.0
-    rpsi -= pUnit === 'bar' ? 0.2 : 3.0
+    fpsi -= 3.0
+    rpsi -= 3.0
   }
   if (compound === 'Drag') {
-    fpsi += pUnit === 'bar' ? 0.05 : 0.5
-    rpsi -= pUnit === 'bar' ? 0.2 : 3.0
+    fpsi += 0.5
+    rpsi -= 3.0
+  }
+  if (pUnit === 'bar') {
+    fpsi = psiToBar(fpsi)
+    rpsi = psiToBar(rpsi)
   }
   fpsi = +fpsi.toFixed(pUnit === 'bar' ? 2 : 1)
   rpsi = +rpsi.toFixed(pUnit === 'bar' ? 2 : 1)

@@ -1,6 +1,7 @@
 'use client'
 import React, { useReducer, useEffect, useRef } from 'react'
 import TelemetryMap from '@/components/telemetry/TelemetryMap'
+import { formatBoostPsi } from '@/lib/utils/pressureUnits'
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -162,7 +163,7 @@ const GForcePanel = React.memo(function GForcePanel({ ax, az }) {
 
 const BoostGauge = React.memo(function BoostGauge({ boost }) {
   const safeBoost = typeof boost === 'number' ? boost : 0
-  const psi = (safeBoost * 14.5037).toFixed(1)
+  const psi = formatBoostPsi(safeBoost)
   const pct = Math.min(100, Math.max(0, (safeBoost + 0.2) / 2.0 * 100))
   return (
     <div className="p-3 rounded bamboo-surface-dark">

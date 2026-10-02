@@ -2,6 +2,8 @@
 
 import React, { useReducer, useEffect, useRef, useMemo } from 'react'
 import { computeDiagnosticReport, classifyDriveType, classifyCarClass } from '@/lib/utils/diagnosticAnalysis'
+import { formatBoostPsi } from '@/lib/utils/pressureUnits'
+import { siteConfig } from '@/lib/config/site'
 import PhaseAnalysisPanel from './PhaseAnalysisPanel'
 import RideFrequencyPanel from './RideFrequencyPanel'
 import DamperHistogramPanel from './DamperHistogramPanel'
@@ -179,7 +181,7 @@ const DiagnosticLabDashboard = () => {
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    const wsUrl = process.env.NEXT_PUBLIC_TELEMETRY_WS_URL || 'ws://127.0.0.1:8080'
+    const wsUrl = siteConfig.telemetryWsUrl
 
     const connect = () => {
       const ws = new WebSocket(wsUrl)
@@ -436,7 +438,7 @@ const SuspensionPanel = React.memo(function SuspensionPanel({ normalized, meters
 })
 
 const BoostGauge = React.memo(function BoostGauge({ boost }: { boost: number }) {
-  const psi = (boost * 14.5037).toFixed(1)
+  const psi = formatBoostPsi(boost)
   const pct = Math.min(100, Math.max(0, (boost + 0.2) / 2.0 * 100))
   return (
     <div className="p-3 rounded bg-[#0B0D12] border border-white/5">
