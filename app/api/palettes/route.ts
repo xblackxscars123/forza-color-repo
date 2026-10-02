@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
 import { v4 as uuidv4 } from 'uuid'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'palettes' })
+
 export async function GET(request: Request) {
   const emptyResponse = { palettes: [] }
 
@@ -59,18 +63,18 @@ export async function GET(request: Request) {
             isPublic: Boolean(row.isPublic)
           }
         } catch (parseErr) {
-          console.error('Error parsing palette row:', parseErr, row)
+          log.error('Error parsing palette row:', { error: parseErr, row })
           return null
         }
       }).filter(Boolean)
 
       return NextResponse.json({ palettes })
     } catch (queryError) {
-      console.error('Palettes query error:', queryError)
+      log.error('Palettes query error:', queryError)
       return NextResponse.json(emptyResponse)
     }
   } catch (error) {
-    console.error('Palettes GET error:', error)
+    log.error('Palettes GET error:', error)
     return NextResponse.json(emptyResponse)
   }
 }
@@ -104,11 +108,11 @@ export async function POST(request: Request) {
         }
       })
     } catch (insertErr) {
-      console.error('Palettes insert error:', insertErr)
+      log.error('Palettes insert error:', insertErr)
       return NextResponse.json({ error: 'Failed to save palette' }, { status: 500 })
     }
   } catch (error) {
-    console.error('Palettes POST error:', error)
+    log.error('Palettes POST error:', error)
     return NextResponse.json({ error: 'Failed to process request' }, { status: 500 })
   }
 }

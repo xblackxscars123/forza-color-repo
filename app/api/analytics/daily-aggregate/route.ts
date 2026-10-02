@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getDb, ensureTables } from '@/lib/db/db';
 
+import { logger } from '@/lib/utils/logger';
+
+const log = logger.child({ route: 'analytics-daily-aggregate' });
+
 export async function GET() {
   try {
     await ensureTables();
@@ -49,7 +53,7 @@ export async function GET() {
 
     return NextResponse.json({ success: true, data });
   } catch (error) {
-    console.error('Aggregation failed:', error);
+    log.error('Aggregation failed:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

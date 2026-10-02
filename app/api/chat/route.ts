@@ -3,6 +3,10 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { NextResponse } from 'next/server';
 import tuningMeta from '@/data/tuning-meta.json';
 
+import { logger } from '@/lib/utils/logger';
+
+const log = logger.child({ route: 'chat' });
+
 interface TuningMetaCar {
   manufacturer: string;
   car: string;
@@ -101,7 +105,7 @@ GUIDELINES:
 
     return result.toTextStreamResponse();
   } catch (error) {
-    console.error('Chat API Error:', error);
+    log.error('Chat API Error:', error);
     return NextResponse.json(
       { error: 'Failed to communicate with TuneBot. Please ensure GEMINI_API_KEY is set.' },
       { status: 500 }

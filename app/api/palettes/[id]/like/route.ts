@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'palettes-like' })
+
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -48,7 +52,7 @@ export async function POST(
       return NextResponse.json({ success: true, liked: true })
     }
   } catch (error) {
-    console.error('Palette like POST error:', error)
+    log.error('Palette like POST error:', error)
     return NextResponse.json({ error: (error as Error).message }, { status: 500 })
   }
 }
@@ -75,7 +79,7 @@ export async function GET(
 
     return NextResponse.json({ liked: result.rows.length > 0 })
   } catch (error) {
-    console.error('Palette like GET error:', error)
+    log.error('Palette like GET error:', error)
     return NextResponse.json({ error: (error as Error).message }, { status: 500 })
   }
 }

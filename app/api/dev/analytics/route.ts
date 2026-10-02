@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getDb } from '@/lib/db/db'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'dev-analytics' })
+
 const client = getDb()
 
 // Secret dev-only endpoint for favorites analytics
@@ -96,7 +100,7 @@ export async function GET(request: Request) {
       },
     })
   } catch (error) {
-    console.error('Analytics error:', error)
+    log.error('Analytics error:', error)
     return NextResponse.json({ error: (error as Error).message }, { status: 500 })
   }
 }

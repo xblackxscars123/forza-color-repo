@@ -3,6 +3,10 @@ import fs from 'fs'
 import path from 'path'
 import AdmZip from 'adm-zip'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'bridge-download' })
+
 export async function GET() {
   try {
     const bridgeDir = path.join(process.cwd(), 'public', 'bridge')
@@ -47,7 +51,7 @@ export async function GET() {
       },
     })
   } catch (error) {
-    console.error('Error creating zip:', error)
+    log.error('Error creating zip:', error)
     return NextResponse.json({ error: 'Failed to create download package' }, { status: 500 })
   }
 }

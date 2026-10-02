@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'color-sitemap' })
+
 export async function GET() {
   try {
     // Import color data
@@ -56,7 +60,7 @@ export async function GET() {
       },
     })
   } catch (error) {
-    console.error('Color sitemap generation error:', error)
+    log.error('Color sitemap generation error:', error)
     return new NextResponse('Error generating sitemap', { status: 500 })
   }
 }

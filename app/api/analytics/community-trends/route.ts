@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'analytics-community-trends' })
+
 export async function GET() {
   const emptyPayload = {
     trends: [],
@@ -48,11 +52,11 @@ export async function GET() {
         source: 'live',
       })
     } catch (liveError) {
-      console.error('Live calculation failed:', liveError)
+      log.error('Live calculation failed:', liveError)
       return NextResponse.json(emptyPayload)
     }
   } catch (error) {
-    console.error('Fetching trends failed:', error)
+    log.error('Fetching trends failed:', error)
     return NextResponse.json(emptyPayload)
   }
 }

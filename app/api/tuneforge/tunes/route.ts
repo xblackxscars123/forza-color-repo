@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'tuneforge-tunes' })
+
 export const POST = async (request: Request) => {
   await ensureTables()
   const client = getDb()
@@ -14,7 +18,8 @@ export const POST = async (request: Request) => {
     })
 
     return NextResponse.json({ success: true })
-  } catch {
+  } catch (error) {
+    log.error('Tunes POST error:', error)
     return NextResponse.json({ error: 'Save failed' }, { status: 500 })
   }
 }
@@ -26,7 +31,8 @@ export const GET = async () => {
   try {
     const result = await client.execute('SELECT * FROM tunes ORDER BY created_at DESC LIMIT 50')
     return NextResponse.json(result.rows)
-  } catch {
+  } catch (error) {
+    log.error('Tunes GET error:', error)
     return NextResponse.json({ error: 'Fetch failed' }, { status: 500 })
   }
 }

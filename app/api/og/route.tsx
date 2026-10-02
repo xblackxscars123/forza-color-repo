@@ -1,6 +1,10 @@
 import { ImageResponse } from '@vercel/og'
 import { NextRequest } from 'next/server'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'og' })
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -205,7 +209,7 @@ export async function GET(request: NextRequest) {
       }
     ) as unknown as Response
   } catch (error) {
-    console.error('Error generating OG image:', error)
+    log.error('Error generating OG image:', error)
     return new Response('Failed to generate image', { status: 500 })
   }
 }

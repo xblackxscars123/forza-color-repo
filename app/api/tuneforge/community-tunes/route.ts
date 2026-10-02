@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'community-tunes' })
+
 // ── GET /api/tuneforge/community-tunes?make=Ford&model=Mustang ──────────────
 export const GET = async (request: Request) => {
   try {
     await ensureTables()
   } catch (err) {
-    console.error('community-tunes: ensureTables failed:', err)
+    log.error('community-tunes: ensureTables failed:', err)
     // Return empty list instead of crashing — table may not exist yet
     return NextResponse.json([])
   }
@@ -53,7 +57,7 @@ export const GET = async (request: Request) => {
     )
     return NextResponse.json(result.rows)
   } catch (err) {
-    console.error('community-tunes GET error:', err)
+    log.error('community-tunes GET error:', err)
     // Graceful degradation: return empty list so the UI doesn't break
     return NextResponse.json([])
   }
@@ -66,7 +70,7 @@ export const POST = async (request: Request) => {
   try {
     await ensureTables()
   } catch (err) {
-    console.error('community-tunes: ensureTables failed:', err)
+    log.error('community-tunes: ensureTables failed:', err)
     return NextResponse.json({ error: 'Database initialization failed' }, { status: 503 })
   }
 
@@ -108,7 +112,7 @@ export const POST = async (request: Request) => {
 
     return NextResponse.json({ success: true, id })
   } catch (err) {
-    console.error('community-tunes POST error:', err)
+    log.error('community-tunes POST error:', err)
     const message = err instanceof Error ? err.message : 'Save failed'
 
     // Duplicate key
@@ -126,7 +130,7 @@ export const PATCH = async (request: Request) => {
   try {
     await ensureTables()
   } catch (err) {
-    console.error('community-tunes: ensureTables failed:', err)
+    log.error('community-tunes: ensureTables failed:', err)
     return NextResponse.json({ error: 'Database initialization failed' }, { status: 503 })
   }
 
@@ -153,7 +157,7 @@ export const PATCH = async (request: Request) => {
     const votes = result.rows.length > 0 ? Number(result.rows[0].votes) : 0
     return NextResponse.json({ success: true, votes })
   } catch (err) {
-    console.error('community-tunes PATCH error:', err)
+    log.error('community-tunes PATCH error:', err)
     return NextResponse.json({ error: 'Vote failed' }, { status: 500 })
   }
 }

@@ -3,6 +3,10 @@ import fs from 'fs';
 import path from 'path';
 import { CarColor } from '@/types';
 
+import { logger } from '@/lib/utils/logger';
+
+const log = logger.child({ route: 'validate-colors' });
+
 export async function GET() {
   try {
     const filePath = path.join(process.cwd(), 'public/carColors.json');
@@ -45,7 +49,7 @@ export async function GET() {
       issues: issues,
     });
   } catch (error) {
-    console.error('Validation error:', error);
+    log.error('Validation error:', error);
     return NextResponse.json({ error: 'Failed to run validation' }, { status: 500 });
   }
 }

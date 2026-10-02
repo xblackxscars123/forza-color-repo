@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'analytics-track-preview' })
+
 export async function POST(request: Request) {
   try {
     await ensureTables()
@@ -18,7 +22,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('Preview tracking failed:', error)
+    log.error('Preview tracking failed:', error)
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
   }
 }

@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'enhance-colors' })
+
 interface ExtractedColor {
   rgb: [number, number, number]
   hsb: { h: number; s: number; b: number }
@@ -19,7 +23,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ colors: enhancedColors })
   } catch (error) {
-    console.error('Color enhancement error:', error)
+    log.error('Color enhancement error:', error)
     return NextResponse.json({ error: 'Enhancement failed' }, { status: 500 })
   }
 }

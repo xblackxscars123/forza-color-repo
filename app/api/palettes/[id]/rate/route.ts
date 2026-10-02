@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'palettes-rate' })
+
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -61,7 +65,7 @@ export async function POST(
       userRating: ratingVal
     })
   } catch (error) {
-    console.error('Palette rate POST error:', error)
+    log.error('Palette rate POST error:', error)
     return NextResponse.json({ error: (error as Error).message }, { status: 500 })
   }
 }
@@ -103,7 +107,7 @@ export async function GET(
       userRating
     })
   } catch (error) {
-    console.error('Palette rate GET error:', error)
+    log.error('Palette rate GET error:', error)
     return NextResponse.json({ error: (error as Error).message }, { status: 500 })
   }
 }

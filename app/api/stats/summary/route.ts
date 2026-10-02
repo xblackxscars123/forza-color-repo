@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getDb, ensureTables } from '@/lib/db/db'
 
+import { logger } from '@/lib/utils/logger'
+
+const log = logger.child({ route: 'stats-summary' })
+
 export async function GET() {
   try {
     await ensureTables()
@@ -37,7 +41,7 @@ export async function GET() {
       colorsGleanedWithoutLiking: Number(gleaned),
     })
   } catch (error) {
-    console.error('Stats summary failed:', error)
+    log.error('Stats summary failed:', error)
     return NextResponse.json(
       { totalLikedColors: 0, totalLongPreviewColors: 0, colorsGleanedWithoutLiking: 0 },
       { status: 200 }
