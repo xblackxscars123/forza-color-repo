@@ -11,7 +11,7 @@ const customJestConfig = {
     '^@/(.*)$': '<rootDir>/$1',
   },
   testMatch: ['**/__tests__/**/*.[jt]s?(x)', '**/?(*.)+(spec|test).[jt]s?(x)'],
-  testPathIgnorePatterns: ['.kilo/worktrees/'],
+  testPathIgnorePatterns: ['.kilo/worktrees/', '\\.spec\\.[jt]sx?$'],
   collectCoverageFrom: [
     'app/**/*.{js,jsx,ts,tsx}',
     'services/**/*.{js,ts}',

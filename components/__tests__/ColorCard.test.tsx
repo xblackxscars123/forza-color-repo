@@ -15,6 +15,11 @@ const mockColor: CarColor = {
 const mockOnSelect = jest.fn()
 const mockOnToggleFavorite = jest.fn()
 
+// jsdom has no canvas 2d context; lib/utils/swatchRenderer.ts:349 calls getContext on every
+// render, which floods the suite with 'not implemented' errors. Returning null makes
+// createSwatchDataUrl return an empty url, which no assertion here depends on.
+jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+
 describe('ColorCard', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -93,7 +98,7 @@ describe('ColorCard', () => {
     expect(screen.getByLabelText('Remove from favorites')).toBeInTheDocument()
   })
 
-  it('applies correct theme classes', () => {
+  it('applies the current root structure and interaction classes', () => {
     const { container, rerender } = render(
       <ColorCard
         color={mockColor}
@@ -103,7 +108,17 @@ describe('ColorCard', () => {
       />
     )
 
-    expect(container.firstChild).toHaveClass('bamboo-surface-dark')
+    const card = container.firstChild
+    expect(card).toHaveClass('group')
+    expect(card).toHaveClass('flex')
+    expect(card).toHaveClass('flex-col')
+    expect(card).toHaveClass('hover:shadow-xl')
+    expect(card).toHaveClass('active:scale-[0.98]')
+    expect(card).toHaveClass('transition-transform')
+    expect(card).toHaveClass('duration-100')
+
+    expect(card).not.toHaveClass('bamboo-surface')
+    expect(card).not.toHaveClass('bamboo-surface-dark')
 
     rerender(
       <ColorCard
@@ -114,6 +129,39 @@ describe('ColorCard', () => {
       />
     )
 
-    expect(container.firstChild).toHaveClass('bamboo-surface')
+    expect(container.firstChild).toHaveClass('group')
+    expect(container.firstChild).toHaveClass('flex-col')
+    expect(container.firstChild).not.toHaveClass('bamboo-surface')
+  })
+
+  it('applies bamboo-button-ghost to the interactive child elements', () => {
+    render(
+      <ColorCard
+        color={mockColor}
+        onSelect={mockOnSelect}
+        onToggleFavorite={mockOnToggleFavorite}
+        _isDarkMode={true}
+      />
+    )
+
+    const infoButton = screen.getByLabelText('Learn more about Rosso Corsa')
+    expect(infoButton).toHaveClass('bamboo-button-ghost')
+    expect(infoButton).toHaveClass('rounded-full')
+    expect(infoButton).toHaveClass('min-w-[48px]')
+    expect(infoButton).toHaveClass('min-h-[48px]')
+    expect(infoButton).toHaveClass('active:scale-95')
+
+    const favoriteButton = screen.getByLabelText('Add to favorites')
+    expect(favoriteButton).toHaveClass('bamboo-button-ghost')
+    expect(favoriteButton).toHaveClass('rounded-full')
+    expect(favoriteButton).toHaveClass('min-w-[48px]')
+    expect(favoriteButton).toHaveClass('min-h-[48px]')
+    expect(favoriteButton).toHaveClass('active:scale-95')
+
+    const swatch = screen.getByLabelText('Select color Rosso Corsa')
+    expect(swatch).toHaveClass('focus-ring')
+    expect(swatch).toHaveClass('cursor-pointer')
+    expect(swatch).toHaveClass('relative')
+    expect(swatch).toHaveClass('overflow-hidden')
   })
 })
