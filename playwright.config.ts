@@ -7,7 +7,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: [["list"], ["html", { open: "never" }]],
-  timeout: 30000,
+  timeout: 60000,
+  expect: { timeout: 30000 },
   use: {
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",

@@ -10,13 +10,38 @@ import {
   Wind,
   MessageSquare,
   Lightbulb,
-  Upload
+  Upload,
+  Scale
 } from 'lucide-react'
 // FH6 in-game slider limits -- guarantees generated tunes stay enterable.
 import { clampTuneRecord } from "../../lib/utils/tuneLimits"
 import { calcTune as calcTuneEngine, PHYSICS } from "../../lib/utils/tune-engine"
+import { getDefaultTransmission, type TransmissionSpec } from "../../lib/utils/transmissionEstimates"
+import { fetchCarData, findCar } from "../../lib/utils/carDataCache"
 import { useSearchParams } from "next/navigation"
 import { PaintLabScreen, PaintLabErrorBoundary } from "./PaintLab"
+import { getThemeStyle } from "../../lib/utils/themeStyles"
+import GearRatioCalculator, { type GearRatioState } from "./components/GearRatioCalculator"
+import GearLadderChart from "./components/GearLadderChart"
+import ShiftPointVisualizer from "./components/ShiftPointVisualizer"
+import BalanceReadout from "./components/BalanceReadout"
+import ShareCodeModal from "./components/ShareCodeModal"
+import { decodeShareCode } from "../../lib/utils/shareCode"
+import TirePresetSelector from "./components/TirePresetSelector"
+import DifferentialVisualizer from "./components/DifferentialVisualizer"
+import SuspensionTravelChart from "./components/SuspensionTravelChart"
+import ShortcutHelp from "./components/ShortcutHelp"
+import useTuneShortcuts from "../../hooks/useTuneShortcuts"
+import {
+  convertSpringRate,
+  formatSpringRate,
+  clampSpringRate,
+  tuneDisplayToLbPerIn,
+  readStoredSpringUnit,
+  storeSpringUnit,
+} from "../../lib/utils/springUnits"
+import { useTirePresets } from "../../hooks/useTirePresets"
+import { barToPsi, formatTirePressureWithUnit } from "../../lib/utils/pressureUnits"
 
 const VERSION = "1.7.6"
 
@@ -34,157 +59,6 @@ const CLASS_PI = {
 const KOFI_URL = "https://ko-fi.com/tunelabs"
 const DISCORD_URL = "https://discord.gg/N4HfuWEXaN"
 const GITHUB_URL = "https://github.com/super-android/tunelab"
-
-function getThemeStyle(isDarkMode: boolean) {
-  if (isDarkMode) {
-    return `
-  :root {
-    --tl-bg: #0a0c0f;
-    --tl-surface: #14181d;
-    --tl-card: #1a1f26;
-    --tl-border: #283038;
-    --tl-text: #eaf2f7;
-    --tl-muted: #8899aa;
-    --tl-dim: #556270;
-    --tl-green: #00ff85;
-    --tl-amber: #ffb020;
-    --tl-red: #ff4d4d;
-    --tl-ice2: #a8bec8;
-  }
-  * { box-sizing: border-box; }
-  html, body { background: var(--tl-bg); margin: 0; height: 100%; }
-  select, input, textarea { color-scheme: dark; }
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: var(--tl-bg); }
-  ::-webkit-scrollbar-thumb { background: var(--tl-border); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--tl-muted); }
-  
-  @keyframes pulse { 
-    0%,100%{opacity:1;box-shadow:0 0 8px var(--tl-green)} 
-    50%{opacity:0.6;box-shadow:0 0 3px var(--tl-green)} 
-  }
-  
-  @keyframes re-fade-in { 
-    from{opacity:0;transform:translateY(6px)} 
-    to{opacity:1;transform:translateY(0)} 
-  }
-  
-  @keyframes slideIn {
-    from{opacity:0;transform:translateX(-10px)} 
-    to{opacity:1;transform:translateX(0)} 
-  }
-  
-  @keyframes glow {
-    0%,100%{box-shadow:0 0 5px var(--tl-green)} 
-    50%{box-shadow:0 0 15px var(--tl-green),0 0 25px rgba(0,255,133,0.3)} 
-  }
-  
-  @keyframes shimmer {
-    0%{background-position:-200% 0} 
-    100%{background-position:200% 0} 
-  }
-  
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-  
-  input[type=range] { 
-    accent-color: var(--tl-accent, var(--tl-green));
-    cursor: pointer;
-  }
-  
-  input[type=range]::-webkit-slider-thumb {
-    appearance: none;
-    width: 16px;
-    height: 16px;
-    background: var(--tl-green);
-    border-radius: 50%;
-    cursor: pointer;
-    box-shadow: 0 0 8px var(--tl-green);
-    transition: all 0.2s;
-  }
-  
-  input[type=range]::-webkit-slider-thumb:hover {
-    transform: scale(1.2);
-    box-shadow: 0 0 12px var(--tl-green);
-  }
-  `
-  }
-  return `
-  :root {
-    --tl-bg: #f5f5f5;
-    --tl-surface: #ffffff;
-    --tl-card: #ffffff;
-    --tl-border: #e0e0e0;
-    --tl-text: #1a1a1a;
-    --tl-muted: #666666;
-    --tl-dim: #999999;
-    --tl-green: #00c853;
-    --tl-amber: #ff9800;
-    --tl-red: #f44336;
-    --tl-ice2: #607d8b;
-  }
-  * { box-sizing: border-box; }
-  html, body { background: var(--tl-bg); margin: 0; height: 100%; }
-  select, input, textarea { color-scheme: light; }
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: var(--tl-bg); }
-  ::-webkit-scrollbar-thumb { background: var(--tl-border); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--tl-muted); }
-  
-  @keyframes pulse { 
-    0%,100%{opacity:1;box-shadow:0 0 8px var(--tl-green)} 
-    50%{opacity:0.6;box-shadow:0 0 3px var(--tl-green)} 
-  }
-  
-  @keyframes re-fade-in { 
-    from{opacity:0;transform:translateY(6px)} 
-    to{opacity:1;transform:translateY(0)} 
-  }
-  
-  @keyframes slideIn {
-    from{opacity:0;transform:translateX(-10px)} 
-    to{opacity:1;transform:translateX(0)} 
-  }
-  
-  @keyframes glow {
-    0%,100%{box-shadow:0 0 5px var(--tl-green)} 
-    50%{box-shadow:0 0 15px var(--tl-green),0 0 25px rgba(0,255,133,0.3)} 
-  }
-  
-  @keyframes shimmer {
-    0%{background-position:-200% 0} 
-    100%{background-position:200% 0} 
-  }
-  
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-  
-  input[type=range] { 
-    accent-color: var(--tl-accent, var(--tl-green));
-    cursor: pointer;
-  }
-  
-  input[type=range]::-webkit-slider-thumb {
-    appearance: none;
-    width: 16px;
-    height: 16px;
-    background: var(--tl-green);
-    border-radius: 50%;
-    cursor: pointer;
-    box-shadow: 0 0 8px var(--tl-green);
-    transition: all 0.2s;
-  }
-  
-  input[type=range]::-webkit-slider-thumb:hover {
-    transform: scale(1.2);
-    box-shadow: 0 0 12px var(--tl-green);
-  }
-  `
-}
-
-const THEME_STYLE = getThemeStyle(true)
 
 const FONTS = ``
 
@@ -402,6 +276,16 @@ const LS = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} },
 }
+
+const TIRE_FRONT_RE = /^front\s*(tire\s*)?pressure/i;
+const TIRE_REAR_RE = /^rear\s*(tire\s*)?pressure/i;
+const TIRE_COMPOUND_RE = /^compound/i;
+// Only these tune modes have a matching preset discipline -- Balanced, Touge and
+// Wangan have none, so the selector falls back to showing every preset.
+const TIRE_PRESET_TUNE_TYPES = ["Race","Drift","Drag","Rain","Rally"];
+const tireNumber = v => { const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, "")); return Number.isFinite(n) ? n : NaN; };
+const pressureToPsi = (v, unit) => unit === "bar" ? barToPsi(v) : v;
+const roundTenths = v => Math.round(v * 10) / 10;
 
 const TUNE_PAGES = ["Tires", "Gearing", "Alignment", "Antiroll Bars", "Springs", "Damping", "Aero", "Differential", "Brake", "Build"]
 
@@ -2062,6 +1946,32 @@ function clampTunePages(pages: Record<string, any>): Record<string, any> {
 }
 
 
+// ─── SPRING DISPLAY UNITS (FH6 10x convention) ─
+// The engine's own Springs rows already carry FH6's mislabelled per-CENTIMETRE
+// "kgf/mm" / "N/mm" numbers, which are 10x the true SI rate (see calcSpring in
+// lib/utils/tune-engine.ts and the header of lib/utils/springUnits.ts); lbs/in is
+// correct imperial and NOT inflated. formatSpringForUnit re-renders one of those
+// rows in a different unit: tuneDisplayToLbPerIn undoes the engine's 10x to get
+// true lb/in, convertSpringRate converts that in true SI, and the game's 10x is
+// re-applied for a metric target, so the result is what calcSpring itself emits.
+const SPRING_ROW_KEYS = ["Front Spring", "Rear Spring"];
+
+// Display-only conversion. The stored tune value is never touched. The clamp runs
+// on the TRUE SI value, against the per-unit limits derived from the lb/in source
+// range, and the game's 10x is re-applied AFTER it for a metric target -- clamping
+// an already-inflated number would pin every metric spring to the ceiling.
+const formatSpringForUnit = (display, unit) => {
+  if(unit === "lbs/in") return display;
+  const lbPerIn = tuneDisplayToLbPerIn(display);
+  if(lbPerIn === null || !Number.isFinite(lbPerIn)) return display;
+  const trueSi = clampSpringRate(convertSpringRate(lbPerIn, "lbs/in", unit), unit);
+  // The engine's metric display is 10x true SI (its "N/mm" is really N/cm), so
+  // re-apply that inflation here; lbs/in is 1:1. Omitting it showed ~10x-too-soft
+  // metric rates (-90%) next to the engine's own Springs page.
+  const inflated = unit === "N/mm" || unit === "kgf/mm" ? trueSi * 10 : trueSi;
+  return formatSpringRate(inflated, unit);
+};
+
 // ─── KEY VALIDATOR ────────────────────────────────────────────────────────────
 
 // ─── UTILITIES ─────────────────────────────────────────────────────────────
@@ -2688,7 +2598,7 @@ function AIScreen({onClose}) {
             <span style={S.label}>Paste your API key</span>
             <form onSubmit={e => { e.preventDefault(); testKey() }} style={{marginBottom: 10}}>
               <div style={{position:"relative"}}>
-                <input type={show[prov.id]?"text":"password"} value={keys[prov.id]||""} onChange={e=>{setKeys(k=>({...k,[prov.id]:e.target.value}));setValResult(r=>({...r,[prov.id]:null}));}} placeholder={prov.hint}
+                <input type={show[prov.id]?"text":"password"} value={keys[prov.id]||""} onChange={e=>{setKeys(k=>({...k,[prov.id]:e.target.value}));setValResult(r=>({...r,[prov.id]:null}));}} placeholder={prov.hint} aria-label="API key"
                   style={{width:"100%",...S.mono,background:C.surface,border:`1px solid ${valResult[prov.id]?(valResult[prov.id].ok?C.green:C.red):C.border}`,borderRadius:8,padding:"11px 38px 11px 13px",color:C.text,fontSize:13,outline:"none"}}
                 />
                 <button type="button" onClick={()=>setShow(s=>({...s,[prov.id]:!s[prov.id]}))} style={{...S.btn,position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",background:"transparent",fontSize:14,color:C.muted}}>
@@ -2744,7 +2654,7 @@ function SaveDrawer({appState, tunePages, onLoad, onClose, browseOnly}) {
         </div>
         <div style={{flex:1,overflowY:"auto",padding:"18px 22px 32px"}}>
           {!browseOnly && (<>
-            <input value={name} onChange={e=>setName(e.target.value)} placeholder="Tune name…"
+            <input value={name} onChange={e=>setName(e.target.value)} placeholder="Tune name…" aria-label="Tune name"
               style={{width:"100%",background:C.card,border:`1px solid ${C.border}`,borderRadius:8,padding:"11px 13px",color:C.text,fontFamily:C.fBody,fontSize:14,outline:"none",marginBottom:10}}
             />
             <button onClick={doSave} style={{...S.btn,width:"100%",padding:"13px",background:color+"22",border:`1px solid ${color}55`,borderRadius:9,color,fontFamily:C.fBody,fontSize:13,fontWeight:600,marginBottom:18}}>
@@ -3011,7 +2921,7 @@ function EnhanceDrawer({accentColor, hasAI, prov, onClose, onEnhance}) {
   );
 }
 
-function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab, onLoadTune, onLoadSaved, onOpenCommunity, overlay, setOverlay}) {
+function OutputScreen({appState, setAppState, tunePages, setTunePages, onBack, onNewTune, units, inputDevice, onSaveUnits, onGoToPaintLab, onLoadTune, onLoadSaved, onOpenCommunity, overlay, setOverlay, setScreen}) {
   const [tunePage,    setTunePage]    = useState("Tires");
   const [toast,       setToast]       = useState(null);
   const [aiEnhancing, setAiEnhancing] = useState(false);
@@ -3022,6 +2932,12 @@ function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, uni
   const [showPaste,    setShowPaste]    = useState(false);
   const [pasteText,    setPasteText]    = useState("");
   const [pasteError,   setPasteError]   = useState("");
+  const [showBalance,  setShowBalance]  = useState(false);
+  const [shareOpen,    setShareOpen]    = useState(false);
+  const [helpOpen,     setHelpOpen]     = useState(false);
+
+  const balancePages    = ["Springs","Antiroll Bars","Aero"];
+  const balanceRelevant = balancePages.includes(tunePage);
 
   const color       = TUNE_MODES.find(t=>t.id===appState.tuneId)?.color||C.accent;
   const accentColor = color;
@@ -3061,6 +2977,20 @@ function OutputScreen({appState, tunePages, setTunePages, onBack, onNewTune, uni
   }, [appState]);
 
   useEffect(()=>{recalc(feelBalance,feelAggress);},[feelBalance,feelAggress,arbMode]);
+
+  // Sprint 3.9 -- window-level keyboard shortcuts. Tabs are driven by TUNE_PAGES,
+  // so Alt+1..Alt+0 always match the visible tab strip. The ?, Esc and Ctrl keys
+  // here do not collide with components/system/KeyboardShortcuts.tsx, which owns
+  // Ctrl+D / Ctrl+K / Ctrl+C / Ctrl+/.
+  const { shortcuts } = useTuneShortcuts({
+    tabs: TUNE_PAGES,
+    activeTab: tunePage,
+    onSelectTab: setTunePage,
+    onGenerate: ()=>recalc(feelBalance,feelAggress),
+    onSave: ()=>setOverlay("save"),
+    onShowHelp: ()=>setHelpOpen(v=>!v),
+    enabled: true,
+  });
 
   const handleShare = () => {
     const txt = formatTuneText(appState, tunePages);
@@ -3207,9 +3137,171 @@ User request: ${extraPrompt}` : usr;
     }
   },[tunePages, tunePage]);
 
-  const data = tunePages[tunePage] || tunePages[TUNE_PAGES.find(p=>tunePages[p])] || {values:[],tip:""};
+  const data = useMemo(()=>tunePages[tunePage] || tunePages[TUNE_PAGES.find(p=>tunePages[p])] || {values:[],tip:""},[tunePages, tunePage]);
+
+  // Sprint 3.8 -- spring display unit. Persisted in localStorage; internal tune
+  // storage always stays lb/in (game units) and only the rendered Springs rows
+  // are converted, so share codes, saved tunes, clampTunePages and the AI prompt
+  // builder are never affected.
+  const [springUnit, setSpringUnit] = useState(()=>readStoredSpringUnit());
+
+  const handleSpringUnitChange = useCallback((next)=>{
+    setSpringUnit(next);
+    storeSpringUnit(next);
+  },[]);
+
+  const displayData = useMemo(()=>{
+    if(tunePage!=="Springs" || springUnit==="lbs/in" || !Array.isArray(data?.values)) return data;
+    return {
+      ...data,
+      values: data.values.map(row=>(
+        row && SPRING_ROW_KEYS.includes(row.key)
+          ? {...row, value: formatSpringForUnit(row.value, springUnit)}
+          : row
+      )),
+    };
+  },[data, tunePage, springUnit]);
+
+  // Stock gearbox for the selected car, pulled from the car database so the
+  // Gearing Lab can reset to real factory ratios / final drive.
+  const [stockTransmission, setStockTransmission] = useState(null);
+
+  // How the stock-transmission lookup was served, so a degraded read is visible
+  // next to the Gearing Lab instead of silently removing "Reset to Stock".
+  // null = live data, "cache" = served from the offline car cache,
+  // "unavailable" = neither the network nor the cache had this car.
+  const [stockDataNotice, setStockDataNotice] = useState(null);
+
+  useEffect(()=>{
+    const make = appState?.make;
+    const model = appState?.model;
+    const year = String(appState?.year ?? "");
+    if(!make || !model){ setStockTransmission(null); setStockDataNotice(null); return; }
+
+    let cancelled = false;
+    // One cache-through read of the whole database, then filter locally: the
+    // offline cache only ever holds the full list, so deriving the make/model
+    // answer from it keeps both call sites on a single code path.
+    fetchCarData()
+      .then(({ cars, fromCache })=>{
+        const spec = toTransmissionSpec(findCar(cars, make, model, year));
+        if(cancelled) return;
+        setStockTransmission(spec);
+        setStockDataNotice(fromCache ? "cache" : (spec ? null : "unavailable"));
+      })
+      .catch(e => {
+        console.error("Stock transmission fetch failed:", e);
+        if(!cancelled){ setStockTransmission(null); setStockDataNotice("unavailable"); }
+      });
+
+    return ()=>{ cancelled = true; };
+  }, [appState?.make, appState?.model, appState?.year]);
+
+  const gearing = useMemo(()=>{
+    const rows = tunePages?.Gearing?.values || [];
+    const num = v => {
+      const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, ""));
+      return Number.isFinite(n) ? n : NaN;
+    };
+    const fdRow = rows.find(r => /final\s*drive/i.test(r?.key || ""));
+    const finalDrive = num(fdRow?.value);
+    const ratios = rows
+      .map((r, i) => ({ r, i, m: (r?.key || "").match(/(\d+)\s*(?:st|nd|rd|th)\s*gear/i) }))
+      .filter(x => x.m)
+      .sort((a, b) => Number(a.m[1]) - Number(b.m[1]))
+      .map(x => num(x.r.value))
+      .filter(n => Number.isFinite(n) && n > 0);
+    const tire = String(appState?.tireWF || "275/35R19");
+    const t = tire.match(/(\d+)\s*\/\s*(\d+)\s*[rR]?\s*(\d+)/);
+    return {
+      ratios,
+      finalDrive: Number.isFinite(finalDrive) && finalDrive > 0 ? finalDrive : NaN,
+      tireWidth: t ? Number(t[1]) : 275,
+      tireAspectRatio: t ? Number(t[2]) : 35,
+      rimDiameter: t ? Number(t[3]) : 19,
+      redlineRpm: Number(appState?.redlineRpm) || 7000,
+      peakTorqueRpm: Number(appState?.peakTorqueRpm) || 4500,
+      units: appState?.units?.speed === "mph" ? "imperial" : "metric",
+    };
+  }, [tunePages, appState]);
+
+  const handleGearingChange = useCallback((next: GearRatioState)=>{
+    setTunePages(prev=>{
+      const cur = prev?.Gearing;
+      if(!cur) return prev;
+      const values = (cur.values || []).map(row=>{
+        if(/final\s*drive/i.test(row?.key || "")) return {...row, value: String(Number(next.finalDrive).toFixed(2))};
+        const m = (row?.key || "").match(/(\d+)\s*(?:st|nd|rd|th)\s*gear/i);
+        if(m){
+          const idx = Number(m[1]) - 1;
+          const v = next.ratios?.[idx];
+          if(v !== undefined && v !== null) return {...row, value: String(Number(v).toFixed(2))};
+        }
+        return row;
+      });
+      return {...prev, Gearing: {...cur, values}};
+    });
+  }, [setTunePages]);
+
+  const {presets: tirePresets, createPreset: createTirePreset, deletePreset: deleteTirePreset} = useTirePresets();
+
+  const tirePressureUnit = units?.pressure === "bar" ? "bar" : "psi";
+  const tirePresetTuneType = TIRE_PRESET_TUNE_TYPES.includes(appState?.tuneId) ? appState.tuneId : undefined;
+
+  const currentTires = useMemo(()=>{
+    const rows = tunePages?.Tires?.values || [];
+    const front = tireNumber(rows.find(r=>TIRE_FRONT_RE.test(r?.key||""))?.value);
+    const rear  = tireNumber(rows.find(r=>TIRE_REAR_RE.test(r?.key||""))?.value);
+    return {
+      // Tires tab stores values in the display unit -- presets are always psi.
+      frontPressure: Number.isFinite(front) ? roundTenths(pressureToPsi(front, tirePressureUnit)) : 28,
+      rearPressure:  Number.isFinite(rear)  ? roundTenths(pressureToPsi(rear,  tirePressureUnit)) : 28,
+      compound: String(rows.find(r=>TIRE_COMPOUND_RE.test(r?.key||""))?.value||"").trim() || "Sport",
+    };
+  }, [tunePages, tirePressureUnit]);
+
+  const handleApplyTirePreset = useCallback((preset) => {
+    setTunePages(prev=>{
+      const cur = prev?.Tires;
+      if(!cur) return prev;
+      const values = (cur.values||[]).map(row=>{
+        const k = row?.key || "";
+        if(TIRE_FRONT_RE.test(k))    return {...row, value: formatTirePressureWithUnit(preset.frontPressure, tirePressureUnit)};
+        if(TIRE_REAR_RE.test(k))     return {...row, value: formatTirePressureWithUnit(preset.rearPressure,  tirePressureUnit)};
+        if(TIRE_COMPOUND_RE.test(k) && preset.compound) return {...row, value: preset.compound};
+        return row;
+      });
+      return {...prev, Tires: {...cur, values}};
+    });
+    setToast(`Applied tire preset: ${preset.name}`);
+  }, [setTunePages, tirePressureUnit]);
+
+  const handleSaveTirePreset = useCallback(async () => {
+    const base = `${currentTires.compound} ${appState?.tuneId||"Setup"}`.trim();
+    const taken = new Set(tirePresets.map(p=>p.name));
+    let name = base;
+    let n = 2;
+    while(taken.has(name)) name = `${base} ${n++}`;
+    // Tune data has no target-temperature rows, so presets start on a neutral 90F.
+    const created = await createTirePreset({
+      name,
+      compound: currentTires.compound,
+      frontPressure: currentTires.frontPressure,
+      rearPressure: currentTires.rearPressure,
+      frontTempTarget: 90,
+      rearTempTarget: 90,
+      tuneType: appState?.tuneId,
+      carKey: [appState?.make, appState?.model].filter(Boolean).join(" ") || undefined,
+    });
+    setToast(created ? `Saved tire preset: ${created.name}` : "Couldn't save tire preset");
+  }, [appState, createTirePreset, currentTires, tirePresets]);
+
+  const handleDeleteTirePreset = useCallback((preset) => {
+    deleteTirePreset(preset.id);
+  }, [deleteTirePreset]);
 
     return (
+    <React.Fragment>
     <div style={{
       height: "100vh", 
       background: `linear-gradient(135deg, ${C.bg} 0%, #0d1117 100%)`, 
@@ -3308,9 +3400,9 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
             ← New Config
           </button>
           <div style={{display:"flex",gap:5,alignItems:"center"}}>
-            <button onClick={handleShare} style={{...S.btn,padding:"6px 11px",background:C.green+"22",border:`1px solid ${C.green}44`,borderRadius:8,color:C.green,fontFamily:C.fBody,fontSize:11,fontWeight:600,gap:4}}>↑ Share</button>
+            <button onClick={() => setShareOpen(true)} style={{...S.btn,padding:"6px 11px",background:C.green+"22",border:`1px solid ${C.green}44`,borderRadius:8,color:C.green,fontFamily:C.fBody,fontSize:11,fontWeight:600,gap:4}}>↑ Share</button>
             <button onClick={()=>setOverlay("save")} style={{...S.btn,padding:"6px 11px",background:C.accentLo,border:`1px solid ${C.accent}44`,borderRadius:8,color:C.accent,fontFamily:C.fBody,fontSize:11,fontWeight:600,gap:4}}>💾 Save</button>
-            <button onClick={()=>setOverlay("menu")} style={{...S.btn,width:32,height:32,background:C.surface,border:`1px solid ${C.border}`,borderRadius:8,color:C.muted,fontSize:17,letterSpacing:1}}>☰</button>
+            <button onClick={()=>setOverlay("menu")} data-testid="menu-button" style={{...S.btn,width:32,height:32,background:C.surface,border:`1px solid ${C.border}`,borderRadius:8,color:C.muted,fontSize:17,letterSpacing:1}}>☰</button>
           </div>
         </div>
         <div style={{fontSize:14,color:C.muted}}>
@@ -3455,10 +3547,10 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
                   fontWeight:600
                 }}>{tunePage}</span>
               </div>
-              {(data.values||[]).map((row,i)=>(
+              {(displayData.values||[]).map((row,i)=>(
                 <div key={i} style={{
                   padding:"12px 16px",
-                  borderBottom:i<(data.values||[]).length-1?`1px solid ${C.border}`:"none",
+                  borderBottom:i<(displayData.values||[]).length-1?`1px solid ${C.border}`:"none",
                   display:"flex",
                   justifyContent:"space-between",
                   alignItems:"flex-start",
@@ -3481,7 +3573,7 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
                   }}>{row.value}</div>
                 </div>
               ))}
-              {data.tip&&(
+              {displayData.tip&&(
                 <div style={{
                   padding:"10px 16px",
                   background:`linear-gradient(135deg, ${C.accentLo} 0%, rgba(0,255,133,0.06) 100%)`,
@@ -3500,7 +3592,135 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
               )}
             </div>
 
+            {tunePage==="Springs"&&(
+              <div style={{
+                ...S.card,
+                padding:"12px 16px",
+                borderRadius:12,
+                marginBottom:12,
+                borderLeft:`3px solid ${accentColor}`,
+                display:"flex",
+                alignItems:"center",
+                justifyContent:"space-between",
+                gap:12,
+                flexWrap:"wrap"
+              }}>
+                <div style={{minWidth:0}}>
+                  <div style={{fontFamily:C.fMono,fontSize:9,color:accentColor,letterSpacing:"0.25em",textTransform:"uppercase",fontWeight:600,marginBottom:3}}>
+                    Spring units
+                  </div>
+                  <div style={{fontFamily:C.fBody,fontSize:11,fontWeight:300,color:C.dim,lineHeight:1.5}}>
+                    Display only -- the tune stays in lbs/in so share codes and saved tunes are untouched.
+                  </div>
+                </div>
+                <div style={{display:"flex",alignItems:"center",gap:4,background:C.card,border:`1px solid ${C.border}`,borderRadius:8,overflow:"hidden",flexShrink:0}}>
+                  {["lbs/in","kgf/mm","N/mm"].map(u=>(
+                    <button key={u} onClick={()=>handleSpringUnitChange(u)} style={{...S.btnHover,padding:"6px 12px",
+                      background:springUnit===u?`${accentColor}18`:"transparent",
+                      color:springUnit===u?accentColor:C.muted,
+                      fontFamily:C.fMono,fontSize:9,letterSpacing:"0.06em",
+                      borderRight:u==="N/mm"?"none":`1px solid ${C.border}`,
+                      transition:"all 0.2s"}}>
+                      {u}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tunePage==="Tires"&&(
+
+              <div style={{marginBottom:12}}>
+                <TirePresetSelector
+                  appState={{tuneType: tirePresetTuneType}}
+                  presets={tirePresets}
+                  onApply={handleApplyTirePreset}
+                  onSaveCurrent={handleSaveTirePreset}
+                  onDelete={handleDeleteTirePreset}
+                  pressureUnit={tirePressureUnit}
+                />
+              </div>
+            )}
+
+            {tunePage==="Gearing"&&gearing.ratios.length>0&&Number.isFinite(gearing.finalDrive)&&(
+              <div style={{display:"flex",flexDirection:"column",gap:12,marginBottom:12}}>
+                <div style={{
+                  ...S.card,
+                  padding:"12px 16px",
+                  borderRadius:12,
+                  borderLeft:`3px solid ${accentColor}`
+                }}>
+                  <div style={{fontFamily:C.fMono,fontSize:10,color:accentColor,letterSpacing:"0.25em",textTransform:"uppercase",fontWeight:600,marginBottom:4}}>
+                    Gearing Lab
+                  </div>
+                  <div style={{fontFamily:C.fBody,fontSize:12,fontWeight:300,color:C.muted,lineHeight:1.6}}>
+                    Edit ratios and final drive -- speed, rpm and shift points recalculate live.
+                  </div>
+                </div>
+
+                <DataNoticeStrip
+                  state={stockDataNotice}
+                  message={stockDataNotice==="cache"
+                    ? "Using cached car data -- stock ratios are from an earlier session, not the live database."
+                    : "Stock ratios unavailable -- edit ratios and final drive manually above."}
+                />
+
+                <GearRatioCalculator
+                  ratios={gearing.ratios}
+                  finalDrive={gearing.finalDrive}
+                  tireWidth={gearing.tireWidth}
+                  tireAspectRatio={gearing.tireAspectRatio}
+                  rimDiameter={gearing.rimDiameter}
+                  redlineRpm={gearing.redlineRpm}
+                  peakTorqueRpm={gearing.peakTorqueRpm}
+                  targetTopSpeed={320}
+                  units={gearing.units}
+                  stockTransmission={stockTransmission}
+                  onChange={handleGearingChange}
+                />
+
+                <GearLadderChart
+                  ratios={gearing.ratios}
+                  finalDrive={gearing.finalDrive}
+                  tireWidth={gearing.tireWidth}
+                  tireAspectRatio={gearing.tireAspectRatio}
+                  rimDiameter={gearing.rimDiameter}
+                  redlineRpm={gearing.redlineRpm}
+                  peakTorqueRpm={gearing.peakTorqueRpm}
+                  units={gearing.units}
+                />
+
+                <ShiftPointVisualizer
+                  ratios={gearing.ratios}
+                  redlineRpm={gearing.redlineRpm}
+                  peakTorqueRpm={gearing.peakTorqueRpm}
+                  units={gearing.units}
+                />
+              </div>
+            )}
+
+            {tunePage==="Differential"&&(
+              <div style={{display:"flex",flexDirection:"column",gap:12,marginBottom:12}}>
+                <div style={{
+                  ...S.card,
+                  padding:"12px 16px",
+                  borderRadius:12,
+                  borderLeft:`3px solid ${accentColor}`
+                }}>
+                  <div style={{fontFamily:C.fMono,fontSize:10,color:accentColor,letterSpacing:"0.25em",textTransform:"uppercase",fontWeight:600,marginBottom:4}}>
+                    Differential Lab
+                  </div>
+                  <div style={{fontFamily:C.fBody,fontSize:12,fontWeight:300,color:C.muted,lineHeight:1.6}}>
+                    Torque split and lock behaviour from the diff settings above -- move throttle and braking to see the split react.
+                  </div>
+                </div>
+
+                <DifferentialVisualizer appState={appState} tunePages={tunePages} />
+              </div>
+            )}
+
             {/* Feel adjuster */}
+
                         <div style={S.cardHover}>
                             <div style={{fontFamily:C.fMono,fontSize:9,color:accentColor,letterSpacing:"0.25em",textTransform:"uppercase",marginBottom:12,display:"flex",alignItems:"center",gap:6}}>
                 <Wind size={12} />
@@ -3607,7 +3827,46 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
               <div style={{fontFamily:C.fBody,fontSize:12,fontWeight:300,color:C.ice2,marginTop:6,lineHeight:1.6}}>FH6 rewards stable, planted setups. Adjust from there to suit your style.</div>
             </div>
 
+            {/* Balance readout — mechanical/aero balance analysis */}
+            {balanceRelevant && (
+              <div style={{...S.cardHover, marginBottom:12}}>
+                <button onClick={()=>setShowBalance(v=>!v)} style={{
+                  ...S.btnHover,
+                  width:"100%",
+                  padding:"10px 14px",
+                  display:"flex",
+                  alignItems:"center",
+                  justifyContent:"space-between",
+                  gap:8,
+                  background:"transparent",
+                  border:"none",
+                  cursor:"pointer",
+                  textAlign:"left"
+                }}>
+                  <span style={{fontFamily:C.fMono,fontSize:9,color:accentColor,letterSpacing:"0.25em",textTransform:"uppercase",display:"flex",alignItems:"center",gap:6}}>
+                    <Scale size={12} />
+                    Balance readout
+                  </span>
+                  <span style={{fontFamily:C.fMono,fontSize:9,letterSpacing:"0.12em",textTransform:"uppercase",color:C.dim}}>
+                    {showBalance ? "Hide" : "Show"}
+                  </span>
+                </button>
+                {showBalance && (
+                  <div style={{padding:"4px 14px 14px"}}>
+                    <BalanceReadout appState={appState} tunePages={tunePages} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tunePage==="Springs"&&(
+              <div style={{marginBottom:12}}>
+                <SuspensionTravelChart appState={appState} tunePages={tunePages} />
+              </div>
+            )}
+
             {/* Action buttons */}
+
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:7,marginBottom:7}}>
                             <button onClick={()=>setOverlay("wizard")} style={{...S.btnHover,padding:"12px",background:C.card,border:`1px solid ${C.border}`,borderRadius:10,color:C.text,fontFamily:C.fBody,fontSize:12,fontWeight:500,gap:5,transition:"all 0.2s"}}>
                 <Settings size={14} color={accentColor} />
@@ -3666,6 +3925,23 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
         )}
       </div>
     </div>
+    <ShareCodeModal
+      isOpen={shareOpen}
+      onClose={() => setShareOpen(false)}
+      appState={appState}
+      tunePages={tunePages}
+      onImportSuccess={(decodedAppState, decodedTunePages) => {
+        setAppState(decodedAppState);
+        setTunePages(decodedTunePages);
+        setShareOpen(false);
+        setScreen("output");
+      }} />
+    <ShortcutHelp
+      isOpen={helpOpen}
+      onClose={()=>setHelpOpen(false)}
+      shortcuts={shortcuts}
+    />
+    </React.Fragment>
   );
 }
 
@@ -4060,9 +4336,20 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
   // Real 902-car database (loaded once, shared with the garage gallery). When
   // available it supplies the make/model pickers and pre-fills car values.
   const [dbCars, setDbCars] = useState(null)
+  // How that list was served, so a degraded read is visible instead of silently
+  // dropping the picker onto the static MAKES/CAR_DB constants. Same three-state
+  // shape as the Gearing Lab's stockDataNotice: null = live, "cache" = served
+  // from the IndexedDB car cache, "unavailable" = neither source answered.
+  const [carDbNotice, setCarDbNotice] = useState(null)
   useEffect(() => {
     let mounted = true
-    loadCarDb().then((list) => { if (mounted && list && list.length) setDbCars(list) })
+    loadCarDb()
+      .then(({ cars, fromCache }) => {
+        if (!mounted) return
+        if (cars && cars.length) setDbCars(cars)
+        setCarDbNotice(fromCache ? "cache" : (cars && cars.length ? null : "unavailable"))
+      })
+      .catch(() => { if (mounted) setCarDbNotice("unavailable") })
     return () => { mounted = false }
   }, [])
 
@@ -4306,6 +4593,15 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
                 <Car size={20} color={C.accent} />
               </div>
               <span style={{ ...S.label, marginBottom: 0 }}>VEHICLE SELECTION</span>
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <DataNoticeStrip
+                state={carDbNotice}
+                message={carDbNotice==="cache"
+                  ? "Using cached car data -- makes and models are from an earlier session, not the live database."
+                  : "Car database unavailable -- showing the built-in make and model list only."}
+              />
             </div>
             
             {/* Make Input */}
@@ -4609,9 +4905,8 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
 // which differ from the legacy Tunelab shape (make / cls / drive / pi / engine)
 // used across this page. We map + estimate once so both the gallery and the
 // manual input path can pull real car values (weight, drivetrain, PI, etc.).
-let _carDbCache = null
-let _carDbLoadedAt = 0
-const CAR_DB_TTL = 10 * 60 * 1000 // 10 min
+// The list itself, its memoisation and the offline fallback live in
+// lib/utils/carDataCache. // 10 min
 
 const TYPE_BASE_WEIGHT = {
   "Hypercar": 1100, "Track Car": 1050, "Sports Car": 1300, "Supercar": 1350,
@@ -4675,18 +4970,71 @@ function mapApiCar(car) {
   }
 }
 
+// Convert the car database's `transmission` blob into a TransmissionSpec. The
+// database stores { gearCount, ratios, finalDrive, source }; driveType and
+// piClass are filled in from the car record (normalised through the estimates
+// module) so the result is directly usable by the gear ratio calculator.
+function toTransmissionSpec(car) {
+  const t = car?.transmission;
+  if(!t) return null;
+  const ratios = (Array.isArray(t.ratios) ? t.ratios : []).map(Number).filter(n => Number.isFinite(n) && n > 0);
+  if(ratios.length === 0) return null;
+  const finalDrive = Number(t.finalDrive);
+  const baseline = getDefaultTransmission(car?.drive || "RWD", car?.cls || "");
+  const source = t.source === "factory" ? "Factory" : t.source === "community" ? "Community" : "Estimated";
+  const spec = {
+    driveType: baseline.driveType,
+    piClass: baseline.piClass,
+    gearCount: ratios.length,
+    finalDrive: Number.isFinite(finalDrive) && finalDrive > 0 ? finalDrive : baseline.finalDrive,
+    ratios,
+    description: source + " " + ratios.length + "-speed, " + baseline.driveType,
+  };
+  return spec;
+}
+
+// ─── DEGRADED-DATA NOTICE ────────────────────────────────────────
+// One presentational strip for every cache-through read of the car database, so
+// the Gearing Lab and the car picker cannot drift apart as two inline blocks in
+// this file. The three-state shape is shared as well: null = live, "cache" =
+// served from the IndexedDB car cache, "unavailable" = neither the network nor
+// the cache answered. Badge and colour live in one map; the wording stays with
+// the caller that knows what is missing.
+const OFFLINE_NOTICE = {
+  cache: { badge: "Offline", bg: "rgba(0,168,255,0.06)", border: "rgba(0,168,255,0.28)", label: "#5ec8ff" },
+  unavailable: { badge: "Limited", bg: "rgba(255,193,7,0.06)", border: "rgba(255,193,7,0.28)", label: "#ffc94d" },
+};
+
+function DataNoticeStrip({ state, message }) {
+  const notice = state ? OFFLINE_NOTICE[state] : null;
+  if (!notice) return null;
+  return (
+    <div role="status" style={{
+      display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 14px", borderRadius: 8,
+      background: notice.bg,
+      border: `1px solid ${notice.border}`
+    }}>
+      <span style={{
+        fontFamily: C.fMono, fontSize: 9, fontWeight: 600, letterSpacing: "0.2em",
+        textTransform: "uppercase", color: notice.label, whiteSpace: "nowrap", paddingTop: 1
+      }}>
+        {notice.badge}
+      </span>
+      <span style={{ fontFamily: C.fBody, fontSize: 11, fontWeight: 300, color: C.dim, lineHeight: 1.5 }}>
+        {message}
+      </span>
+    </div>
+  );
+}
+
+// Cache-through read of the full car database: network first, the IndexedDB
+// carCache when the network is down, and [] only when neither answers. An
+// offline read still populates the car picker instead of silently emptying it.
+// Reports which source answered so the picker can raise the notice above rather
+// than fall back to the static MAKES/CAR_DB constants without saying so.
 async function loadCarDb() {
-  if (_carDbCache && Date.now() - _carDbLoadedAt < CAR_DB_TTL) return _carDbCache
-  try {
-    const res = await fetch("/api/tuneforge/cars")
-    const data = await res.json()
-    const arr = Array.isArray(data) ? data : (data && data.cars ? data.cars : [])
-    _carDbCache = arr.map(mapApiCar)
-    _carDbLoadedAt = Date.now()
-  } catch (e) {
-    _carDbCache = _carDbCache || []
-  }
-  return _carDbCache
+  const { cars, fromCache } = await fetchCarData()
+  return { cars: cars.map(mapApiCar), fromCache }
 }
 
 // ─── COMMUNITY TUNES PANEL ────────────────────────────────────────────────
@@ -4736,6 +5084,7 @@ function CommunityTunesPanel({ onClose, appState, tunePages }) {
   const handleSubmit = async () => {
     if (!submitName.trim()) return
     setSubmitting(true)
+    setError("")
     try {
       const id = `ct-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
       const payload = {
@@ -4756,11 +5105,17 @@ function CommunityTunesPanel({ onClose, appState, tunePages }) {
         body: JSON.stringify(payload)
       })
       if (res.ok) {
+        setError("")
         setShowSubmit(false)
         setSubmitName("")
         setSubmitTuner("")
         setSubmitCode("")
         loadTunes()
+      } else {
+        // The API answers { error: "..." } on 400/500/503. Surface that text
+        // instead of leaving the form open with no sign it was rejected.
+        const body = await res.json().catch(() => null)
+        setError(body?.error || `HTTP ${res.status}`)
       }
     } finally {
       setSubmitting(false)
@@ -4974,6 +5329,28 @@ export default function App() {
     else if (saved === 'dark') setIsDarkMode(true)
   }, [])
 
+  // Auto-import a tune from ?code= URL parameter on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get('code')
+    if (!code) return
+    try {
+      const decoded = decodeShareCode(code)
+      if (decoded && decoded.appState) {
+        setAppState(decoded.appState)
+        setTunePages(decoded.tunePages || {})
+        setScreen('output')
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        const url = new URL(window.location.href)
+        url.searchParams.delete('code')
+        window.history.replaceState({}, '', url.toString())
+      }
+    } catch (e) {
+      console.error('Auto-import from ?code= failed:', e)
+    }
+  }, [])
+
   const toggleTheme = () => {
     setIsDarkMode(prev => {
       const next = !prev
@@ -5067,10 +5444,15 @@ export default function App() {
         pressure: savedUnits.pressure ?? defaultState.units.pressure,
         speed: savedUnits.speed ?? defaultState.units.speed,
       }
-      const normalizedDragDist = (saved.appState.dragDist ?? defaultState.dragDist)
-        .toLowerCase()
-        .replace(" mile", "")
-        .replace(" ", "")
+      const normalizeDragDist = (val) => {
+        if (!val) return "quarter"
+        const v = val.toLowerCase().trim()
+        if (v.includes("quarter") || v.includes("1/4")) return "quarter"
+        if (v.includes("eighth") || v.includes("1/8")) return "eighth"
+        if (v.includes("top") || v.includes("half") || v.includes("mile")) return "top"
+        return "quarter"
+      }
+      const normalizedDragDist = normalizeDragDist(saved.appState.dragDist ?? defaultState.dragDist)
       const appState = {
         ...defaultState,
         ...saved.appState,
@@ -5252,6 +5634,7 @@ export default function App() {
           ) : (
             <OutputScreen
               appState={appState}
+              setAppState={setAppState}
               tunePages={tunePages}
               setTunePages={setTunePages}
               onBack={handleNewTune}
@@ -5265,6 +5648,7 @@ export default function App() {
               onOpenCommunity={() => setCommunityOpen(true)}
               overlay={overlay}
               setOverlay={setOverlay}
+              setScreen={setScreen}
             />
           )}
         </div>
@@ -5281,5 +5665,9 @@ export default function App() {
     </div>
   )
 }
+
+
+
+
 
 

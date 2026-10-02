@@ -51,7 +51,7 @@ test.describe('TuneForge - Current UI Flows', () => {
   test('PaintLab opens from the output menu and returns to results', async ({ page }) => {
     await generateTune(page)
 
-    await page.getByRole('button', { name: '☰' }).click()
+    await page.getByTestId('menu-button').click()
     await page.getByText('PaintLab', { exact: true }).click()
 
     await expect(page.getByText('PAINT LAB', { exact: true })).toBeVisible()
@@ -66,3 +66,7 @@ test.describe('TuneForge - Current UI Flows', () => {
     await expect(page.getByTestId('tune-results')).toBeVisible()
   })
 })
+
+
+
+

@@ -491,6 +491,20 @@ function InlineColorBuilder({
     const rgb = hsbToRgb(newH, newS, newB)
     const newHex = `#${rgb.r.toString(16).padStart(2, '0')}${rgb.g.toString(16).padStart(2, '0')}${rgb.b.toString(16).padStart(2, '0')}`
     setHex(newHex)
+    // Verify round-trip: HEX -> HSB should match input within tolerance
+    const verify = hexToForzaHSB(newHex)
+    const parseSubTick2 = (str: string) => {
+      const val = parseFloat(str)
+      const tick = str.slice(-1)
+      return val + (tick === 'R' ? 0.005 : 0)
+    }
+    const hBack = parseSubTick2(verify.h)
+    const sBack = parseSubTick2(verify.s)
+    const bBack = parseSubTick2(verify.b)
+    // If round-trip drift exceeds tolerance, snap back to keep canvas and hex in sync
+    if (Math.abs(hBack - newH) > 0.01 || Math.abs(sBack - newS) > 0.01 || Math.abs(bBack - newB) > 0.01) {
+      setH(hBack); setS(sBack); setB(bBack)
+    }
   }
 
   const handleHexChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -562,6 +576,11 @@ export function PaintLabScreen({ onBack, accentColor, isDarkMode }: PaintLabScre
 
   const removeColor = (index: number) => {
     setColors((prev) => prev.filter((_, i) => i !== index))
+    setEditingIndex(prev => {
+      if (prev === null) return null
+      if (prev === index) return null
+      return prev > index ? prev - 1 : prev
+    })
   }
 
   return (
