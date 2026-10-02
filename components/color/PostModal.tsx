@@ -209,6 +209,10 @@ export default function PostModal({ isOpen, onClose, onPostSuccess, isDarkMode }
                         : 'bg-gray-50 border border-gray-100'
                     }`}
                   />
+                  {/* NOTE: not the TuneForge v1.<base64url> code from lib/utils/shareCode.ts. This is the Forza Horizon in-game share code: an opaque 9-digit number minted by publishing the build under Creative Hub. It is only a server-side lookup reference and carries no readable tune payload. */}
+                  <p className="text-[10px] uppercase tracking-widest opacity-50 leading-relaxed">
+                    9-digit code from Horizon’s Creative Hub. Reference only — it can’t be read outside the game.
+                  </p>
                 </div>
               </div>
 

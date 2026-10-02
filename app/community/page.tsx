@@ -919,6 +919,11 @@ function CommunityPageInner() {
                               <div className="text-[10px] font-black uppercase tracking-widest text-blue-400">
                                 Share Code
                               </div>
+                              <div className="text-[9px] font-bold tracking-wider text-white/50 leading-snug mt-1">
+                                In-game share code: the 9-digit code Horizon gives you when you publish
+                                this build to the Creative Hub. Only a reference into the game - it can't
+                                be read outside Forza.
+                              </div>
                               <div className="text-lg font-mono font-bold tracking-wider break-all">
                                 {post.tune_code || '--- --- ---'}
                               </div>

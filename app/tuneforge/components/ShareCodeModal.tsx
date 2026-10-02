@@ -339,6 +339,9 @@ export default function ShareCodeModal({
                 <p style={{ margin: '6px 0 0', fontFamily: C.fMono, fontSize: 10, color: C.dim }}>
                   {code.length} characters
                 </p>
+                <p style={{ margin: '6px 0 0', fontFamily: C.fMono, fontSize: 10, color: C.dim, lineHeight: 1.6 }}>
+                  A TuneForge code carries the whole tune; an in-game share code is different and cannot be pasted here.
+                </p>
                 {code.length > 200 && (
                   <p style={{ margin: '6px 0 0', fontFamily: C.fMono, fontSize: 10, color: C.amber }}>
                     Code exceeds 200 characters — use the share link instead.
@@ -361,7 +364,7 @@ export default function ShareCodeModal({
                   id="share-input"
                   value={input}
                   rows={4}
-                  placeholder="v1.…"
+                  placeholder="v1.… (TuneForge code)"
                   onChange={(e) => {
                     setInput(e.target.value)
                     setError(null)
@@ -371,6 +374,9 @@ export default function ShareCodeModal({
                 />
               </div>
 
+              <p style={{ margin: '6px 0 0', fontFamily: C.fMono, fontSize: 10, color: C.dim, lineHeight: 1.6 }}>
+                Paste a TuneForge code (v1.…). An in-game share code is just a reference and can't be read outside the game.
+              </p>
               {error && (
                 <p
                   role="alert"

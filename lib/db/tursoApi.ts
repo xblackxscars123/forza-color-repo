@@ -22,6 +22,12 @@ export interface CommunityTune {
   car_model: string
   tune_name: string
   tuner_name: string
+  // In-game share code: the opaque 9-digit reference a player gets in-game
+  // when publishing a tune/livery/EventLab blueprint to Horizon's Creative
+  // Hub (displayed space-grouped as "863 453 526", stored without spaces).
+  // Only a reference into the game's Creative Hub - no tune payload, so it
+  // can't be read outside the game and this app never decodes it. Unrelated
+  // to the TuneForge code ("v1.<base64url>"), which does encode the tune.
   share_code: string | null
   discipline: string
   pi_class: string | null

@@ -1,3 +1,13 @@
+// TuneForge share code format: v1.<base64url>.
+// Self-contained: the base64url payload encodes the entire tune
+// (appState + tunePages) inline, so importing needs no server, no network,
+// and no external lookup of any kind.
+//
+// NOTE: This is NOT a Forza Horizon in-game share code. In-game codes are
+// opaque 9-digit references assigned by Creative Hub on publish and can only
+// be looked up by Microsoft's servers - they cannot be decoded offline and
+// can only be minted by publishing inside the game. This format is
+// intentionally different and is not compatible with in-game share codes.
 const VERSION = 'v1';
 
 function base64urlEncode(str: string): string {

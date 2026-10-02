@@ -95,7 +95,19 @@ export const POST = async (request: Request) => {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
-    // Validate share_code format: exactly 9 digits (FH5 standard)
+    // Validate the in-game share code: exactly 9 digits.
+    //
+    // This is the opaque 9-digit reference a player gets in-game when they
+    // publish a tune/livery/EventLab blueprint to Horizon's Creative Hub
+    // (displayed space-grouped as "863 453 526", submitted here without
+    // spaces). It is only a reference into the game's Creative Hub: it carries
+    // no tune payload, so it can't be read outside the game, and this app
+    // never decodes it. We store it verbatim as optional attribution
+    // metadata so a reader can find that tune in their own copy of the game.
+    //
+    // Unrelated to the TuneForge code ("v1.<base64url>", see
+    // lib/utils/shareCode.ts), which is self-contained and does encode the
+    // whole tune.
     if (share_code && !/^\d{9}$/.test(share_code)) {
       return NextResponse.json({ error: 'Share code must be 9 digits' }, { status: 400 })
     }
