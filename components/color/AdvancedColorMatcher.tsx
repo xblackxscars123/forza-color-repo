@@ -138,6 +138,7 @@ export default function AdvancedColorMatcher({ colors, isDarkMode, onColorSelect
               value={selectedDecade}
               onChange={(e) => setSelectedDecade(parseInt(e.target.value))}
               className="w-full accent-rose-500"
+              aria-label="Select decade"
             />
             <div className="flex justify-between text-xs text-gray-400 mt-2 font-mono">
               <span>{DECADES[0].label}</span>

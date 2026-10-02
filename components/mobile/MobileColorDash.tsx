@@ -178,13 +178,16 @@ export default function MobileColorDash() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-    }).catch(() => {})
+    })
+      .catch(error => {
+        console.error('[MobileColorDash] Failed to save palette:', error)
+      })
   }, [result, mode])
 
   const swatchStyle = useCallback((color: { h: number; s: number; b: number; name: string; make: string; type: string }) => {
-    const rgb = hsbToHex(color.h * 360, color.s, color.b)
+    const rgb = hsbToHex(color.h, color.s, color.b)
     return {
-      backgroundColor: `#${rgb}`,
+      backgroundColor: rgb,
       backgroundImage: color.s > 0.3 && color.b > 0.3 ? `linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%, rgba(0,0,0,0.2) 100%)` : 'none',
     }
   }, [])

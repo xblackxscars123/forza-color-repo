@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 
 
@@ -212,6 +212,7 @@ export default function GaragePage() {
           <input
             type="text"
             placeholder="Search make or model…"
+            aria-label="Search make or model"
             value={search}
             onChange={e => setSearch(e.target.value)}
             className={`${inputCls} col-span-2 sm:col-span-3 lg:col-span-2`}

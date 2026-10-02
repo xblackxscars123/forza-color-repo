@@ -292,17 +292,20 @@ const ImageColorExtractor: React.FC<ImageColorExtractorProps> = ({
   )
 
   const processWithPythonML = useCallback(
-    async (colors: ExtractedColor[]): Promise<ExtractedColor[]> => {
+    async (
+      colors: ExtractedColor[],
+      imageData?: string,
+      forzaColors?: CarColor[]
+    ): Promise<ExtractedColor[]> => {
       // if user opted in and python backend is reachable, call it for a full image processing
-      if (usePythonService && pythonAvailable) {
+      if (usePythonService && pythonAvailable && imageData) {
         try {
-          // colors array is not needed by python endpoint but kept for backwards
-          // compatibility with node scripts.  the endpoint expects the base64
-          // image and returns both extracted_colors & matches.
-          // this wrapper is called after basic extract, so we simply return colors
-          // if the server does not respond with enhancements.
-          return colors
+          const result = await processImageWithML(imageData, forzaColors || [])
+          if (result.success && result.extracted_colors) {
+            return result.extracted_colors
+          }
         } catch (e) {
+          console.error('[ImageColorExtractor] Python ML extraction failed, falling back to local enhancement:', e)
         }
       }
 
@@ -411,8 +414,9 @@ const ImageColorExtractor: React.FC<ImageColorExtractorProps> = ({
 
               setProcessingStage('Extracting dominant pixels...')
               const basicColors = extractColorsFromCanvas(canvas)
-              setProcessingStage('Running local ML enhancement pipeline...')
-              const enhancedColors = await processWithPythonML(basicColors)
+              const dataUrl = canvas.toDataURL()
+              setProcessingStage('Running ML enhancement pipeline...')
+              const enhancedColors = await processWithPythonML(basicColors, dataUrl, colors)
               setProcessingStage('Finding closest Forza matching paints...')
               const forzaMatches = findClosestForzaColors(enhancedColors)
 
@@ -420,7 +424,6 @@ const ImageColorExtractor: React.FC<ImageColorExtractorProps> = ({
               onColorsFound?.(forzaMatches)
               setMatchedForzaColors(forzaMatches)
               {
-                const dataUrl = canvas.toDataURL()
                 setUploadedImage(dataUrl)
                 onImageUpload?.(file, dataUrl)
               }
@@ -490,6 +493,7 @@ const ImageColorExtractor: React.FC<ImageColorExtractorProps> = ({
                 checked={excludeGrays}
                 onChange={e => setExcludeGrays(e.target.checked)}
                 className="mr-1"
+                aria-label="Skip grays in extraction"
               />
               Skip Grays
             </label>
@@ -501,6 +505,7 @@ const ImageColorExtractor: React.FC<ImageColorExtractorProps> = ({
               onChange={e => setUsePythonService(e.target.checked)}
               className="mr-1"
               id="python-ml-checkbox"
+              aria-label="Use Python ML service"
             />
             <label htmlFor="python-ml-checkbox" className="cursor-pointer">
               Use Python ML service

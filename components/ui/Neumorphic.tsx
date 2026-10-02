@@ -222,6 +222,7 @@ export const NeumorphicSlider: React.FC<NeumorphicSliderProps> = ({
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          aria-label={label || "Adjust value"}
         />
       </div>
     </div>
@@ -368,6 +369,7 @@ export const NeumorphicInput: React.FC<NeumorphicInputProps> = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
+        aria-label={placeholder || "Text input"}
         className="
           w-full px-4 py-3 bg-transparent
           text-gray-300 placeholder-gray-600

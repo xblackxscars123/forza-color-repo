@@ -147,6 +147,7 @@ export default function CreateTopicModal({ isOpen, onClose, onTopicCreated, isDa
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                   placeholder="What's your topic?"
+                  aria-label="Topic title"
                   className={`w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
                     isDarkMode
                       ? 'bg-white/5 border border-white/10 text-white'
@@ -187,6 +188,7 @@ export default function CreateTopicModal({ isOpen, onClose, onTopicCreated, isDa
                   value={content}
                   onChange={e => setContent(e.target.value)}
                   placeholder="Write your post..."
+                  aria-label="Topic content"
                   rows={5}
                   className={`w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none ${
                     isDarkMode
@@ -216,6 +218,7 @@ export default function CreateTopicModal({ isOpen, onClose, onTopicCreated, isDa
                   accept="image/*"
                   onChange={handleFileChange}
                   className="absolute inset-0 opacity-0 cursor-pointer"
+                  aria-label="Upload image for topic"
                 />
               </div>
 
@@ -227,6 +230,7 @@ export default function CreateTopicModal({ isOpen, onClose, onTopicCreated, isDa
                   value={posterName}
                   onChange={e => setPosterName(e.target.value)}
                   placeholder="e.g. stonyearth"
+                  aria-label="Your name"
                   className={`w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
                     isDarkMode
                       ? 'bg-white/5 border border-white/10 text-white'

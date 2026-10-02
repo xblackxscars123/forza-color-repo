@@ -104,6 +104,7 @@ export default function DevAnalyticsClient() {
             value={devKey}
             onChange={(e) => setDevKey(e.target.value)}
             placeholder="Enter dev key..."
+            aria-label="Dev analytics key"
             className="w-full mb-4 bamboo-input"
             onKeyDown={(e) => e.key === 'Enter' && fetchAnalytics()}
           />

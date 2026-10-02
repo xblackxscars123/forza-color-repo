@@ -589,6 +589,7 @@ export default function TuneCalcClient({ car }: { car: Car }) {
                     value={carWeight}
                     onChange={(e) => setCarWeight(Number(e.target.value))}
                     placeholder="Enter car weight in kg"
+                    aria-label="Car weight in kilograms"
                     className={`w-full p-3 rounded ${isDarkMode ? 'bg-gray-800 border-gray-600' : 'bg-gray-100 border-gray-300'} border`}
                   />
                 </div>
@@ -601,6 +602,7 @@ export default function TuneCalcClient({ car }: { car: Car }) {
                     value={frontDistribution}
                     onChange={(e) => setFrontDistribution(Number(e.target.value))}
                     placeholder="Enter front weight distribution percentage"
+                    aria-label="Front weight distribution percentage"
                     className={`w-full p-3 rounded ${isDarkMode ? 'bg-gray-800 border-gray-600' : 'bg-gray-100 border-gray-300'} border`}
                   />
                 </div>
@@ -638,18 +640,21 @@ export default function TuneCalcClient({ car }: { car: Car }) {
                       <div className="space-y-2">
                         <input
                           placeholder="Tune name *"
+                          aria-label="Tune name"
                           value={submitTuneName}
                           onChange={e => setSubmitTuneName(e.target.value)}
                           className="w-full text-sm bamboo-input rounded px-2 py-1"
                         />
                         <input
                           placeholder="Your name (optional)"
+                          aria-label="Your name"
                           value={submitTuner}
                           onChange={e => setSubmitTuner(e.target.value)}
                           className="w-full text-sm bamboo-input rounded px-2 py-1"
                         />
                         <input
                           placeholder="Share code (9 digits, optional)"
+                          aria-label="Share code"
                           value={submitCode}
                           onChange={e => setSubmitCode(e.target.value.replace(/\D/g, '').slice(0, 9))}
                           className="w-full text-sm bamboo-input rounded px-2 py-1"
@@ -763,6 +768,7 @@ export default function TuneCalcClient({ car }: { car: Car }) {
                     onChange={(e) => setAiQuery(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && !aiLoading && handleAiQuery()}
                     placeholder={`e.g., "I want to drift my ${car.manufacturer} ${car.model}" or "Give me a track setup for circuit racing"`}
+                    aria-label="Ask AI for tuning advice"
                     className={`flex-1 p-3 rounded ${isDarkMode ? 'bg-gray-800 border-gray-600' : 'bg-gray-100 border-gray-300'} border`}
                   />
                   <button

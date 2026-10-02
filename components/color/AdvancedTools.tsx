@@ -243,6 +243,7 @@ const AdvancedTools: React.FC<AdvancedToolsProps> = ({
             <input
               type="text"
               placeholder="#FF0000"
+              aria-label="Search hex color"
               value={searchHex}
               onChange={e => setSearchHex(e.target.value.toUpperCase())}
               className="flex-1 px-3 py-2 rounded bamboo-input"

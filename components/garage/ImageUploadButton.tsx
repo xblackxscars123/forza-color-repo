@@ -58,6 +58,7 @@ export default function ImageUploadButton({ onUploadSuccess, className = '' }: I
         onChange={handleFileChange}
         accept="image/jpeg, image/png, image/webp"
         className="hidden"
+        aria-label="Upload car image"
       />
       <button
         onClick={() => fileInputRef.current?.click()}

@@ -102,7 +102,9 @@ function CommunityPageInner() {
       localStorage.setItem('tl_v1_provider', provider)
       setKeySaved(true)
       setTimeout(() => setKeySaved(false), 2000)
-    } catch {}
+    } catch (error) {
+      console.error('[community] Failed to save API key:', error)
+    }
   }
 
   const { messages, sendMessage, status } = useChat({
@@ -178,7 +180,8 @@ function CommunityPageInner() {
     }, 600)
     try {
       await fetch(`/api/community/topics/${topicId}/like`, { method: 'POST' })
-    } catch {
+    } catch (error) {
+      console.error('[community] Failed to like topic ' + topicId + ':', error)
       setTopics(prev => prev.map(t => (t.id === topicId ? { ...t, likes: Math.max(0, t.likes - 1) } : t)))
     }
   }, [likeAnimations])
@@ -631,6 +634,7 @@ function CommunityPageInner() {
                       value={input}
                       onChange={handleInputChange}
                       placeholder="Ask for tuning advice..."
+                      aria-label="Ask for tuning advice"
                       className={`w-full rounded-2xl pl-4 sm:pl-6 pr-[90px] sm:pr-[120px] py-4 sm:py-5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all font-medium text-sm sm:text-base ${
                         isDarkMode
                           ? 'bg-black/60 border border-white/10 text-white placeholder-gray-600'
@@ -685,6 +689,7 @@ function CommunityPageInner() {
                     value={forumSearchQuery}
                     onChange={e => setForumSearchQuery(e.target.value)}
                     placeholder="Search topics..."
+                    aria-label="Search forum topics"
                     className={`w-full rounded-2xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
                       isDarkMode
                         ? 'bg-white/5 border border-white/10 text-white placeholder-gray-600'
@@ -789,6 +794,7 @@ function CommunityPageInner() {
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                       placeholder="Search builds, cars, or tuners..."
+                      aria-label="Search builds, cars, or tuners"
                       className={`w-full rounded-2xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
                         isDarkMode
                           ? 'bg-white/5 border border-white/10 text-white placeholder-gray-600'
@@ -1103,6 +1109,7 @@ function CommunityPageInner() {
                     value={userKey}
                     onChange={e => setUserKey(e.target.value)}
                     placeholder="Paste your Gemini API key…"
+                    aria-label="Gemini API key"
                     className={`w-full rounded-2xl pl-4 pr-28 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all font-mono ${
                       isDarkMode
                         ? 'bg-black/40 border border-white/10 text-white placeholder-gray-600'

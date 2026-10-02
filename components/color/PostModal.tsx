@@ -173,6 +173,7 @@ export default function PostModal({ isOpen, onClose, onPostSuccess, isDarkMode }
                   accept="image/*"
                   onChange={handleFileChange}
                   className="absolute inset-0 opacity-0 cursor-pointer"
+                  aria-label="Upload screenshot image"
                 />
               </div>
 
@@ -185,6 +186,7 @@ export default function PostModal({ isOpen, onClose, onPostSuccess, isDarkMode }
                     value={carName}
                     onChange={e => setCarName(e.target.value)}
                     placeholder="e.g. Nissan R34"
+                    aria-label="Car model"
                     className={`w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
                       isDarkMode
                         ? 'bg-white/5 border border-white/10 text-white'
@@ -200,6 +202,7 @@ export default function PostModal({ isOpen, onClose, onPostSuccess, isDarkMode }
                     value={tuneCode}
                     onChange={e => setTuneCode(e.target.value)}
                     placeholder="123 456 789"
+                    aria-label="Tune share code"
                     className={`w-full px-4 py-3 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
                       isDarkMode
                         ? 'bg-white/5 border border-white/10 text-white'
@@ -217,6 +220,7 @@ export default function PostModal({ isOpen, onClose, onPostSuccess, isDarkMode }
                   value={posterName}
                   onChange={e => setPosterName(e.target.value)}
                   placeholder="e.g. stonyearth"
+                  aria-label="Your name"
                   className={`w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
                     isDarkMode
                       ? 'bg-white/5 border border-white/10 text-white'

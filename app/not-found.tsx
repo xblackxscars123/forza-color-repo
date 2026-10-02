@@ -3,6 +3,17 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 
+const colors = [
+  '#ff0000',
+  '#00ff00',
+  '#0000ff',
+  '#ffff00',
+  '#ff00ff',
+  '#00ffff',
+  '#ffa500',
+  '#800080',
+] as const
+
 export default function NotFound() {
   const router = useRouter()
   const [countdown, setCountdown] = useState(10)
@@ -13,17 +24,6 @@ export default function NotFound() {
   const [paintDrops, setPaintDrops] = useState<
     Array<{ id: number; x: number; y: number; color: string }>
   >([])
-
-  const colors = [
-    '#ff0000',
-    '#00ff00',
-    '#0000ff',
-    '#ffff00',
-    '#ff00ff',
-    '#00ffff',
-    '#ffa500',
-    '#800080',
-  ]
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -62,7 +62,7 @@ export default function NotFound() {
     }, 100)
 
     return () => clearInterval(interval)
-  }, [gameActive, colors])
+  }, [gameActive])
 
   const moveCar = (direction: 'left' | 'right') => {
     setCarPosition(prev => {

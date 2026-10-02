@@ -534,6 +534,7 @@ export default function WebGLPaintPreview({ color }: WebGLPaintPreviewProps) {
                 value={dirIntensity}
                 onChange={e => setDirIntensity(parseFloat(e.target.value))}
                 className="w-full accent-fuchsia-500"
+                aria-label="Sun light intensity"
               />
             </div>
 
@@ -550,6 +551,7 @@ export default function WebGLPaintPreview({ color }: WebGLPaintPreviewProps) {
                 value={ambientIntensity}
                 onChange={e => setAmbientIntensity(parseFloat(e.target.value))}
                 className="w-full accent-fuchsia-500"
+                aria-label="Fill light intensity"
               />
             </div>
           </div>

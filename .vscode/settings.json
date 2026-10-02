@@ -151,5 +151,6 @@
   "vscode-kubernetes.log-viewer.timestamp": true,
   "vscode-kubernetes.log-viewer.wrap": true,
   "azureResourceGroups.enableChatStandIn": false,
-  "editor.codeActions.triggerOnFocusChange": true
+  "editor.codeActions.triggerOnFocusChange": true,
+  "markdown.validate.enabled": true
 }

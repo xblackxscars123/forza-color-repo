@@ -344,6 +344,7 @@ function TopicDetailPageInner() {
                   value={posterName}
                   onChange={e => setPosterName(e.target.value)}
                   placeholder="e.g. stonyearth"
+                  aria-label="Your name"
                   className={`w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
                     isDarkMode
                       ? 'bg-white/5 border border-white/10 text-white'
@@ -360,6 +361,7 @@ function TopicDetailPageInner() {
                   value={replyContent}
                   onChange={e => setReplyContent(e.target.value)}
                   placeholder="Write your reply..."
+                  aria-label="Reply content"
                   rows={3}
                   className={`w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none ${
                     isDarkMode
