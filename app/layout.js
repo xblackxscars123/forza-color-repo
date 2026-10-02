@@ -3,6 +3,7 @@ import './wrench-scrollbar.css'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
 import AccessibilityController from '@/components/system/AccessibilityController'
 import SprayPaintLoader from '@/components/animations/SprayPaintLoader'
+import { ServiceWorkerRegistrar } from '@/lib/utils/swRegistration'
 import dynamic from 'next/dynamic'
 
 const TutorialPopup = dynamic(() => import('@/components/tutorial/TutorialPopup'), { ssr: false })
@@ -213,60 +214,13 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        {/* Defer non-critical scripts to not block initial render */}
-        <script
-          type="module"
-          dangerouslySetInnerHTML={{
-            __html: `
-              // Defer service worker registration to not block initial render
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                  const isDev =
-                    window.location.hostname === 'localhost' ||
-                    window.location.hostname === '127.0.0.1' ||
-                    window.location.hostname === '[::1]' ||
-                    window.location.hostname.startsWith('192.168.') ||
-                    window.location.hostname.startsWith('10.') ||
-                    window.location.hostname.startsWith('172.') ||
-                    window.location.hostname.endsWith('.local')
-                  const devSwEnabled = localStorage.getItem('DEV_SW_ENABLED') === 'true'
-
-                  if (!isDev || devSwEnabled) {
-                    navigator.serviceWorker.register('/sw.js', { scope: '/' })
-                      .then(registration => {
-                        window.__SW_REGISTERED__ = true
-                        if (isDev) console.log('[SW] Registered (dev mode enabled)')
-
-                        registration.addEventListener('updatefound', () => {
-                          const newWorker = registration.installing
-                          newWorker.addEventListener('statechange', () => {
-                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                              window.__SW_UPDATE_AVAILABLE__ = true
-                              if (isDev) console.log('[SW] Update available')
-                            }
-                          })
-                        })
-                      })
-                      .catch(err => {
-                        window.__SW_REGISTERED__ = false
-                      })
-                  } else {
-                    navigator.serviceWorker.getRegistrations().then(registrations => {
-                      registrations.forEach(registration => registration.unregister())
-                      window.__SW_REGISTERED__ = false
-                    })
-                  }
-                }, { once: true })
-              }
-            `,
-          }}
-        />
       </head>
       <body className={`font-sans antialiased`} suppressHydrationWarning>
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
         <ErrorBoundary>{children}</ErrorBoundary>
+        <ServiceWorkerRegistrar />
         <AccessibilityController />
         <Analytics />
         <SpeedInsights />

@@ -38,14 +38,13 @@ orphaned_files = [
     'app/api/version/route.ts',
     'app/color-sitemap-xml/route.ts',
     
-    # Components (12 files)
+    # Components (11 files)
     'components/color/MiniSwatch3D.tsx',
     'components/color/WebGLPaintPreview.tsx',
     'components/error/ThirdPartyErrorBoundary.js',
     'components/layout/ZoomResponsiveContainer.tsx',
     'components/seo/StructuredData.tsx',
     'components/system/EasterEgg420.tsx',
-    'components/system/ServiceWorkerStatus.tsx',
     'components/transitions/TransitionWrapper.tsx',
     
     # Pages/Hooks (6 files, excluding Next.js special files)
