@@ -1,7 +1,7 @@
 // @ts-nocheck
 'use client'
 
-import React, { useState, useEffect, useCallback, useRef, Component, useMemo } from "react"
+import React, { useState, useEffect, useCallback, useRef, Component, useMemo, Suspense } from "react"
 import {
   Settings,
   RefreshCw,
@@ -5622,7 +5622,9 @@ export default function App() {
           }}
         >
           {screen === "input" ? (
-            <InputScreen appState={appState} setAppState={setAppState} onGenerate={handleGenerate} onLoadTune={() => setOverlay("mytunes")} />
+            <Suspense fallback={<div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: C.muted, fontFamily: C.fBody, background: `radial-gradient(ellipse at center, ${C.surface}20 0%, transparent 70%)` }}>Loading tune input...</div>}>
+              <InputScreen appState={appState} setAppState={setAppState} onGenerate={handleGenerate} onLoadTune={() => setOverlay("mytunes")} />
+            </Suspense>
           ) : screen === "paintlab" ? (
             <PaintLabErrorBoundary fallback={<div style={{padding:40,textAlign:"center",color:C.red}}>PaintLab error — please reload</div>}>
               <PaintLabScreen
