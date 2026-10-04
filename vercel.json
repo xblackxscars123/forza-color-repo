@@ -7,6 +7,14 @@
   },
   "headers": [
     {
+      "source": "/(.*)\\.glb($|/)",
+      "headers": [{ "key": "Content-Type", "value": "model/gltf-binary" }]
+    },
+    {
+      "source": "/(.*)\\.tga($|/)",
+      "headers": [{ "key": "Content-Type", "value": "image/tga" }]
+    },
+    {
       "source": "/api/:path*",
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "https://forza-color-repo.vercel.app" },
