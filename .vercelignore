@@ -17,6 +17,10 @@ dist
 *.log
 .env*.local
 
+# Agent tooling / local artifacts
+.kilo/
+cars2.json
+
 # Scripts
 scripts/migrate.*
 migrations
