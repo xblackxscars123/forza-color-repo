@@ -10,7 +10,10 @@ function detectFinePointer(): boolean {
 
 function detectTouch(): boolean {
   if (typeof window === 'undefined') return false
-  return 'ontouchstart' in window || navigator.maxTouchPoints > 0
+  // isTouch means a touch-primary device; touchscreen laptops have a fine
+  // primary pointer. isMobile/isTablet gate on !hasFinePointer, so they
+  // are unaffected by this change.
+  return window.matchMedia('(pointer: coarse)').matches
 }
 
 export const useDeviceDetection = (): DeviceInfo => {

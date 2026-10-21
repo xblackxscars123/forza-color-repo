@@ -123,6 +123,10 @@ interface ModelConfig {
   glassMeshes: Set<string>
   bodyMaterials: Set<string>
   glassMaterials: Set<string>
+  tyreMaterials?: Set<string>
+  rimMaterials?: Set<string>
+  // eslint-disable-next-line no-unused-vars -- predicate signature is part of the public contract
+  isBody?: (meshName: string, materialName: string, size: THREE.Vector3) => boolean
 }
 
 const MODEL_CONFIGS: Record<string, ModelConfig> = {
@@ -170,10 +174,40 @@ const MODEL_CONFIGS: Record<string, ModelConfig> = {
     path: '/models/free-1975-porsche-911-930-turbo/free_1975_porsche_911_930_turbo.glb',
     bodyMeshes: new Set<string>(),
     glassMeshes: new Set<string>(),
+    // Documented fallback hint only: isBody below overrides this for the
+    // Porsche because its mesh names are opaque (Object_0..Object_74) and
+    // its material names are unreliable (930_plastics is used for both a
+    // full body shell and interior dashboard pieces).
     bodyMaterials: new Set(['paint', 'coat']),
     glassMaterials: new Set(['glass']),
+    tyreMaterials: new Set(['930_tire']),
+    rimMaterials: new Set(['930_rim']),
+    // Geometry-based body classifier. Body panels are large in at least one
+    // horizontal axis and have real thickness; interior/trim/tyres are
+    // compact and the backdrop plane is flat, so neither matches.
+    // Non-body materials are excluded by name first; geometry then classifies
+    // only the remaining candidates. This is safer than geometry alone because
+    // a long thin trim strip or the flat backdrop plane could otherwise satisfy
+    // the size threshold and get painted.
+    isBody: (_meshName, materialName, size) => {
+      if (PORSCHE_TRIM_MATERIALS.has(materialName)) return false
+      const footprint = Math.max(size.x, size.z)
+      const thickness = Math.min(size.x, size.y, size.z)
+      return footprint >= 2.0 && thickness >= 0.02
+    },
   },
 }
+
+// Porsche materials that must never take the user paint colour.
+const PORSCHE_TRIM_MATERIALS = new Set([
+  '930_chromes',
+  '930_stickers',
+  '930_lights',
+  '930_lights_refraction',
+  '930_wunderbaum',
+  'plate',
+  'material_0',
+])
 
 // Tyre primitive material names baked into the GLB
 const TYRE_MATERIAL_NAMES = new Set(['Tire', 'Black'])
@@ -297,18 +331,35 @@ function CarModel({ color, config }: { color: CarColor; config: ModelConfig }) {
 
       const isGlass =
         config.glassMeshes.has(cleanMeshName) || config.glassMaterials.has(cleanMatName)
-      const isBody =
-        config.bodyMeshes.has(cleanMeshName) ||
-        config.bodyMeshes.has(meshName) ||
-        config.bodyMaterials.has(cleanMatName)
+      // Geometry-based body detection is only computed when the model
+      // declares isBody (the Porsche). The Lancer uses cheap name matching
+      // across 171 meshes and does not need per-mesh bounding boxes.
+      const meshSize = config.isBody
+        ? new THREE.Box3().setFromObject(child).getSize(new THREE.Vector3())
+        : new THREE.Vector3()
+      const isBody = config.isBody
+        ? config.isBody(meshName, cleanMatName, meshSize)
+        : config.bodyMeshes.has(cleanMeshName) ||
+          config.bodyMeshes.has(meshName) ||
+          config.bodyMaterials.has(cleanMatName)
 
       if (isGlass) {
         child.material = glassMat
       } else if (isBody) {
         child.material = paint
         bodyHits.push(meshName)
-      } else if (meshName.startsWith('Tire') || cleanMeshName.startsWith('Tire')) {
-        child.material = TYRE_MATERIAL_NAMES.has(origMatName) ? tyreMat : rimMat
+      } else if (
+        meshName.startsWith('Tire') ||
+        cleanMeshName.startsWith('Tire') ||
+        config.tyreMaterials?.has(cleanMatName) ||
+        config.rimMaterials?.has(cleanMatName)
+      ) {
+        // Lancer: primitive material name decides tyre vs rim.
+        // Porsche: config sets decide; rim wins over tyre for the same mesh.
+        const isRim = config.rimMaterials?.has(cleanMatName) ?? false
+        const isTyre =
+          config.tyreMaterials?.has(cleanMatName) ?? TYRE_MATERIAL_NAMES.has(origMatName)
+        child.material = isRim ? rimMat : isTyre ? tyreMat : rimMat
       } else {
         child.material = neutralMat
       }

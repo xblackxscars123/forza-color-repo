@@ -30,12 +30,23 @@ const postHandler = async function (req: Request) {
     if (!user_id || !username || !image_url) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
+    const uid = String(user_id).slice(0, 100);
+    const uname = String(username).slice(0, 50);
+    const imgUrl = String(image_url).slice(0, 2048);
+    if (!/^https?:\/\//i.test(imgUrl)) {
+      return NextResponse.json({ error: 'Invalid image URL' }, { status: 400 });
+    }
 
     const id = uuidv4();
     await db.execute({
       sql: `INSERT INTO community_posts (id, user_id, username, image_url, caption, car_name, tune_code)
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [id, user_id, username, image_url, caption || null, car_name || null, tune_code || null]
+      args: [
+        id, uid, uname, imgUrl,
+        caption ? String(caption).slice(0, 1000) : null,
+        car_name ? String(car_name).slice(0, 100) : null,
+        tune_code ? String(tune_code).slice(0, 200) : null
+      ]
     });
 
     return NextResponse.json({ success: true, id });

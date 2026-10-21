@@ -44,20 +44,27 @@ const postHandler = async function (req: Request) {
     if (!title || !content || !user_id || !username) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
+    const t = String(title).trim().slice(0, 200);
+    const c = String(content).trim().slice(0, 10000);
+    const cat = String(category ?? 'General').slice(0, 50);
+    const uid = String(user_id).slice(0, 100);
+    const uname = String(username).slice(0, 50);
+    if (!t || !c) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+    let img: string | null = null;
+    if (image_url) {
+      img = String(image_url).slice(0, 2048);
+      if (!/^https?:\/\//i.test(img)) {
+        return NextResponse.json({ error: 'Invalid image URL' }, { status: 400 });
+      }
+    }
 
     const id = uuidv4();
     await db.execute({
       sql: `INSERT INTO forum_topics (id, title, content, category, user_id, username, image_url)
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [
-        id,
-        title,
-        content,
-        category || 'General',
-        user_id,
-        username,
-        image_url || null
-      ]
+      args: [id, t, c, cat, uid, uname, img]
     });
 
     const topic = await db.execute({

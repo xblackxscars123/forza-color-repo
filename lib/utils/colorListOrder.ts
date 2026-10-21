@@ -4,6 +4,14 @@ function getColorId(color: Pick<CarColor, 'make' | 'colorName' | 'year'>): strin
   return `${color.make}-${color.colorName}-${color.year ?? 'unknown'}`
 }
 
+/**
+ * Orders colors for display with the following priority:
+ * 1. Featured colors first (preserves relative order among featured)
+ * 2. Higher trend score descending
+ * 3. Make alphabetically (ascending)
+ * 4. Color name alphabetically (ascending)
+ * 5. Year ascending (nulls last)
+ */
 export function orderColorsForDisplay(
   colors: CarColor[],
   featuredIds: Iterable<string> | Set<string>,
@@ -28,6 +36,15 @@ export function orderColorsForDisplay(
       return bScore - aScore
     }
 
-    return aId.localeCompare(bId)
+    // Tiebreak: make, then colorName, then year (nulls last)
+    if (a.make !== b.make) {
+      return a.make.localeCompare(b.make)
+    }
+    if (a.colorName !== b.colorName) {
+      return a.colorName.localeCompare(b.colorName)
+    }
+    const aYear = a.year ?? Number.MAX_SAFE_INTEGER
+    const bYear = b.year ?? Number.MAX_SAFE_INTEGER
+    return aYear - bYear
   })
 }

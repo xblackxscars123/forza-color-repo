@@ -12,6 +12,7 @@ interface TrendItem {
 }
 
 interface CommunityTrendsProps {
+  limit?: number
   allColors: CarColor[]
   isDarkMode: boolean
   onColorSelect: (_color: CarColor) => void
@@ -21,6 +22,7 @@ const CommunityTrends: React.FC<CommunityTrendsProps> = ({
   allColors,
   isDarkMode,
   onColorSelect,
+  limit = 20,
 }) => {
   const [trends, setTrends] = useState<TrendItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -28,7 +30,7 @@ const CommunityTrends: React.FC<CommunityTrendsProps> = ({
   useEffect(() => {
     const fetchTrends = async () => {
       try {
-        const res = await fetch('/api/analytics/community-trends/')
+        const res = await fetch(`/api/analytics/community-trends/?limit=${limit}`)
         const data = await res.json()
         if (data.trends) {
           setTrends(data.trends)
@@ -86,7 +88,7 @@ const CommunityTrends: React.FC<CommunityTrendsProps> = ({
         className="flex gap-4 overflow-x-scroll pb-4 pt-2 snap-x snap-mandatory scroll-smooth trends-scrollbar"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
-        {trends.map(trend => {
+        {trends.slice(0, limit).map(trend => {
           const color = allColors.find(
             c => `${c.make}-${c.colorName}-${c.year || 'unknown'}` === trend.color_id
           )

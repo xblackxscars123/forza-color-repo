@@ -25,7 +25,7 @@ import { useOfflineStorage } from '@/hooks/useOfflineStorage'
 import { useDeviceDetection } from '@/hooks/useDeviceDetection'
 import { getSecureAssetUrl } from '@/lib/utils/assetProtection'
 import { orderColorsForDisplay } from '@/lib/utils/colorListOrder'
-import { loadCarColorsProgressive, getColorStats } from '@/lib/services/colorDataStreaming'
+import { getColorStats, loadCarColorsLazy } from '@/lib/services/colorDataStreaming'
 
 import ProgressiveLoader from '@/components/system/ProgressiveLoader'
 import GamingErrorBoundary from '@/components/error/GamingErrorBoundary'
@@ -199,11 +199,41 @@ export default function ColorDashboardClient() {
   ])
 
   useEffect(() => {
+    let cancelled = false
+
+    // Persistent color cache tuning. The dataset is static, so a long
+    // freshness window keeps repeat visits instant and offline, while a
+    // background refresh still picks up new colors once a day.
+    const COLOR_FRESH_WINDOW = 24 * 60 * 60 * 1000
+    const COLOR_CACHE_TTL = 30 * 24 * 60 * 60 * 1000
+
+    // Fetch every color from the paginated API. Used only by the
+    // background refresh; the first-visit path below keeps its own
+    // progressive loop so the grid can paint before the full dataset
+    // arrives.
+    const loadAllColorsFromNetwork = async (): Promise<CarColor[]> => {
+      const initialResult = await loadCarColorsLazy(0, 500)
+      const { colors: initialColors, total } = initialResult
+      const allLoadedColors = [...initialColors]
+      const batchSize = 500
+      let loadedCount = initialColors.length
+      while (loadedCount < total) {
+        const result = await loadCarColorsLazy(loadedCount, batchSize)
+        const newColors = result.colors
+        if (newColors.length === 0) break
+        loadedCount += newColors.length
+        allLoadedColors.push(...newColors)
+        await new Promise(resolve => setTimeout(resolve, 0))
+      }
+      return allLoadedColors
+    }
+
     const loadColors = async () => {
       try {
         // Check cache first
         const cachedColors = cache.get<CarColor[]>('color-data')
         if (cachedColors) {
+          if (cancelled) return
           setColors(cachedColors)
           setAllColors(cachedColors)
           setTotalColors(cachedColors.length)
@@ -213,23 +243,93 @@ export default function ColorDashboardClient() {
           return
         }
 
-        // Load the FULL dataset in one go — the grids handle their own
-        // pagination/virtualization, so chunking here only broke search,
-        // counts, and the manufacturer list.
-        setLoadingProgress(15)
-        const { all: allColorsLoaded } = await loadCarColorsProgressive()
+        // Persistent IndexedDB cache (repeat visits). Serves the last
+        // good copy instantly, then refreshes in the background once the
+        // copy is older than the freshness window so new colors arrive
+        // without blocking the UI.
+        let persisted: { colors: CarColor[]; savedAt: number } | null = null
+        try {
+          persisted = await indexedDBManager.getCache('color-data')
+        } catch {
+          persisted = null
+        }
+        if (persisted && Array.isArray(persisted.colors) && persisted.colors.length > 0) {
+          if (cancelled) return
+          setColors(persisted.colors)
+          setAllColors(persisted.colors)
+          setTotalColors(persisted.colors.length)
+          setLoadingProgress(100)
+          setLoading(false)
+          setIsInitialLoad(false)
+          if (Date.now() - persisted.savedAt > COLOR_FRESH_WINDOW) {
+            loadAllColorsFromNetwork()
+              .then(colors => {
+                if (cancelled) return
+                cache.set('color-data', colors, 10 * 60 * 1000)
+                indexedDBManager
+                  .setCache('color-data', { colors, savedAt: Date.now() }, COLOR_CACHE_TTL)
+                  .catch(() => {})
+              })
+              .catch(() => {})
+          }
+          return
+        }
 
-        setAllColors(allColorsLoaded)
-        setColors(allColorsLoaded)
-        setTotalColors(allColorsLoaded.length)
+        // Initial fast load: first 500 colors
+        setLoadingProgress(10)
+        const initialResult = await loadCarColorsLazy(0, 500)
 
-        // Cache the full dataset for fast repeat visits.
-        cache.set('color-data', allColorsLoaded, 10 * 60 * 1000)
+        if (cancelled) return
 
-        setLoadingProgress(100)
+        const { colors: initialColors, total } = initialResult
+        const allLoadedColors = [...initialColors]
+        setColors(initialColors)
+        setAllColors(initialColors)
+        setTotalColors(total)
+        setLoadingProgress(40)
         setLoading(false)
         setIsInitialLoad(false)
+
+        // Load remaining colors in background batches
+        const batchSize = 500
+        let loadedCount = initialColors.length
+
+        while (loadedCount < total && !cancelled) {
+          const result = await loadCarColorsLazy(loadedCount, batchSize)
+          if (cancelled) return
+
+          const newColors = result.colors
+          if (newColors.length === 0) break
+
+          loadedCount += newColors.length
+          allLoadedColors.push(...newColors)
+
+          setColors((prev) => [...prev, ...newColors])
+          setAllColors((prev) => [...prev, ...newColors])
+          setTotalColors(total)
+          setLoadingProgress(Math.min(40 + (loadedCount / total) * 60, 99))
+
+          // Small yield to keep UI responsive
+          await new Promise(resolve => setTimeout(resolve, 0))
+        }
+
+        if (cancelled) return
+
+        // Final update
+        setLoadingProgress(100)
+        cache.set('color-data', allLoadedColors, 10 * 60 * 1000)
+        // Persist to IndexedDB so repeat visits load instantly.
+        try {
+          await indexedDBManager.setCache(
+            'color-data',
+            { colors: allLoadedColors, savedAt: Date.now() },
+            COLOR_CACHE_TTL
+          )
+        } catch {
+          // Storage unavailable or quota exceeded — non-fatal.
+        }
       } catch (err) {
+        if (cancelled) return
         const error = handleError(err)
         setError(error.message)
         setColors([])
@@ -240,7 +340,8 @@ export default function ColorDashboardClient() {
     }
 
     loadColors()
-  }, []) // Run only on mount
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     getColorStats().then(setStats).catch(() => {})
@@ -327,7 +428,7 @@ export default function ColorDashboardClient() {
   useEffect(() => {
     const fetchTrends = async () => {
       try {
-        const res = await fetch('/api/analytics/community-trends/')
+        const res = await fetch('/api/analytics/community-trends/?limit=100')
         const data = await res.json()
         if (data.trends) {
           const trending = new Set<string>()
@@ -446,50 +547,18 @@ export default function ColorDashboardClient() {
   if (isInitialLoad) {
     return (
       <div className="min-h-screen bg-[#0A0E17] flex items-center justify-center relative overflow-hidden text-white">
-        {/* Subtle cyan ambient glow — softened, no harsh green */}
+        {/* Subtle cyan ambient glow */}
         <div className="absolute inset-0 bg-gradient-radial from-cyan-900/15 via-transparent to-transparent" />
 
         <div className="relative z-10 flex flex-col items-center gap-6 text-center px-4">
-          {/* Burning joint + smoke */}
-          <div className="relative flex flex-col items-center" style={{ height: 96 }}>
-            {/* Smoke puffs */}
-            <span
-              className="absolute text-white/60 text-xl select-none animate-smoke"
-              style={{ top: -8, left: '48%', animationDelay: '0s' }}
-              aria-hidden
-            >
-              ○
-            </span>
-            <span
-              className="absolute text-white/40 text-sm select-none animate-smoke-2"
-              style={{ top: -4, left: '44%', animationDelay: '0.7s' }}
-              aria-hidden
-            >
-              ○
-            </span>
-            <span
-              className="absolute text-white/30 text-xs select-none animate-smoke"
-              style={{ top: -2, left: '52%', animationDelay: '1.4s' }}
-              aria-hidden
-            >
-              ○
-            </span>
-
-            {/* The joint */}
-            <svg width="24" height="72" viewBox="0 0 24 72" aria-hidden className="mt-4">
-              <polygon points="12,0 10,8 14,8" fill="#d4c5a9" />
-              <rect x="6" y="8" width="12" height="50" rx="4" fill="#f5f0e8" />
-              <line x1="6" y1="22" x2="18" y2="22" stroke="#e0d8cc" strokeWidth="0.8" />
-              <line x1="6" y1="36" x2="18" y2="36" stroke="#e0d8cc" strokeWidth="0.8" />
-              <line x1="6" y1="50" x2="18" y2="50" stroke="#e0d8cc" strokeWidth="0.8" />
-              <rect x="6" y="58" width="12" height="14" rx="3" fill="#c8a96a" />
-              <circle cx="12" cy="8" r="4" fill="#ff4500" className="animate-ember-glow" />
-              <circle cx="12" cy="8" r="2" fill="#ff8c00" />
-            </svg>
-          </div>
+          {/* Neutral loading spinner */}
+          <div
+            className="h-12 w-12 rounded-full border-4 border-cyan-500/30 border-t-cyan-400 animate-spin"
+            aria-hidden="true"
+          />
 
           <h1 className="text-2xl font-bold tracking-wide text-[#38BDF8]">
-            🌿 Loading Paint Codes…
+            Loading Paint Codes…
           </h1>
 
           <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
@@ -499,19 +568,17 @@ export default function ColorDashboardClient() {
           {/* Loading bar */}
           <div className="w-56 h-2 rounded-full bg-gray-800 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all duration-300"
+              className="h-full bg-gradient-to-r from-cyan-500 to-blue-400 rounded-full transition-all duration-300"
               style={{ width: `${loadingProgress}%` }}
             />
           </div>
 
-          <p className="text-sm text-green-400/70">
+          <p className="text-sm text-slate-400/70">
             {loadingProgress < 30 && 'Sorting paint codes…'}
             {loadingProgress >= 30 && loadingProgress < 60 && 'Loading manufacturers…'}
             {loadingProgress >= 60 && loadingProgress < 90 && 'Filtering colors…'}
             {loadingProgress >= 90 && 'Almost ready…'}
           </p>
-
-          <p className="text-xs text-white/30 mt-1">Rolling something special…</p>
         </div>
       </div>
     )
@@ -592,49 +659,6 @@ export default function ColorDashboardClient() {
                   </p>
                 </div>
 
-                {/* Community Feedback / Bug Report Call to Action */}
-                <div
-                  className={`mb-6 p-4 rounded-xl border transition-all ${isDarkMode ? 'border-red-500/30 bg-red-950/10 hover:border-red-500/50' : 'border-red-400 bg-red-50 hover:border-red-500'}`}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xl">🐛</span>
-                        <span className="font-extrabold text-sm uppercase tracking-wider text-red-500">
-                          Found a Bug or Inaccurate Color?
-                        </span>
-                      </div>
-                      <p className={`text-xs ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                        Help us perfect the database! Report any bugs, request missing
-                        manufacturers, or report inaccurate HSB values on our community thread.
-                      </p>
-                    </div>
-                    <a
-                      href="https://www.reddit.com/r/ForzaHorizon6/comments/1u4j856/comment/ozkgtuy/?screen_view_count=2&ext-referrer=EXTERNAL"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-lg transition-colors shrink-0 shadow-lg shadow-red-950/30"
-                    >
-                      <span>Post Bug / Feedback</span>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                        <polyline points="15 3 21 3 21 9" />
-                        <line x1="10" y1="14" x2="21" y2="3" />
-                      </svg>
-                    </a>
-                  </div>
-                </div>
-
                 {/* Search Controls — primary action */}
                 <OptimizedSearchControls
                   searchQuery={searchQuery}
@@ -659,6 +683,7 @@ export default function ColorDashboardClient() {
                   allColors={allColors}
                   isDarkMode={isDarkMode}
                   onColorSelect={showColorHSB}
+                  limit={100}
                 />
               </ResponsiveLayout>
             </motion.div>
@@ -724,6 +749,49 @@ export default function ColorDashboardClient() {
               transition={{ delay: 0.4, duration: 0.5 }}
             >
               <ResponsiveLayout>
+                {/* Community Feedback / Bug Report Call to Action */}
+                <div
+                  className={`mb-6 p-4 rounded-xl border transition-all ${isDarkMode ? 'border-red-500/30 bg-red-950/10 hover:border-red-500/50' : 'border-red-400 bg-red-50 hover:border-red-500'}`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">💬</span>
+                        <span className="font-extrabold text-sm uppercase tracking-wider text-red-500">
+                          Help Us Improve the Database
+                        </span>
+                      </div>
+                      <p className={`text-xs ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                        Help us perfect the database! Report any bugs, request missing
+                        manufacturers, or report inaccurate HSB values on our community thread.
+                      </p>
+                    </div>
+                    <a
+                      href="https://www.reddit.com/r/ForzaHorizon6/comments/1u4j856/comment/ozkgtuy/?screen_view_count=2&ext-referrer=EXTERNAL"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-lg transition-colors shrink-0 shadow-lg shadow-red-950/30"
+                    >
+                      <span>Share Feedback</span>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+
                 {/* Garage Stats */}
                 <div
                   className={`relative mb-8 rounded-xl overflow-hidden p-6 ${
@@ -1162,3 +1230,6 @@ export default function ColorDashboardClient() {
     </>
   )
 }
+
+
+

@@ -9,7 +9,9 @@ interface TokyoBackgroundProps {
 
 function isTouchDevice(): boolean {
   if (typeof window === 'undefined') return false
-  return 'ontouchstart' in window || navigator.maxTouchPoints > 0
+  // Touchscreen laptops have a fine primary pointer, so pointer:coarse
+  // detects touch-primary devices without misclassifying laptops.
+  return window.matchMedia('(pointer: coarse)').matches
 }
 
 const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecureAssetUrl }) => {
@@ -35,6 +37,8 @@ const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecure
     // Don't run any background logic on devices that can't handle it.
     if (!canAnimate) return
     const mediaFiles = [
+      'assets/videos/tokyo_movie.mp4',
+      'assets/videos/tokyo_aerial_looped.mp4',
       'assets/images/backgrounds/cyberpunk_jdm_highway_1781544037954.png',
       'assets/images/backgrounds/cyberpunk_jdm_garage_1781544024595.png',
       'assets/images/backgrounds/cyberpunk_jdm_street_1781544010932.png',
@@ -46,8 +50,6 @@ const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecure
       'assets/images/backgrounds/tokyo_sunset_skyline_1781543814077.png',
       'assets/images/backgrounds/neon-shibuya-crossing-tokyo-japan-1140x760.jpg',
       'assets/images/backgrounds/tokyo-panorama.jpg',
-      'assets/videos/tokyo_aerial_looped.mp4',
-      'assets/videos/tokyo_movie.mp4',
     ]
 
     const updateBackground = () => {
@@ -85,7 +87,13 @@ const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecure
         video.addEventListener('loadeddata', onReady, { once: true })
         video.addEventListener('canplay', onReady, { once: true })
         video.src = src
+        video.muted = true
         video.load()
+        try {
+          video.play()
+        } catch {
+          // Autoplay blocked by browser policy; muted video may play on interaction.
+        }
       }
     } else {
       setIsVideo(false)
@@ -107,6 +115,10 @@ const TokyoBackground: React.FC<TokyoBackgroundProps> = ({ isDarkMode, getSecure
       <video
         ref={videoRef}
         src={mediaSrc}
+        autoPlay
+        muted
+        loop
+        playsInline
         className={'absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ' + (mediaLoaded ? 'opacity-100' : 'opacity-0')}
         style={{
           opacity: mediaLoaded ? (isDarkMode ? 0.4 : 0.6) : 0,

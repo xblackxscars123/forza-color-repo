@@ -164,51 +164,10 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Plus+Jakarta+Sans:wght@200..800&display=swap" />
-        <link rel="preconnect" href="https://vercel.live" />
-
-        {/* Preconnect for Vercel deployment */}
-        <link rel="preconnect" href="https://forza-color-repo.vercel.app" />
-        <link rel="dns-prefetch" href="https://forza-color-repo.vercel.app" />
 
         {/* Preconnect for analytics & speed insights */}
         <link rel="preconnect" href="https://vitals.vercel-insights.com" />
         <link rel="dns-prefetch" href="https://vitals.vercel-insights.com" />
-
-        {/* Preconnect for Vercel Blob storage */}
-        <link rel="preconnect" href="https://blob.vercel-storage.com" />
-        <link rel="dns-prefetch" href="https://blob.vercel-storage.com" />
-
-        {/* Preconnect for Sentry */}
-        <link rel="preconnect" href="https://o4507529507438592.ingest.us.sentry.io" />
-        <link rel="dns-prefetch" href="https://o4507529507438592.ingest.us.sentry.io" />
-
-        {/* Preconnect for Google APIs */}
-        <link rel="preconnect" href="https://www.googleapis.com" />
-        <link rel="dns-prefetch" href="https://www.googleapis.com" />
-
-        {/* Preconnect for Google Auth */}
-        <link rel="preconnect" href="https://accounts.google.com" />
-        <link rel="dns-prefetch" href="https://accounts.google.com" />
-
-        {/* Preconnect for AI SDK */}
-        <link rel="preconnect" href="https://api.openai.com" />
-        <link rel="dns-prefetch" href="https://api.openai.com" />
-
-        {/* Preconnect for Google Generative AI */}
-        <link rel="preconnect" href="https://generativelanguage.googleapis.com" />
-        <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com" />
-
-        {/* Preconnect for Turso/libSQL */}
-        <link rel="preconnect" href="https://forza-color-repo.turso.io" />
-        <link rel="dns-prefetch" href="https://forza-color-repo.turso.io" />
-
-        {/* Preconnect for Vercel OG */}
-        <link rel="preconnect" href="https://og-image.vercel.app" />
-        <link rel="dns-prefetch" href="https://og-image.vercel.app" />
-
-        {/* Preconnect for NextAuth */}
-        <link rel="preconnect" href="https://authjs.dev" />
-        <link rel="dns-prefetch" href="https://authjs.dev" />
 
         <script
           type="application/ld+json"

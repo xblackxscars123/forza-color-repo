@@ -125,17 +125,36 @@ export async function loadCarColorsStreaming(
   chunkSize = 5000,
   onChunk?: (colors: CarColor[]) => void
 ): Promise<CarColor[]> {
+  // Prefer the minified payload when available to reduce download size.
+  const tryUrls = ['/carColors.min.json', '/carColors.json']
+
   if (typeof window === 'undefined') {
     // Server-side: fall back to original fetch-all approach
-    const response = await fetch('/carColors.json')
-    if (!response.ok) throw new Error('Failed to load carColors.json')
-    const data = await response.json()
-    const all = Array.isArray(data) ? parseChunk(data) : []
-    return dedupeColors(all)
+    for (const url of tryUrls) {
+      try {
+        const response = await fetch(url)
+        if (!response.ok) continue
+        const data = await response.json()
+        const all = Array.isArray(data) ? parseChunk(data) : []
+        return dedupeColors(all)
+      } catch {
+        // Try next URL
+      }
+    }
+    throw new Error('Failed to load car color data from available sources')
   }
 
-  const response = await fetch('/carColors.json')
-  if (!response.ok) throw new Error('Failed to load carColors.json')
+  let response: Response | null = null
+  for (const url of tryUrls) {
+    try {
+      response = await fetch(url)
+      if (response.ok) break
+      response = null
+    } catch {
+      // Try next URL
+    }
+  }
+  if (!response) throw new Error('Failed to load car color data from available sources')
 
   const reader = response.body?.getReader()
   if (!reader) {

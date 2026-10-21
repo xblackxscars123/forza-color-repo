@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useLayoutEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { X, ChevronRight, Palette, Settings, Activity, BookOpen } from 'lucide-react'
 
 type Step = {
@@ -44,24 +44,25 @@ const STEPS: Step[] = [
 ]
 
 function getInitialVisibility() {
-  if (typeof window === 'undefined') return false
-  const seen = localStorage.getItem('forza-tutorial-seen')
-  return !seen
+  // The tour now opens on first user interaction (see the useEffect below),
+  // so it is never shown during the initial page load.
+  return false
 }
 
 export default function TutorialPopup() {
   const [step, setStep] = useState(0)
   const [isVisible, setIsVisible] = useState(getInitialVisibility)
 
-  useLayoutEffect(() => {
-    if (isVisible) {
-      document.body.style.overflow = 'hidden'
-      window.scrollTo(0, 0)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (localStorage.getItem('forza-tutorial-seen')) return
+    const open = () => {
+      setIsVisible(true)
+      document.removeEventListener('input', open, true)
     }
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [isVisible])
+    document.addEventListener('input', open, true)
+    return () => document.removeEventListener('input', open, true)
+  }, [])
 
   const handleNext = () => {
     if (step < STEPS.length - 1) {
@@ -74,13 +75,11 @@ export default function TutorialPopup() {
   const handleComplete = () => {
     localStorage.setItem('forza-tutorial-seen', 'true')
     setIsVisible(false)
-    document.body.style.overflow = ''
   }
 
   const handleSkip = () => {
     localStorage.setItem('forza-tutorial-seen', 'true')
     setIsVisible(false)
-    document.body.style.overflow = ''
   }
 
   if (!isVisible) return null

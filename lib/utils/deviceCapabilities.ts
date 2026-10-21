@@ -58,5 +58,9 @@ export function supportsAnimatedBackgrounds(): boolean {
   const androidVersion = getAndroidVersion()
   if (androidVersion !== null && androidVersion >= 12) return true
 
+  // 4. High-end phones — touch primary, small screen, high pixel density
+  // (incl. high-end iPhones that are excluded by the tablet/desktop rules)
+  if (isTouch && width >= 390 && window.devicePixelRatio >= 2) return true
+
   return false
 }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { withRateLimit } from '@/lib/utils/rateLimit'
 import { getAiRateLimiter, type AiRateLimiterPermit } from '@/lib/utils/aiRateLimiter'
 import { generateFallbackResponse, type AiTuningFallbackInput } from '@/lib/utils/aiTuningFallback'
+import { parseTuneFromText } from '@/lib/tuneforge/tuneSchema'
 
 const SYSTEM_PROMPT = `You are an expert Forza Horizon 6 tuning engineer. You give specific, numeric tune setups based on the car and the player's goal. You know every tuning parameter in FH6 inside out.
 
@@ -281,7 +282,8 @@ async function aiTuneHandler(req: Request) {
 
   let body: {
     userGoal: string
-    carInfo: string
+    carInfo?: string
+    carId?: string
     drivetrain?: string
     weight?: number
     power?: number
@@ -297,7 +299,23 @@ async function aiTuneHandler(req: Request) {
     return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
   }
 
-  const { userGoal, carInfo, drivetrain, weight, power, piClass, piValue, currentTune, compound } = body
+  const { userGoal, power, currentTune, compound } = body
+  let { carInfo, drivetrain, weight, piClass, piValue } = body
+  if (body.carId && !carInfo) {
+    try {
+      const fs = require('fs')
+      const path = require('path')
+      const data = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'tuneforge-cars.json'), 'utf8'))
+      const c = data.cars.find((x: any) => `${x.make}::${x.model}::${x.year}` === body.carId)
+      if (c) {
+        carInfo = `${c.year} ${c.make} ${c.model} | PI ${c.pi} (${c.cls}) | weight ${c.weight}kg | drive ${c.drive}`
+        drivetrain = drivetrain || c.drive
+        weight = weight || c.weight
+        piClass = (piClass || c.cls) as any
+        piValue = piValue || c.pi
+      }
+    } catch {}
+  }
 
   if (!userGoal?.trim() || !carInfo?.trim()) {
     return NextResponse.json({ error: 'Missing required fields: userGoal and carInfo' }, { status: 400 })
@@ -441,7 +459,8 @@ async function aiTuneHandler(req: Request) {
         const result = await callGemini(apiKey, model, geminiBody, AbortSignal.timeout(30_000))
 
         if (result.ok && result.text) {
-          return NextResponse.json({ response: result.text, model, source: 'ai' })
+          const tune = parseTuneFromText(result.text)
+          return NextResponse.json({ response: result.text, model, source: 'ai', tune })
         }
 
         lastErrorStatus = result.status

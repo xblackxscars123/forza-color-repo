@@ -8,8 +8,8 @@ const SPRAY_COLORS = [
   '#4ade80', '#10b981',
 ]
 
-const SPRAY_DURATION_MS = 3200
-const REVEAL_DURATION_MS = 600
+const SPRAY_DURATION_MS = 800
+const REVEAL_DURATION_MS = 300
 
 export default function SprayPaintLoader() {
   const [isVisible, setIsVisible] = useState(false)

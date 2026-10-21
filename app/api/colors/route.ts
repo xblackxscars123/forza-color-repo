@@ -95,23 +95,27 @@ function parseColors(data: unknown[]): CarColor[] {
   return dedupeColors(colors)
 }
 
+// Module-level cache: parse the color dataset once per server process instead
+// of reading + parsing the entire JSON file on every paginated request.
+let cachedColors: CarColor[] | null = null
+
+function getColors(): CarColor[] {
+  if (cachedColors) return cachedColors
+  if (!existsSync(CAR_COLORS_PATH)) return []
+  const raw = readFileSync(CAR_COLORS_PATH, 'utf8')
+  const data = JSON.parse(raw)
+  if (!Array.isArray(data)) return []
+  cachedColors = parseColors(data)
+  return cachedColors
+}
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const offset = Math.max(0, parseInt(searchParams.get('offset') || '0', 10) || 0)
     const limit = Math.min(500, Math.max(1, parseInt(searchParams.get('limit') || '50', 10) || 50))
 
-    if (!existsSync(CAR_COLORS_PATH)) {
-      return NextResponse.json({ colors: [], total: 0, offset, limit })
-    }
-
-    const raw = readFileSync(CAR_COLORS_PATH, 'utf8')
-    const data = JSON.parse(raw)
-    if (!Array.isArray(data)) {
-      return NextResponse.json({ colors: [], total: 0, offset, limit })
-    }
-
-    const allColors = parseColors(data)
+    const allColors = getColors()
     const total = allColors.length
     const colors = allColors.slice(offset, offset + limit)
 

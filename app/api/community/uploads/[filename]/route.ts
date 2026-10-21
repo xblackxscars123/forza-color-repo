@@ -32,12 +32,12 @@ export async function GET(
       '.png': 'image/png',
       '.gif': 'image/gif',
       '.webp': 'image/webp',
-      '.avif': 'image/avif',
-      '.bmp': 'image/bmp',
-      '.svg': 'image/svg+xml',
     };
 
-    const contentType = contentTypeMap[ext] || 'application/octet-stream';
+    const contentType = contentTypeMap[ext];
+    if (!contentType) {
+      return NextResponse.json({ error: 'Unsupported file type' }, { status: 404 });
+    }
 
     return new NextResponse(buffer, {
       status: 200,
