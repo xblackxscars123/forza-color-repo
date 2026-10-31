@@ -83,7 +83,7 @@ export async function POST(req: Request) {
     const google = createGoogleGenerativeAI({ apiKey: key })
 
     const result = await streamText({
-      model: google('gemini-1.5-flash'),
+      model: google('gemini-2.0-flash'),
       system: `You are TuneBot, a world-class, professional car tuning expert for the Forza Horizon and Forza Motorsport games.
 Your goal is to help players optimize their car setups, choose the best paint colors, understand telemetry, and navigate the competitive meta.
 
