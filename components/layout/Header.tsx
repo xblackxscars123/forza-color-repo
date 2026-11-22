@@ -4,9 +4,13 @@ import React, { useState, useEffect, useRef } from 'react'
 import { HeaderProps } from '@/types'
 import { ErrorBoundary } from '@/lib/utils/errorBoundary'
 import Button from '@/components/ui/Button'
+import SettingsPanel from '@/components/settings/SettingsPanel'
+import { useSettings } from '@/hooks/useSettings'
 
 const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
+  const { settings, initialized } = useSettings()
   const [moreOpen, setMoreOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const moreRef = useRef<HTMLDivElement>(null)
 
   // Close "More" menu when clicking outside
@@ -33,6 +37,16 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
           style={{ minHeight: '40px', minWidth: '40px' }}
         >
           <span className="text-lg sm:text-xl">{isDarkMode ? '☀️' : '🌙'}</span>
+        </Button>
+        <Button
+          onClick={() => setSettingsOpen(true)}
+          variant="ghost"
+          size="md"
+          className="fixed top-3 right-3 z-50 rounded-full shadow-lg border-2"
+          aria-label="Appearance settings"
+          style={{ minHeight: '40px', minWidth: '40px' }}
+        >
+          <span className="text-lg sm:text-xl">⚙️</span>
         </Button>
         <h1 className="text-2xl sm:text-4xl md:text-6xl font-bold tracking-tight animate-fade-in-up px-4 py-2 sm:py-4 rounded-lg inline-block bamboo-surface-dark font-heading relative">
           <span className="iridescent-text">Forza Color Repo</span>
@@ -182,6 +196,10 @@ const Header: React.FC<HeaderProps> = ({ isDarkMode, onToggleTheme }) => {
             )}
           </div>
         </div>
+
+        {initialized && (
+          <SettingsPanel isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} isDarkMode={isDarkMode} />
+        )}
       </header>
     </ErrorBoundary>
   )

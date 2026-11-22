@@ -336,7 +336,43 @@ body {
     transition-duration: 0.01ms !important;
   }
 
-  /* High contrast mode support */
+  /* ============================================================
+   USER SETTINGS — dynamic overrides applied by useSettings hook
+   ============================================================ */
+:root {
+  --user-accent: #38bdf8;
+}
+
+/* Layout density spacing variables */
+.layout-compact {
+  --layout-gap: 0.5rem;
+  --layout-padding: 1rem;
+  --layout-radius: 0.5rem;
+}
+.layout-comfortable {
+  --layout-gap: 1rem;
+  --layout-padding: 1.5rem;
+  --layout-radius: 0.75rem;
+}
+.layout-spacious {
+  --layout-gap: 1.5rem;
+  --layout-padding: 2rem;
+  --layout-radius: 1rem;
+}
+
+/* Font size overrides */
+.font-sm { font-size: 0.875rem; }
+.font-md { font-size: 1rem; }
+.font-lg { font-size: 1.125rem; }
+
+/* Reduce motion */
+.reduce-motion,
+.reduce-motion * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
   @media (prefers-contrast: high) {
     .color-card {
       border-width: 2px;
@@ -895,6 +931,7 @@ body {
 }
 
 /* Custom High Contrast theme when user manually toggles it or via media query */
+/* High contrast mode support */
 .high-contrast {
   --bamboo-ink: #000000 !important;
   --bamboo-ink-secondary: #000000 !important;

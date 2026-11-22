@@ -39,8 +39,6 @@ const SUGGESTED_TAGS = [
 ]
 const PAGE_SIZE = 6
 
-import type { ForumTopic } from '@/types'
-
 export default function CommunityPage() {
   return <CommunityPageInner />
 }
