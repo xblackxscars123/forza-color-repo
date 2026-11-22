@@ -39,14 +39,10 @@ const SUGGESTED_TAGS = [
 ]
 const PAGE_SIZE = 6
 
-import ClientOnly from '@/components/system/ClientOnly'
+import type { ForumTopic } from '@/types'
 
 export default function CommunityPage() {
-  return (
-    <ClientOnly>
-      <CommunityPageInner />
-    </ClientOnly>
-  )
+  return <CommunityPageInner />
 }
 
 function CommunityPageInner() {
