@@ -1,4 +1,4 @@
-[
+﻿[
   {
     "make": "3M",
     "colorName": "--",
@@ -4560,23 +4560,6 @@
   },
   {
     "make": "Abarth",
-    "colorName": "Abarth Frost Graphite Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.39,
-      "b": null
-    },
-    "color2": {
-      "h": 0.59,
-      "s": 0.26,
-      "b": 0.65
-    }
-  },
-  {
-    "make": "Abarth",
     "colorName": "Abarth Frost Grey Red",
     "colorType": "Two-Tone Semigloss",
     "model": "",
@@ -8356,7 +8339,7 @@
     "color1": {
       "h": 0,
       "s": 0,
-      "b": 0
+      "b": 0.01
     },
     "color2": {
       "h": 0,
@@ -8528,7 +8511,7 @@
     "color1": {
       "h": 0,
       "s": 0,
-      "b": 0
+      "b": 0.01
     },
     "color2": {
       "h": 0,
@@ -11328,23 +11311,6 @@
       "b": 0.28
     },
     "original_hex": "#3d4847"
-  },
-  {
-    "make": "Alfa Romeo",
-    "colorName": "Alfa Romeo Frost Arctic Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.38,
-      "b": null
-    },
-    "color2": {
-      "h": 0.59,
-      "s": 0.27,
-      "b": 0.64
-    }
   },
   {
     "make": "Alfa Romeo",
@@ -14369,8 +14335,8 @@
     "year": null,
     "color1": {
       "h": 0.13,
-      "s": 1.005,
-      "b": 1.005
+      "s": 1,
+      "b": 1
     },
     "color2": {
       "h": 0.12,
@@ -15533,7 +15499,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.225
     },
     "color2": {
@@ -21667,17 +21633,6 @@
     }
   },
   {
-    "id": 137,
-    "make": "Alpha",
-    "model": "Ace",
-    "year": 2024,
-    "colorName": "Ace Blue",
-    "type": "Body",
-    "rgb": "rgb(28,199,41)",
-    "hex": "#b45746",
-    "hsb": "hsb(77,59,56)"
-  },
-  {
     "make": "Alpina",
     "colorName": "ALPINA Blau (X1G)",
     "colorType": "Metallic",
@@ -25430,23 +25385,6 @@
   },
   {
     "make": "Aston Martin",
-    "colorName": "Aston Martin Frost Grey Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.39,
-      "b": null
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.26,
-      "b": 0.64
-    }
-  },
-  {
-    "make": "Aston Martin",
     "colorName": "Aston Martin Frost Orange Red",
     "colorType": "Two-Tone Semigloss",
     "model": "",
@@ -26942,17 +26880,6 @@
       "s": 0.29,
       "b": 0.645
     }
-  },
-  {
-    "id": 155,
-    "make": "Aston Martin",
-    "model": "DBX707",
-    "year": 2023,
-    "colorName": "DBX707 Black",
-    "type": "Body",
-    "rgb": "rgb(41,123,252)",
-    "hex": "#cd25db",
-    "hsb": "hsb(299,55,97)"
   },
   {
     "make": "Aston Martin",
@@ -36535,17 +36462,6 @@
     }
   },
   {
-    "id": 23,
-    "make": "Audi",
-    "model": "",
-    "year": 2024,
-    "colorName": "Floret Silver",
-    "type": "Metallic",
-    "rgb": "rgb(145,213,188)",
-    "hex": "#3c6631",
-    "hsb": "hsb(134,92,82)"
-  },
-  {
     "make": "Audi",
     "colorName": "Florett Silver",
     "colorType": "Metal Flake",
@@ -36732,17 +36648,6 @@
       "s": 0.695,
       "b": 0.31
     }
-  },
-  {
-    "id": 24,
-    "make": "Audi",
-    "model": "",
-    "year": 2024,
-    "colorName": "Gotland Green",
-    "type": "Body",
-    "rgb": "rgb(227,94,140)",
-    "hex": "#be4b06",
-    "hsb": "hsb(4,79,53)"
   },
   {
     "make": "Audi",
@@ -38424,17 +38329,6 @@
       "s": 0.13,
       "b": 0.45
     }
-  },
-  {
-    "id": 25,
-    "make": "Audi",
-    "model": "",
-    "year": 2024,
-    "colorName": "Orbit Grey",
-    "type": "Metallic",
-    "rgb": "rgb(138,106,100)",
-    "hex": "#d99ef0",
-    "hsb": "hsb(165,94,91)"
   },
   {
     "make": "Audi",
@@ -44758,23 +44652,6 @@
   },
   {
     "make": "BMW",
-    "colorName": "BMW Frost Black Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.56,
-      "s": 0.39,
-      "b": null
-    },
-    "color2": {
-      "h": 0.58,
-      "s": 0.26,
-      "b": 0.63
-    }
-  },
-  {
-    "make": "BMW",
     "colorName": "BMW Frost Blue",
     "colorType": "Two-Tone Semigloss",
     "model": "",
@@ -48139,7 +48016,7 @@
     "year": null,
     "color1": {
       "h": 0.52,
-      "s": 1.005,
+      "s": 1,
       "b": 0.14
     },
     "color2": {
@@ -55177,28 +55054,6 @@
     }
   },
   {
-    "id": 57,
-    "make": "BMW",
-    "model": "iX3",
-    "year": 2020,
-    "colorName": "iX3 Arctic Grey",
-    "type": "Body",
-    "rgb": "rgb(200,33,71)",
-    "hex": "#acc2cf",
-    "hsb": "hsb(152,52,31)"
-  },
-  {
-    "id": 97,
-    "make": "BYD",
-    "model": "Atto 3",
-    "year": 2022,
-    "colorName": "Atto 3 Blue",
-    "type": "Body",
-    "rgb": "rgb(187,169,205)",
-    "hex": "#62c6c7",
-    "hsb": "hsb(222,56,100)"
-  },
-  {
     "make": "Bedford",
     "colorName": "Adria Blue Metallic",
     "colorType": "Metal Flake",
@@ -55639,17 +55494,6 @@
       "b": 0.19
     },
     "original_hex": "#0d3024"
-  },
-  {
-    "id": 161,
-    "make": "Bentley",
-    "model": "Batur",
-    "year": 2022,
-    "colorName": "Batur Dark",
-    "type": "Body",
-    "rgb": "rgb(87,233,15)",
-    "hex": "#eec6ee",
-    "hsb": "hsb(162,84,90)"
   },
   {
     "make": "Bentley",
@@ -67131,17 +66975,6 @@
     "comment": ""
   },
   {
-    "id": 94,
-    "make": "Buick",
-    "model": "Enclave",
-    "year": 2020,
-    "colorName": "Enclave Black",
-    "type": "Body",
-    "rgb": "rgb(26,174,249)",
-    "hex": "#99cd23",
-    "hsb": "hsb(217,44,65)"
-  },
-  {
     "make": "Buick",
     "colorName": "Fathom Blue Metallic",
     "colorType": "Metal Flake",
@@ -70038,23 +69871,6 @@
   },
   {
     "make": "Cadillac",
-    "colorName": "Cadillac Frost Orange Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.37,
-      "b": null
-    },
-    "color2": {
-      "h": 0.59,
-      "s": 0.25,
-      "b": 0.65
-    }
-  },
-  {
-    "make": "Cadillac",
     "colorName": "Cadillac Galactic Gray",
     "colorType": "Normal",
     "model": "WA613G / G48",
@@ -71779,17 +71595,6 @@
     "comment": ""
   },
   {
-    "id": 44,
-    "make": "Cadillac",
-    "model": "Celestiq",
-    "year": 2024,
-    "colorName": "Celestiq Midnight Turquoise",
-    "type": "Body",
-    "rgb": "rgb(24,207,1)",
-    "hex": "#0eec61",
-    "hsb": "hsb(254,74,76)"
-  },
-  {
     "make": "Cadillac",
     "colorName": "Cerise Firemist",
     "colorType": "Metal Flake",
@@ -73166,17 +72971,6 @@
       "s": 0.75,
       "b": 0.65
     }
-  },
-  {
-    "id": 43,
-    "make": "Cadillac",
-    "model": "Lyriq",
-    "year": 2023,
-    "colorName": "Lyriq Stellar Black",
-    "type": "Body",
-    "rgb": "rgb(82,25,113)",
-    "hex": "#3f2d39",
-    "hsb": "hsb(339,52,38)"
   },
   {
     "make": "Cadillac",
@@ -76585,7 +76379,7 @@
     "year": null,
     "color1": {
       "h": 0.47,
-      "s": 1.005,
+      "s": 1,
       "b": 0.27
     },
     "color2": {
@@ -79613,27 +79407,6 @@
   },
   {
     "make": "Chevrolet",
-    "model": "Camaro",
-    "year": 1992,
-    "colorName": "Chevrolet Bright Red (92-1860)",
-    "colorType": "Normal",
-    "color1": [
-      "0.00 L",
-      "1.00 L",
-      "0.80 L"
-    ],
-    "color2": [
-      "0.00 L",
-      "1.00 L",
-      "0.85 L"
-    ],
-    "comment": "Eastwood OEM Select; 1992 Camaro Bright Red",
-    "r1": "#CC0000",
-    "r2": null,
-    "cat": "Red"
-  },
-  {
-    "make": "Chevrolet",
     "colorName": "Chevrolet Bright Teal",
     "colorType": "Normal",
     "model": "WA9794",
@@ -81253,27 +81026,6 @@
   },
   {
     "make": "Chevrolet",
-    "model": "Camaro",
-    "year": 1970,
-    "colorName": "Chevrolet Firemist Gold (70-719G)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.12 L",
-      "0.74 L",
-      "0.68 L"
-    ],
-    "color2": [
-      "0.12 L",
-      "0.84 L",
-      "0.93 L"
-    ],
-    "comment": "Eastwood OEM Select; 1970 Camaro Firemist Gold",
-    "r1": "#D4AF37",
-    "r2": "#D4AF37",
-    "cat": "Yellow"
-  },
-  {
-    "make": "Chevrolet",
     "colorName": "Chevrolet Flame Red",
     "colorType": "Normal",
     "model": "GQV",
@@ -81879,48 +81631,6 @@
       "b": 0.3
     },
     "original_hex": "#4C423A"
-  },
-  {
-    "make": "Chevrolet",
-    "model": "Camaro",
-    "year": 1969,
-    "colorName": "Chevrolet Hugger Orange (69-675F)",
-    "colorType": "Normal",
-    "color1": [
-      "0.06 L",
-      "1.00 L",
-      "1.00 L"
-    ],
-    "color2": [
-      "0.06 L",
-      "1.00 L",
-      "1.00 L"
-    ],
-    "comment": "Eastwood OEM Select; 1969 Camaro Hugger Orange",
-    "r1": "#FF6600",
-    "r2": null,
-    "cat": "Orange"
-  },
-  {
-    "make": "Chevrolet",
-    "model": "Camaro",
-    "year": 1999,
-    "colorName": "Chevrolet Hugger Orange (99-523F)",
-    "colorType": "Normal",
-    "color1": [
-      "0.06 L",
-      "1.00 L",
-      "1.00 L"
-    ],
-    "color2": [
-      "0.06 L",
-      "1.00 L",
-      "1.00 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 5504; GM Fisher WA523F; 1999-2000 Camaro/Firebird",
-    "r1": "#FF6600",
-    "r2": null,
-    "cat": "Orange"
   },
   {
     "make": "Chevrolet",
@@ -83453,27 +83163,6 @@
   },
   {
     "make": "Chevrolet",
-    "model": "Camaro",
-    "year": 1971,
-    "colorName": "Chevrolet Mulsanne Blue Metallic (WA4069)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.61 L",
-      "0.66 L",
-      "0.39 L"
-    ],
-    "color2": [
-      "0.61 L",
-      "0.76 L",
-      "0.64 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 2213; GM Fisher WA4069; 1970-1999 GM vehicles",
-    "r1": "#2E4A8A",
-    "r2": "#2E4A8A",
-    "cat": "Blue"
-  },
-  {
-    "make": "Chevrolet",
     "colorName": "Chevrolet Mystic Blue",
     "colorType": "Normal",
     "model": "GNZ / WA297F",
@@ -84104,27 +83793,6 @@
   },
   {
     "make": "Chevrolet",
-    "model": "Camaro",
-    "year": 2012,
-    "colorName": "Chevrolet Rally Yellow",
-    "colorType": "Normal",
-    "color1": [
-      "0.14 L",
-      "1.00 L",
-      "1.00 L"
-    ],
-    "color2": [
-      "0.14 L",
-      "1.00 L",
-      "1.00 L"
-    ],
-    "comment": "Eastwood OEM Select; 2012 Camaro Rally Yellow",
-    "r1": "#FFDD00",
-    "r2": null,
-    "cat": "Yellow"
-  },
-  {
-    "make": "Chevrolet",
     "colorName": "Chevrolet Rapid Blue Caliper",
     "colorType": "Brake Caliper",
     "model": "",
@@ -84139,27 +83807,6 @@
       "s": 1,
       "b": 0.805
     }
-  },
-  {
-    "make": "Chevrolet",
-    "model": "Camaro",
-    "year": 1967,
-    "colorName": "Chevrolet Red (67-167F)",
-    "colorType": "Normal",
-    "color1": [
-      "0.00 L",
-      "1.00 L",
-      "0.80 L"
-    ],
-    "color2": [
-      "0.00 L",
-      "1.00 L",
-      "0.85 L"
-    ],
-    "comment": "Eastwood OEM Select; 1967 Camaro Red",
-    "r1": "#CC0000",
-    "r2": null,
-    "cat": "Red"
   },
   {
     "make": "Chevrolet",
@@ -84718,48 +84365,6 @@
   },
   {
     "make": "Chevrolet",
-    "model": "Camaro",
-    "year": 2019,
-    "colorName": "Chevrolet Shock (WA628D/GKO)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.20 L",
-      "1.00 L",
-      "0.85 L"
-    ],
-    "color2": [
-      "0.20 L",
-      "1.00 L",
-      "1.00 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 949288; GM Fisher WA628D; 2019-2021 Camaro/Bolt/Sonic",
-    "r1": "#CCFF00",
-    "r2": "#CCFF00",
-    "cat": "Yellow"
-  },
-  {
-    "make": "Chevrolet",
-    "model": "Camaro",
-    "year": 1982,
-    "colorName": "Chevrolet Silver (82-221G)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.00 L",
-      "0.00 L",
-      "0.60 L"
-    ],
-    "color2": [
-      "0.00 L",
-      "0.10 L",
-      "0.85 L"
-    ],
-    "comment": "Eastwood OEM Select; 1982 Camaro Silver",
-    "r1": "#C0C0C0",
-    "r2": "#C0C0C0",
-    "cat": "Red"
-  },
-  {
-    "make": "Chevrolet",
     "colorName": "Chevrolet Silver Mist",
     "colorType": "Normal",
     "model": "WA301D",
@@ -84883,27 +84488,6 @@
       "b": 0.615
     },
     "original_hex": "#95989D"
-  },
-  {
-    "make": "Chevrolet",
-    "model": "Impala",
-    "year": 1965,
-    "colorName": "Chevrolet Silvermist Metallic (17-331D)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.00 L",
-      "0.00 L",
-      "0.47 L"
-    ],
-    "color2": [
-      "0.00 L",
-      "0.10 L",
-      "0.72 L"
-    ],
-    "comment": "Eastwood OEM Select; GM Fisher 17-331D; Impala",
-    "r1": "#A0A0A0",
-    "r2": "#A0A0A0",
-    "cat": "Red"
   },
   {
     "make": "Chevrolet",
@@ -85339,27 +84923,6 @@
   },
   {
     "make": "Chevrolet",
-    "model": "",
-    "year": null,
-    "colorName": "Chevrolet Summit White (GAZ/WA8624)",
-    "colorType": "Normal",
-    "color1": [
-      "0.00 L",
-      "0.00 L",
-      "0.96 L"
-    ],
-    "color2": [
-      "0.00 L",
-      "0.00 L",
-      "1.00 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 6260; GM Fisher WA8624; 1984-2027 GM vehicles",
-    "r1": "#F5F5F5",
-    "r2": null,
-    "cat": "Red"
-  },
-  {
-    "make": "Chevrolet",
     "colorName": "Chevrolet Sunlit Bronze",
     "colorType": "Normal",
     "model": "G10 / GI0 / WA614D",
@@ -85662,27 +85225,6 @@
       "b": 0.775
     },
     "original_hex": "#4692C6"
-  },
-  {
-    "make": "Chevrolet",
-    "model": "Corvette",
-    "year": 2006,
-    "colorName": "Chevrolet Velocity Yellow (45-300N)",
-    "colorType": "Normal",
-    "color1": [
-      "0.13 L",
-      "1.00 L",
-      "1.00 L"
-    ],
-    "color2": [
-      "0.13 L",
-      "1.00 L",
-      "1.00 L"
-    ],
-    "comment": "Eastwood OEM Select; GM Fisher 45-300N; 2006+ Corvette",
-    "r1": "#FFCC00",
-    "r2": null,
-    "cat": "Yellow"
   },
   {
     "make": "Chevrolet",
@@ -89631,17 +89173,6 @@
     }
   },
   {
-    "id": 15,
-    "make": "Chevrolet",
-    "model": "",
-    "year": 2024,
-    "colorName": "Riptide Blue",
-    "type": "Body",
-    "rgb": "rgb(109,101,56)",
-    "hex": "#e6471b",
-    "hsb": "hsb(350,41,53)"
-  },
-  {
     "make": "Chevrolet",
     "colorName": "Riverside Blue Metallic",
     "colorType": "Metal Flake",
@@ -90280,17 +89811,6 @@
       "s": 0.19,
       "b": 0.68
     }
-  },
-  {
-    "id": 41,
-    "make": "Chevrolet",
-    "model": "Silverado EV",
-    "year": 2024,
-    "colorName": "Silverado EV Black",
-    "type": "Body",
-    "rgb": "rgb(247,119,227)",
-    "hex": "#d77865",
-    "hsb": "hsb(66,84,59)"
   },
   {
     "make": "Chevrolet",
@@ -94838,7 +94358,7 @@
     "color1": {
       "h": 0,
       "s": 0,
-      "b": 0
+      "b": 0.01
     },
     "color2": {
       "h": 0,
@@ -94855,7 +94375,7 @@
     "color1": {
       "h": 0,
       "s": 0,
-      "b": 0
+      "b": 0.01
     },
     "color2": {
       "h": 0,
@@ -94977,7 +94497,7 @@
     "color1": {
       "h": 0.04,
       "s": 0.92,
-      "b": 1.005
+      "b": 1
     },
     "color2": {
       "h": 0.04,
@@ -95527,7 +95047,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.26
     },
     "color2": {
@@ -97135,17 +96655,6 @@
       "s": 0.36,
       "b": 0.27
     }
-  },
-  {
-    "id": 221,
-    "make": "Citroen",
-    "model": "C5 X",
-    "year": 2022,
-    "colorName": "C5 X Grey",
-    "type": "Body",
-    "rgb": "rgb(242,48,117)",
-    "hex": "#413ac9",
-    "hsb": "hsb(55,96,98)"
   },
   {
     "make": "Citroen",
@@ -99266,23 +98775,6 @@
       "h": 0.1,
       "s": 0.27,
       "b": 0.34
-    }
-  },
-  {
-    "make": "Citroen",
-    "colorName": "Citroen Frost Graphite Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.56,
-      "s": 0.37,
-      "b": null
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.26,
-      "b": 0.65
     }
   },
   {
@@ -105462,7 +104954,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.16
     },
     "color2": {
@@ -106040,7 +105532,7 @@
     "year": null,
     "color1": {
       "h": 0.56,
-      "s": 1.005,
+      "s": 1,
       "b": 0.25
     },
     "color2": {
@@ -106091,7 +105583,7 @@
     "year": null,
     "color1": {
       "h": 0.55,
-      "s": 1.005,
+      "s": 1,
       "b": 0.25
     },
     "color2": {
@@ -106108,7 +105600,7 @@
     "year": null,
     "color1": {
       "h": 0.59,
-      "s": 1.005,
+      "s": 1,
       "b": 0.42
     },
     "color2": {
@@ -106125,7 +105617,7 @@
     "year": null,
     "color1": {
       "h": 0.56,
-      "s": 1.005,
+      "s": 1,
       "b": 0.48
     },
     "color2": {
@@ -106227,7 +105719,7 @@
     "year": null,
     "color1": {
       "h": 0.58,
-      "s": 1.005,
+      "s": 1,
       "b": 0.38
     },
     "color2": {
@@ -106244,7 +105736,7 @@
     "year": null,
     "color1": {
       "h": 0.53,
-      "s": 1.005,
+      "s": 1,
       "b": 0.44
     },
     "color2": {
@@ -106295,7 +105787,7 @@
     "year": null,
     "color1": {
       "h": 0.52,
-      "s": 1.005,
+      "s": 1,
       "b": 0.27
     },
     "color2": {
@@ -106329,7 +105821,7 @@
     "year": null,
     "color1": {
       "h": 0.545,
-      "s": 1.005,
+      "s": 1,
       "b": 0.5
     },
     "color2": {
@@ -106397,7 +105889,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.47
     },
     "color2": {
@@ -106448,7 +105940,7 @@
     "year": null,
     "color1": {
       "h": 0.46,
-      "s": 1.005,
+      "s": 1,
       "b": 0.35
     },
     "color2": {
@@ -106550,7 +106042,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.34
     },
     "color2": {
@@ -106584,7 +106076,7 @@
     "year": null,
     "color1": {
       "h": 0.48,
-      "s": 1.005,
+      "s": 1,
       "b": 0.31
     },
     "color2": {
@@ -106635,7 +106127,7 @@
     "year": null,
     "color1": {
       "h": 0.06,
-      "s": 1.005,
+      "s": 1,
       "b": 0.87
     },
     "color2": {
@@ -106669,7 +106161,7 @@
     "year": null,
     "color1": {
       "h": 0.54,
-      "s": 1.005,
+      "s": 1,
       "b": 0.24
     },
     "color2": {
@@ -107179,7 +106671,7 @@
     "year": null,
     "color1": {
       "h": 0.13,
-      "s": 1.005,
+      "s": 1,
       "b": 0.95
     },
     "color2": {
@@ -107213,7 +106705,7 @@
     "year": null,
     "color1": {
       "h": 0.12,
-      "s": 1.005,
+      "s": 1,
       "b": 0.96
     },
     "color2": {
@@ -107281,7 +106773,7 @@
     "year": null,
     "color1": {
       "h": 0.1,
-      "s": 1.005,
+      "s": 1,
       "b": 0.92
     },
     "color2": {
@@ -107349,7 +106841,7 @@
     "year": null,
     "color1": {
       "h": 0.1,
-      "s": 1.005,
+      "s": 1,
       "b": 0.91
     },
     "color2": {
@@ -107383,7 +106875,7 @@
     "year": null,
     "color1": {
       "h": 0.11,
-      "s": 1.005,
+      "s": 1,
       "b": 0.96
     },
     "color2": {
@@ -107417,7 +106909,7 @@
     "year": null,
     "color1": {
       "h": 0.11,
-      "s": 1.005,
+      "s": 1,
       "b": 0.94
     },
     "color2": {
@@ -107485,7 +106977,7 @@
     "year": null,
     "color1": {
       "h": 0.11,
-      "s": 1.005,
+      "s": 1,
       "b": 0.91
     },
     "color2": {
@@ -107604,7 +107096,7 @@
     "year": null,
     "color1": {
       "h": 0.07,
-      "s": 1.005,
+      "s": 1,
       "b": 0.86
     },
     "color2": {
@@ -107655,7 +107147,7 @@
     "year": null,
     "color1": {
       "h": 0.54,
-      "s": 1.005,
+      "s": 1,
       "b": 0.25
     },
     "color2": {
@@ -107774,7 +107266,7 @@
     "year": null,
     "color1": {
       "h": 0.09,
-      "s": 1.005,
+      "s": 1,
       "b": 1
     },
     "color2": {
@@ -107791,7 +107283,7 @@
     "year": null,
     "color1": {
       "h": 0.06,
-      "s": 1.005,
+      "s": 1,
       "b": 0.71
     },
     "color2": {
@@ -107876,7 +107368,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.2
     },
     "color2": {
@@ -107910,7 +107402,7 @@
     "year": null,
     "color1": {
       "h": 0,
-      "s": 1.005,
+      "s": 1,
       "b": 0.58
     },
     "color2": {
@@ -108420,7 +107912,7 @@
     "year": null,
     "color1": {
       "h": 0.55,
-      "s": 1.005,
+      "s": 1,
       "b": 0.23
     },
     "color2": {
@@ -108539,7 +108031,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.16
     },
     "color2": {
@@ -108607,7 +108099,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.15
     },
     "color2": {
@@ -108658,7 +108150,7 @@
     "year": null,
     "color1": {
       "h": 0.49,
-      "s": 1.005,
+      "s": 1,
       "b": 0.34
     },
     "color2": {
@@ -108794,7 +108286,7 @@
     "year": null,
     "color1": {
       "h": 0.41,
-      "s": 1.005,
+      "s": 1,
       "b": 0.425
     },
     "color2": {
@@ -108811,7 +108303,7 @@
     "year": null,
     "color1": {
       "h": 0.51,
-      "s": 1.005,
+      "s": 1,
       "b": 0.17
     },
     "color2": {
@@ -108828,7 +108320,7 @@
     "year": null,
     "color1": {
       "h": 0.45,
-      "s": 1.005,
+      "s": 1,
       "b": 0.24
     },
     "color2": {
@@ -108947,7 +108439,7 @@
     "year": null,
     "color1": {
       "h": 0.43,
-      "s": 1.005,
+      "s": 1,
       "b": 0.44
     },
     "color2": {
@@ -109015,7 +108507,7 @@
     "year": null,
     "color1": {
       "h": 0.47,
-      "s": 1.005,
+      "s": 1,
       "b": 0.56
     },
     "color2": {
@@ -109049,7 +108541,7 @@
     "year": null,
     "color1": {
       "h": 0.4,
-      "s": 1.005,
+      "s": 1,
       "b": 0.55
     },
     "color2": {
@@ -110104,17 +109596,6 @@
       "b": 0.8
     },
     "comment": "Blanco Bila From Cupra Ateca"
-  },
-  {
-    "id": 84,
-    "make": "Cupra",
-    "model": "Born",
-    "year": 2021,
-    "colorName": "Born Orange",
-    "type": "Body",
-    "rgb": "rgb(224,170,123)",
-    "hex": "#bf2820",
-    "hsb": "hsb(172,71,82)"
   },
   {
     "make": "Cupra",
@@ -119422,23 +118903,6 @@
   },
   {
     "make": "Dodge",
-    "colorName": "Dodge Frost Arctic Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.39,
-      "b": null
-    },
-    "color2": {
-      "h": 0.59,
-      "s": 0.25,
-      "b": 0.63
-    }
-  },
-  {
-    "make": "Dodge",
     "colorName": "Dodge Frost Black Red",
     "colorType": "Two-Tone Semigloss",
     "model": "",
@@ -119667,27 +119131,6 @@
       "b": 0.705
     },
     "original_hex": "#64B418"
-  },
-  {
-    "make": "Dodge",
-    "model": "",
-    "year": null,
-    "colorName": "Dodge Green Go (MGM)",
-    "colorType": "Normal",
-    "color1": [
-      "0.34 L",
-      "0.56 L",
-      "0.68 L"
-    ],
-    "color2": [
-      "0.34 L",
-      "0.56 L",
-      "0.73 L"
-    ],
-    "comment": "Eastwood OEM Select; Chrysler MGM; Dodge/Jaguar",
-    "r1": "#4CAF50",
-    "r2": null,
-    "cat": "Green"
   },
   {
     "make": "Dodge",
@@ -121114,48 +120557,6 @@
       "s": 0.5331,
       "b": 0.5874
     }
-  },
-  {
-    "make": "Dodge",
-    "model": "Challenger",
-    "year": 1970,
-    "colorName": "Dodge Plum Crazy Purple (C7)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.77 L",
-      "0.68 L",
-      "0.41 L"
-    ],
-    "color2": [
-      "0.77 L",
-      "0.78 L",
-      "0.66 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 2210; Chrysler DT3358; 1970-1971 Challenger",
-    "r1": "#6A2D8F",
-    "r2": "#6A2D8F",
-    "cat": "Pink/Magenta"
-  },
-  {
-    "make": "Dodge",
-    "model": "Challenger",
-    "year": 2018,
-    "colorName": "Dodge Plum Crazy Purple (FHG)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.74 L",
-      "0.69 L",
-      "0.42 L"
-    ],
-    "color2": [
-      "0.74 L",
-      "0.79 L",
-      "0.67 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 740305; Chrysler DT3358; 2018+ Challenger/Charger",
-    "r1": "#5C2D91",
-    "r2": "#5C2D91",
-    "cat": "Purple"
   },
   {
     "make": "Dodge",
@@ -129742,28 +129143,6 @@
     }
   },
   {
-    "id": 75,
-    "make": "Fiat",
-    "model": "500e",
-    "year": 2020,
-    "colorName": "500e Arancia",
-    "type": "Body",
-    "rgb": "rgb(40,51,94)",
-    "hex": "#7bf747",
-    "hsb": "hsb(236,83,95)"
-  },
-  {
-    "id": 76,
-    "make": "Fiat",
-    "model": "600e",
-    "year": 2024,
-    "colorName": "600e Marine",
-    "type": "Body",
-    "rgb": "rgb(80,110,104)",
-    "hex": "#c7889f",
-    "hsb": "hsb(328,68,87)"
-  },
-  {
     "make": "Fiat",
     "colorName": "Adriatic Blue",
     "colorType": "Normal",
@@ -130136,7 +129515,7 @@
     "year": null,
     "color1": {
       "h": 0.55,
-      "s": 1.005,
+      "s": 1,
       "b": 0.55
     },
     "color2": {
@@ -130786,7 +130165,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.55
     },
     "color2": {
@@ -142975,7 +142354,7 @@
     "year": null,
     "color1": {
       "h": 0.52,
-      "s": 1.005,
+      "s": 1,
       "b": 0.24
     },
     "color2": {
@@ -143911,7 +143290,7 @@
     "color1": {
       "h": 0,
       "s": 0,
-      "b": 0
+      "b": 0.01
     },
     "color2": {
       "h": 0,
@@ -151283,27 +150662,6 @@
   },
   {
     "make": "Ford",
-    "model": "Mustang",
-    "year": 1969,
-    "colorName": "Ford Grabber Blue (CI-7210)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.58 L",
-      "0.71 L",
-      "0.78 L"
-    ],
-    "color2": [
-      "0.58 L",
-      "0.81 L",
-      "1.00 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 2230; Ford M0470; 1969-1971 Mustang",
-    "r1": "#449DED",
-    "r2": "#449DED",
-    "cat": "Blue"
-  },
-  {
-    "make": "Ford",
     "colorName": "Ford Grabber Blue Caliper",
     "colorType": "Brake Caliper",
     "model": "",
@@ -151700,27 +151058,6 @@
       "b": 0.26
     },
     "original_hex": "#421A1A"
-  },
-  {
-    "make": "Ford",
-    "model": "Mustang",
-    "year": 2018,
-    "colorName": "Ford Lead Foot Grey (JX-7394)",
-    "colorType": "Normal",
-    "color1": [
-      "0.59 L",
-      "0.18 L",
-      "0.57 L"
-    ],
-    "color2": [
-      "0.59 L",
-      "0.18 L",
-      "0.62 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 946303; Ford M7394; 2018-2021 F150/Mustang",
-    "r1": "#768291",
-    "r2": null,
-    "cat": "Blue"
   },
   {
     "make": "Ford",
@@ -153689,27 +153026,6 @@
       "b": 0.605
     },
     "original_hex": "#9A9382"
-  },
-  {
-    "make": "Ford",
-    "model": "Mustang",
-    "year": 2015,
-    "colorName": "Ford Wimbledon White (N4-7341)",
-    "colorType": "Normal",
-    "color1": [
-      "0.16 L",
-      "0.09 L",
-      "0.99 L"
-    ],
-    "color2": [
-      "0.16 L",
-      "0.09 L",
-      "1.00 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 937979; Ford M7341; 2015+ Mustang",
-    "r1": "#FEFEE7",
-    "r2": null,
-    "cat": "Yellow"
   },
   {
     "make": "Ford",
@@ -156534,7 +155850,7 @@
     "year": null,
     "color1": {
       "h": 0.99,
-      "s": 1.005,
+      "s": 1,
       "b": 0.65
     },
     "color2": {
@@ -305491,23 +304807,6 @@
   },
   {
     "make": "GMC",
-    "colorName": "GMC Frost Grey Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.39,
-      "b": null
-    },
-    "color2": {
-      "h": 0.58,
-      "s": 0.25,
-      "b": 0.64
-    }
-  },
-  {
-    "make": "GMC",
     "colorName": "GMC Frost Orange Red",
     "colorType": "Two-Tone Semigloss",
     "model": "",
@@ -316981,27 +316280,6 @@
   },
   {
     "make": "Holden",
-    "model": "Commodore",
-    "year": 2004,
-    "colorName": "Holden Cosmo Purple Metallic (970L/72U)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.77 L",
-      "0.68 L",
-      "0.41 L"
-    ],
-    "color2": [
-      "0.77 L",
-      "0.78 L",
-      "0.66 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 903679; GM Fisher WA970L; 2004-2005 Commodore/GTO",
-    "r1": "#6A2D8F",
-    "r2": "#6A2D8F",
-    "cat": "Pink/Magenta"
-  },
-  {
-    "make": "Holden",
     "colorName": "Hot House Green",
     "colorType": "Metal Flake",
     "model": "",
@@ -317434,7 +316712,7 @@
     "year": null,
     "color1": {
       "h": 0.48,
-      "s": 1.005,
+      "s": 1,
       "b": 0.64
     },
     "color2": {
@@ -326545,17 +325823,6 @@
     "original_hex": "#840B18"
   },
   {
-    "id": 18,
-    "make": "Honda",
-    "model": "",
-    "year": 2024,
-    "colorName": "Morphic Blue",
-    "type": "Body",
-    "rgb": "rgb(38,104,8)",
-    "hex": "#0705e3",
-    "hsb": "hsb(30,77,42)"
-  },
-  {
     "make": "Honda",
     "colorName": "Mountain Air Metallic",
     "colorType": "Metal Flake",
@@ -329095,7 +328362,7 @@
     "year": null,
     "color1": {
       "h": 0.52,
-      "s": 1.005,
+      "s": 1,
       "b": 0.35
     },
     "color2": {
@@ -333469,17 +332736,6 @@
     },
     "comment": "HYUNDAI IONIQ 5",
     "original_hex": "#bfb7ae"
-  },
-  {
-    "id": 7,
-    "make": "Hyundai",
-    "model": "",
-    "year": 2024,
-    "colorName": "Gravity Gold Matte",
-    "type": "Body",
-    "rgb": "rgb(255,167,252)",
-    "hex": "#5c8037",
-    "hsb": "hsb(220,66,40)"
   },
   {
     "make": "Hyundai",
@@ -342669,28 +341925,6 @@
     "original_hex": "#E6ECEC"
   },
   {
-    "id": 45,
-    "make": "Hyundai",
-    "model": "IONIQ 6",
-    "year": 2022,
-    "colorName": "IONIQ 6 Digital Pearl",
-    "type": "Body",
-    "rgb": "rgb(230,229,136)",
-    "hex": "#365b28",
-    "hsb": "hsb(54,82,74)"
-  },
-  {
-    "id": 46,
-    "make": "Hyundai",
-    "model": "IONIQ 7",
-    "year": 2024,
-    "colorName": "IONIQ 7 Cosmic Black",
-    "type": "Body",
-    "rgb": "rgb(76,87,165)",
-    "hex": "#c77cdf",
-    "hsb": "hsb(37,55,85)"
-  },
-  {
     "make": "Hyundai",
     "colorName": "Ibiza Blue Pearl",
     "colorType": "Metal Flake",
@@ -342734,7 +341968,7 @@
     "color1": {
       "h": 0.555,
       "s": 0.04,
-      "b": 1.005
+      "b": 1
     },
     "color2": {
       "h": 0.555,
@@ -343846,17 +343080,6 @@
     "original_hex": "#394059"
   },
   {
-    "id": 9,
-    "make": "Hyundai",
-    "model": "",
-    "year": 2024,
-    "colorName": "Mystic Olive Green",
-    "type": "Body",
-    "rgb": "rgb(133,57,190)",
-    "hex": "#9ebc67",
-    "hsb": "hsb(331,50,72)"
-  },
-  {
     "make": "Hyundai",
     "colorName": "Mystic Teal Mica",
     "colorType": "Metal Flake",
@@ -343998,17 +343221,6 @@
     "comment": "L"
   },
   {
-    "id": 13,
-    "make": "Hyundai",
-    "model": "",
-    "year": 2024,
-    "colorName": "Nocturne Gray",
-    "type": "Metallic",
-    "rgb": "rgb(3,122,235)",
-    "hex": "#2ceb48",
-    "hsb": "hsb(282,75,37)"
-  },
-  {
     "make": "Hyundai",
     "colorName": "Nordschleife Grey",
     "colorType": "Metal Flake",
@@ -344109,7 +343321,7 @@
     "year": null,
     "color1": {
       "h": 0.49,
-      "s": 1.005,
+      "s": 1,
       "b": 0.6
     },
     "color2": {
@@ -345207,17 +344419,6 @@
     }
   },
   {
-    "id": 11,
-    "make": "Hyundai",
-    "model": "",
-    "year": 2024,
-    "colorName": "Serenity White Pearl",
-    "type": "Pearl",
-    "rgb": "rgb(234,194,235)",
-    "hex": "#162c6e",
-    "hsb": "hsb(111,100,98)"
-  },
-  {
     "make": "Hyundai",
     "colorName": "Sevilla Red Pearl",
     "colorType": "Metal Flake",
@@ -345269,17 +344470,6 @@
     },
     "comment": "HYUNDAI IONIQ 5",
     "original_hex": "#5f636b"
-  },
-  {
-    "id": 10,
-    "make": "Hyundai",
-    "model": "",
-    "year": 2024,
-    "colorName": "Shooting Star Gray Matte",
-    "type": "Body",
-    "rgb": "rgb(130,2,155)",
-    "hex": "#e36a9d",
-    "hsb": "hsb(75,85,96)"
   },
   {
     "make": "Hyundai",
@@ -346030,17 +345220,6 @@
     }
   },
   {
-    "id": 12,
-    "make": "Hyundai",
-    "model": "",
-    "year": 2024,
-    "colorName": "Transcendent Pearl",
-    "type": "Pearl",
-    "rgb": "rgb(172,80,33)",
-    "hex": "#6c82a8",
-    "hsb": "hsb(110,85,83)"
-  },
-  {
     "make": "Hyundai",
     "colorName": "Triathlon Gray",
     "colorType": "Metal Flake",
@@ -346448,7 +345627,7 @@
     "year": null,
     "color1": {
       "h": 0.56,
-      "s": 1.005,
+      "s": 1,
       "b": 0.2
     },
     "color2": {
@@ -348142,23 +347321,6 @@
       "b": 0.285
     },
     "original_hex": "#414949"
-  },
-  {
-    "make": "Infiniti",
-    "colorName": "Infiniti Frost Black Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.39,
-      "b": null
-    },
-    "color2": {
-      "h": 0.58,
-      "s": 0.26,
-      "b": 0.63
-    }
   },
   {
     "make": "Infiniti",
@@ -350592,7 +349754,7 @@
     "year": null,
     "color1": {
       "h": 0.48,
-      "s": 1.005,
+      "s": 1,
       "b": 0.61
     },
     "color2": {
@@ -351992,7 +351154,7 @@
     "year": null,
     "color1": {
       "h": 0.49,
-      "s": 1.005,
+      "s": 1,
       "b": 0.63
     },
     "color2": {
@@ -352043,7 +351205,7 @@
     "year": null,
     "color1": {
       "h": 0.52,
-      "s": 1.005,
+      "s": 1,
       "b": 0.15
     },
     "color2": {
@@ -353433,17 +352595,6 @@
       "s": 0.01,
       "b": 0.68
     }
-  },
-  {
-    "id": 205,
-    "make": "Jaguar",
-    "model": "F-Type",
-    "year": 2020,
-    "colorName": "F-Type Red",
-    "type": "Body",
-    "rgb": "rgb(188,245,237)",
-    "hex": "#cadb64",
-    "hsb": "hsb(175,47,97)"
   },
   {
     "make": "Jaguar",
@@ -357365,7 +356516,7 @@
     "color1": {
       "h": 0.03,
       "s": 0.995,
-      "b": 1.005
+      "b": 1
     },
     "color2": {
       "h": 0.08,
@@ -362233,17 +361384,6 @@
     "original_hex": "#4E0D13"
   },
   {
-    "id": 199,
-    "make": "Jeep",
-    "model": "Wagoneer",
-    "year": 2021,
-    "colorName": "Wagoneer White",
-    "type": "Body",
-    "rgb": "rgb(133,123,3)",
-    "hex": "#9622f2",
-    "hsb": "hsb(349,99,72)"
-  },
-  {
     "make": "Jeep",
     "colorName": "Walnut Brown Metallic",
     "colorType": "Metal Flake",
@@ -364375,7 +363515,7 @@
     "year": null,
     "color1": {
       "h": 0.1,
-      "s": 1.005,
+      "s": 1,
       "b": 0.99
     },
     "color2": {
@@ -364497,7 +363637,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.64
     },
     "color2": {
@@ -365008,17 +364148,6 @@
     }
   },
   {
-    "id": 49,
-    "make": "Kia",
-    "model": "EV3",
-    "year": 2024,
-    "colorName": "EV3 Lime",
-    "type": "Body",
-    "rgb": "rgb(50,130,44)",
-    "hex": "#d65eaa",
-    "hsb": "hsb(57,96,45)"
-  },
-  {
     "make": "Kia",
     "colorName": "Ebony Black",
     "colorType": "Normal",
@@ -365061,7 +364190,7 @@
     "year": null,
     "color1": {
       "h": 0.53,
-      "s": 1.005,
+      "s": 1,
       "b": 0.32
     },
     "color2": {
@@ -370832,7 +369961,7 @@
     "year": null,
     "color1": {
       "h": 0.51,
-      "s": 1.005,
+      "s": 1,
       "b": 0.29
     },
     "color2": {
@@ -371741,7 +370870,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.53
     },
     "color2": {
@@ -372174,7 +371303,7 @@
     "year": null,
     "color1": {
       "h": 0.11,
-      "s": 1.005,
+      "s": 1,
       "b": 0.98
     },
     "color2": {
@@ -372583,7 +371712,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.59
     },
     "color2": {
@@ -373181,7 +372310,7 @@
     "year": null,
     "color1": {
       "h": 0.11,
-      "s": 1.005,
+      "s": 1,
       "b": 1
     },
     "color2": {
@@ -373767,23 +372896,6 @@
       "h": 0.09,
       "s": 0.27,
       "b": 0.33
-    }
-  },
-  {
-    "make": "Koenigsegg",
-    "colorName": "Koenigsegg Frost Orange Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.56,
-      "s": 0.38,
-      "b": null
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.25,
-      "b": 0.64
     }
   },
   {
@@ -376855,7 +375967,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.56
     },
     "color2": {
@@ -377316,28 +376428,6 @@
     }
   },
   {
-    "id": 139,
-    "make": "Lamborghini",
-    "model": "Huracan EVO",
-    "year": 2020,
-    "colorName": "Huracan EVO Blue",
-    "type": "Body",
-    "rgb": "rgb(180,239,10)",
-    "hex": "#f749b1",
-    "hsb": "hsb(196,80,96)"
-  },
-  {
-    "id": 138,
-    "make": "Lamborghini",
-    "model": "Huracan STO",
-    "year": 2020,
-    "colorName": "Huracan STO Orange",
-    "type": "Body",
-    "rgb": "rgb(155,119,17)",
-    "hex": "#18ff95",
-    "hsb": "hsb(144,85,98)"
-  },
-  {
     "make": "Lamborghini",
     "colorName": "Ice Blue",
     "colorType": "Normal",
@@ -377474,27 +376564,6 @@
       "s": 0.96,
       "b": 0.96
     }
-  },
-  {
-    "make": "Lamborghini",
-    "model": "Aventador",
-    "year": 2009,
-    "colorName": "Lamborghini Aventador Colors",
-    "colorType": "Normal",
-    "color1": [
-      "0.00 L",
-      "1.00 L",
-      "0.80 L"
-    ],
-    "color2": [
-      "0.00 L",
-      "1.00 L",
-      "0.85 L"
-    ],
-    "comment": "Eastwood OEM Select; 2009+ Aventador",
-    "r1": "#CC0000",
-    "r2": null,
-    "cat": "Red"
   },
   {
     "make": "Lamborghini",
@@ -379070,17 +378139,6 @@
       "s": 0.75,
       "b": 0.89
     }
-  },
-  {
-    "id": 257,
-    "make": "Lamborghini",
-    "model": "SCV12",
-    "year": 2020,
-    "colorName": "SCV12 Yellow",
-    "type": "Body",
-    "rgb": "rgb(160,54,4)",
-    "hex": "#b9d8fc",
-    "hsb": "hsb(105,41,42)"
   },
   {
     "make": "Lamborghini",
@@ -390614,23 +389672,6 @@
   },
   {
     "make": "Lexus",
-    "colorName": "Lexus Frost Graphite Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.38,
-      "b": null
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.25,
-      "b": 0.64
-    }
-  },
-  {
-    "make": "Lexus",
     "colorName": "Lexus Frost Grey Red",
     "colorType": "Two-Tone Semigloss",
     "model": "",
@@ -390843,27 +389884,6 @@
       "b": 0.66
     },
     "original_hex": "#90A8A8"
-  },
-  {
-    "make": "Lexus",
-    "model": "",
-    "year": null,
-    "colorName": "Lexus Light Green (6J4)",
-    "colorType": "Normal",
-    "color1": [
-      "0.33 L",
-      "0.39 L",
-      "0.93 L"
-    ],
-    "color2": [
-      "0.33 L",
-      "0.39 L",
-      "0.98 L"
-    ],
-    "comment": "Eastwood OEM Select; Lexus/Toyota 6J4; Light Green",
-    "r1": "#90EE90",
-    "r2": null,
-    "cat": "Green"
   },
   {
     "make": "Lexus",
@@ -392601,17 +391621,6 @@
     }
   },
   {
-    "id": 89,
-    "make": "Lexus",
-    "model": "RZ",
-    "year": 2022,
-    "colorName": "RZ Blue",
-    "type": "Body",
-    "rgb": "rgb(180,76,163)",
-    "hex": "#4c8737",
-    "hsb": "hsb(307,47,36)"
-  },
-  {
     "make": "Lexus",
     "colorName": "Radiant Red Contrast Layering",
     "colorType": "Metal Flake",
@@ -393754,17 +392763,6 @@
       "s": 0.725,
       "b": 0.97
     }
-  },
-  {
-    "id": 127,
-    "make": "Li Auto",
-    "model": "MEGA",
-    "year": 2024,
-    "colorName": "MEGA Pearl",
-    "type": "Body",
-    "rgb": "rgb(146,147,26)",
-    "hex": "#37bf94",
-    "hsb": "hsb(342,54,84)"
   },
   {
     "make": "Light",
@@ -398005,7 +397003,7 @@
     "color1": {
       "h": 0.51,
       "s": 0.745,
-      "b": 1.005
+      "b": 1
     },
     "color2": {
       "h": 0.51,
@@ -399823,17 +398821,6 @@
     }
   },
   {
-    "id": 37,
-    "make": "Lucid",
-    "model": "Air",
-    "year": 2022,
-    "colorName": "Air Stellar White",
-    "type": "Body",
-    "rgb": "rgb(157,166,232)",
-    "hex": "#bb8d50",
-    "hsb": "hsb(238,66,62)"
-  },
-  {
     "make": "Lucid",
     "colorName": "Cosmos Silver Metallic",
     "colorType": "Metal Flake",
@@ -399883,17 +398870,6 @@
       "s": 0.48,
       "b": 0.57
     }
-  },
-  {
-    "id": 38,
-    "make": "Lucid",
-    "model": "Gravity",
-    "year": 2025,
-    "colorName": "Gravity Obsidian",
-    "type": "Body",
-    "rgb": "rgb(221,44,253)",
-    "hex": "#c98667",
-    "hsb": "hsb(104,49,96)"
   },
   {
     "make": "Lucid",
@@ -401135,7 +400111,7 @@
     "color1": {
       "h": 0.125,
       "s": 0.87,
-      "b": 1.005
+      "b": 1
     },
     "color2": {
       "h": 0.125,
@@ -407122,17 +406098,6 @@
     }
   },
   {
-    "id": 88,
-    "make": "Mazda",
-    "model": "MX-30",
-    "year": 2020,
-    "colorName": "MX-30 Red",
-    "type": "Body",
-    "rgb": "rgb(233,186,196)",
-    "hex": "#8f8d1c",
-    "hsb": "hsb(295,41,77)"
-  },
-  {
     "make": "Mazda",
     "colorName": "Mach Green Metallic",
     "colorType": "Metal Flake",
@@ -412466,7 +411431,7 @@
     "year": null,
     "color1": {
       "h": 0.11,
-      "s": 1.005,
+      "s": 1,
       "b": 0.95
     },
     "color2": {
@@ -414003,7 +412968,7 @@
     "year": null,
     "color1": {
       "h": 0.09,
-      "s": 1.005,
+      "s": 1,
       "b": 0.95
     },
     "color2": {
@@ -415878,17 +414843,6 @@
     }
   },
   {
-    "id": 153,
-    "make": "McLaren",
-    "model": "Elva",
-    "year": 2020,
-    "colorName": "Elva White",
-    "type": "Body",
-    "rgb": "rgb(101,198,33)",
-    "hex": "#5228d9",
-    "hsb": "hsb(91,59,83)"
-  },
-  {
     "make": "McLaren",
     "colorName": "Ember Orange",
     "colorType": "Metal Flake",
@@ -416639,23 +415593,6 @@
   },
   {
     "make": "McLaren",
-    "colorName": "McLaren Frost Arctic Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.39,
-      "b": null
-    },
-    "color2": {
-      "h": 0.57,
-      "s": 0.26,
-      "b": 0.64
-    }
-  },
-  {
-    "make": "McLaren",
     "colorName": "McLaren Frost Black Red",
     "colorType": "Two-Tone Semigloss",
     "model": "",
@@ -417371,17 +416308,6 @@
     }
   },
   {
-    "id": 151,
-    "make": "McLaren",
-    "model": "Senna",
-    "year": 2020,
-    "colorName": "Senna Yellow",
-    "type": "Body",
-    "rgb": "rgb(118,248,115)",
-    "hex": "#b6cd73",
-    "hsb": "hsb(108,71,82)"
-  },
-  {
     "make": "McLaren",
     "colorName": "Serpentine",
     "colorType": "Metal Flake",
@@ -417798,7 +416724,7 @@
     "year": null,
     "color1": {
       "h": 0.005,
-      "s": 1.005,
+      "s": 1,
       "b": 0.91
     },
     "color2": {
@@ -420970,28 +419896,6 @@
     }
   },
   {
-    "id": 58,
-    "make": "Mercedes-Benz",
-    "model": "EQA",
-    "year": 2021,
-    "colorName": "EQA Cosmic Black",
-    "type": "Body",
-    "rgb": "rgb(79,84,232)",
-    "hex": "#4caa87",
-    "hsb": "hsb(304,82,34)"
-  },
-  {
-    "id": 59,
-    "make": "Mercedes-Benz",
-    "model": "EQB",
-    "year": 2021,
-    "colorName": "EQB Polar White",
-    "type": "Body",
-    "rgb": "rgb(181,96,217)",
-    "hex": "#0d5bd1",
-    "hsb": "hsb(120,82,38)"
-  },
-  {
     "make": "Mercedes-Benz",
     "colorName": "Eibengruen",
     "colorType": "Normal",
@@ -421281,17 +420185,6 @@
       "s": 0.62,
       "b": 0.81
     }
-  },
-  {
-    "id": 190,
-    "make": "Mercedes-Benz",
-    "model": "G-Class",
-    "year": 2020,
-    "colorName": "G-Class Grey",
-    "type": "Body",
-    "rgb": "rgb(239,96,5)",
-    "hex": "#72024d",
-    "hsb": "hsb(104,46,91)"
   },
   {
     "make": "Mercedes-Benz",
@@ -422002,7 +420895,7 @@
     "year": null,
     "color1": {
       "h": 0.11,
-      "s": 1.005,
+      "s": 1,
       "b": 0.92
     },
     "color2": {
@@ -422599,7 +421492,7 @@
     "year": null,
     "color1": {
       "h": 0.1,
-      "s": 1.005,
+      "s": 1,
       "b": 0.98
     },
     "color2": {
@@ -431808,7 +430701,7 @@
     "year": null,
     "color1": {
       "h": 0.47,
-      "s": 1.005,
+      "s": 1,
       "b": 0.18
     },
     "color2": {
@@ -431988,17 +430881,6 @@
     }
   },
   {
-    "id": 21,
-    "make": "Mercedes-Benz",
-    "model": "",
-    "year": 2024,
-    "colorName": "Tectonic Grey",
-    "type": "Metallic",
-    "rgb": "rgb(110,209,179)",
-    "hex": "#738d22",
-    "hsb": "hsb(26,40,63)"
-  },
-  {
     "make": "Mercedes-Benz",
     "colorName": "Tellurium Silver",
     "colorType": "Metal Flake",
@@ -432125,7 +431007,7 @@
     "year": null,
     "color1": {
       "h": 0.47,
-      "s": 1.005,
+      "s": 1,
       "b": 0.47
     },
     "color2": {
@@ -433598,7 +432480,7 @@
     "color1": {
       "h": 0.17,
       "s": 0.095,
-      "b": 1.005
+      "b": 1
     },
     "color2": {
       "h": 0.17,
@@ -433658,17 +432540,6 @@
       "s": 0.12,
       "b": 0.1
     }
-  },
-  {
-    "id": 74,
-    "make": "Mini",
-    "model": "Aceman",
-    "year": 2024,
-    "colorName": "Aceman Neon",
-    "type": "Body",
-    "rgb": "rgb(34,12,119)",
-    "hex": "#52b700",
-    "hsb": "hsb(280,79,46)"
   },
   {
     "make": "Mini",
@@ -435020,23 +433891,6 @@
   },
   {
     "make": "Mini",
-    "colorName": "Mini Frost Grey Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.38,
-      "b": null
-    },
-    "color2": {
-      "h": 0.59,
-      "s": 0.27,
-      "b": 0.65
-    }
-  },
-  {
-    "make": "Mini",
     "colorName": "Mini Frost Orange Red",
     "colorType": "Two-Tone Semigloss",
     "model": "",
@@ -436118,7 +434972,7 @@
     "year": null,
     "color1": {
       "h": 0.045,
-      "s": 1.005,
+      "s": 1,
       "b": 0.75
     },
     "color2": {
@@ -442837,7 +441691,7 @@
     "year": null,
     "color1": {
       "h": 0.5,
-      "s": 1.005,
+      "s": 1,
       "b": 0.33
     },
     "color2": {
@@ -443652,7 +442506,7 @@
     "color1": {
       "h": 0,
       "s": 0,
-      "b": 0
+      "b": 0.01
     },
     "color2": {
       "h": 0,
@@ -448135,7 +446989,7 @@
     "year": null,
     "color1": {
       "h": 0.11,
-      "s": 1.005,
+      "s": 1,
       "b": 0.97
     },
     "color2": {
@@ -448331,7 +447185,7 @@
     "color1": {
       "h": 0.115,
       "s": 0.36,
-      "b": 1.005
+      "b": 1
     },
     "color2": {
       "h": 0.115,
@@ -450195,17 +449049,6 @@
     }
   },
   {
-    "id": 19,
-    "make": "Nissan",
-    "model": "",
-    "year": 2024,
-    "colorName": "Kajiki Blue",
-    "type": "Body",
-    "rgb": "rgb(253,10,133)",
-    "hex": "#16b196",
-    "hsb": "hsb(297,97,95)"
-  },
-  {
     "make": "Nissan",
     "colorName": "Katsura Orange Metallic (EA2)",
     "colorType": "Metal Flake",
@@ -450410,7 +449253,7 @@
     "year": null,
     "color1": {
       "h": 0.51,
-      "s": 1.005,
+      "s": 1,
       "b": 0.63
     },
     "color2": {
@@ -461932,7 +460775,7 @@
     "year": null,
     "color1": {
       "h": 0.475,
-      "s": 1.005,
+      "s": 1,
       "b": 0.24
     },
     "color2": {
@@ -469803,23 +468646,6 @@
   },
   {
     "make": "Pagani",
-    "colorName": "Pagani Frost Black Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.39,
-      "b": null
-    },
-    "color2": {
-      "h": 0.59,
-      "s": 0.25,
-      "b": 0.64
-    }
-  },
-  {
-    "make": "Pagani",
     "colorName": "Pagani Frost Graphite Red",
     "colorType": "Two-Tone Semigloss",
     "model": "",
@@ -470706,17 +469532,6 @@
       "s": 0.56,
       "b": 1
     }
-  },
-  {
-    "id": 175,
-    "make": "Pagani",
-    "model": "Zonda",
-    "year": 2020,
-    "colorName": "Zonda Purple",
-    "type": "Body",
-    "rgb": "rgb(216,233,111)",
-    "hex": "#a9b19c",
-    "hsb": "hsb(221,90,88)"
   },
   {
     "make": "Pastello",
@@ -479686,7 +478501,7 @@
     "year": null,
     "color1": {
       "h": 0.18,
-      "s": 1.005,
+      "s": 1,
       "b": 0.82
     },
     "color2": {
@@ -480368,7 +479183,7 @@
     "color1": {
       "h": 0.15,
       "s": 0.885,
-      "b": 1.005
+      "b": 1
     },
     "color2": {
       "h": 0.15,
@@ -481136,39 +479951,6 @@
     "comment": "Osimium Grey"
   },
   {
-    "id": 69,
-    "make": "Polestar",
-    "model": "Polestar 3",
-    "year": 2022,
-    "colorName": "Polestar 3 Space",
-    "type": "Body",
-    "rgb": "rgb(218,47,72)",
-    "hex": "#ea6589",
-    "hsb": "hsb(52,100,87)"
-  },
-  {
-    "id": 70,
-    "make": "Polestar",
-    "model": "Polestar 4",
-    "year": 2023,
-    "colorName": "Polestar 4 Snow",
-    "type": "Body",
-    "rgb": "rgb(229,214,10)",
-    "hex": "#8010ac",
-    "hsb": "hsb(24,98,83)"
-  },
-  {
-    "id": 72,
-    "make": "Polestar",
-    "model": "Polestar 6",
-    "year": 2025,
-    "colorName": "Polestar 6 Cyan",
-    "type": "Body",
-    "rgb": "rgb(223,61,245)",
-    "hex": "#9fbcac",
-    "hsb": "hsb(328,51,60)"
-  },
-  {
     "make": "Polestar",
     "colorName": "Polestar Frost Arctic Red",
     "colorType": "Two-Tone Semigloss",
@@ -481200,23 +479982,6 @@
       "h": 0.08,
       "s": 0.26,
       "b": 0.34
-    }
-  },
-  {
-    "make": "Polestar",
-    "colorName": "Polestar Frost Orange Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.55,
-      "s": 0.37,
-      "b": null
-    },
-    "color2": {
-      "h": 0.58,
-      "s": 0.26,
-      "b": 0.65
     }
   },
   {
@@ -482476,27 +481241,6 @@
       "s": 0.12,
       "b": 0.85
     }
-  },
-  {
-    "make": "Pontiac",
-    "model": "GTO",
-    "year": 2004,
-    "colorName": "Pontiac GTO Cosmo Purple Metallic (72U/WA970L)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.77 L",
-      "0.68 L",
-      "0.41 L"
-    ],
-    "color2": [
-      "0.77 L",
-      "0.78 L",
-      "0.66 L"
-    ],
-    "comment": "Eastwood OEM Select; PPG 903679; GM Fisher WA970L; 2004-2006 GTO",
-    "r1": "#6A2D8F",
-    "r2": "#6A2D8F",
-    "cat": "Pink/Magenta"
   },
   {
     "make": "Pontiac",
@@ -483889,17 +482633,6 @@
     },
     "comment": "L",
     "original_hex": "#da0f4e"
-  },
-  {
-    "id": 26,
-    "make": "Porsche",
-    "model": "",
-    "year": 2024,
-    "colorName": "Carrara White",
-    "type": "Body",
-    "rgb": "rgb(88,121,70)",
-    "hex": "#f3bf72",
-    "hsb": "hsb(187,54,55)"
   },
   {
     "make": "Porsche",
@@ -496682,17 +495415,6 @@
     }
   },
   {
-    "id": 218,
-    "make": "Renault",
-    "model": "Arkana",
-    "year": 2020,
-    "colorName": "Arkana Red",
-    "type": "Body",
-    "rgb": "rgb(3,14,35)",
-    "hex": "#a07464",
-    "hsb": "hsb(48,42,65)"
-  },
-  {
     "make": "Renault",
     "colorName": "Barbe Bleu",
     "colorType": "Normal",
@@ -497637,7 +496359,7 @@
     "year": null,
     "color1": {
       "h": 0.55,
-      "s": 1.005,
+      "s": 1,
       "b": 0.4
     },
     "color2": {
@@ -501811,23 +500533,6 @@
       "h": 0.09,
       "s": 0.25,
       "b": 0.34
-    }
-  },
-  {
-    "make": "Renault",
-    "colorName": "Renault Frost Graphite Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.56,
-      "s": 0.39,
-      "b": null
-    },
-    "color2": {
-      "h": 0.59,
-      "s": 0.25,
-      "b": 0.64
     }
   },
   {
@@ -508539,17 +507244,6 @@
     }
   },
   {
-    "id": 5,
-    "make": "Rivian",
-    "model": "",
-    "year": 2024,
-    "colorName": "Black Mountain",
-    "type": "Body",
-    "rgb": "rgb(12,212,60)",
-    "hex": "#9d2d32",
-    "hsb": "hsb(118,51,53)"
-  },
-  {
     "make": "Rivian",
     "colorName": "Compass Yellow",
     "colorType": "Normal",
@@ -508697,61 +507391,6 @@
       "b": 0
     },
     "comment": "Midnight"
-  },
-  {
-    "id": 6,
-    "make": "Rivian",
-    "model": "",
-    "year": 2024,
-    "colorName": "Ocean Coast",
-    "type": "Body",
-    "rgb": "rgb(141,97,49)",
-    "hex": "#9b438f",
-    "hsb": "hsb(69,67,43)"
-  },
-  {
-    "id": 34,
-    "make": "Rivian",
-    "model": "R1S",
-    "year": 2023,
-    "colorName": "R1S Compass Yellow",
-    "type": "Body",
-    "rgb": "rgb(109,52,37)",
-    "hex": "#0ef3c0",
-    "hsb": "hsb(289,70,79)"
-  },
-  {
-    "id": 33,
-    "make": "Rivian",
-    "model": "R1T",
-    "year": 2022,
-    "colorName": "R1T Forest Edge",
-    "type": "Body",
-    "rgb": "rgb(123,151,104)",
-    "hex": "#3b799e",
-    "hsb": "hsb(181,46,99)"
-  },
-  {
-    "id": 35,
-    "make": "Rivian",
-    "model": "R2",
-    "year": 2025,
-    "colorName": "R2 Limestone",
-    "type": "Body",
-    "rgb": "rgb(146,241,90)",
-    "hex": "#9172e8",
-    "hsb": "hsb(3,86,57)"
-  },
-  {
-    "id": 36,
-    "make": "Rivian",
-    "model": "R3",
-    "year": 2026,
-    "colorName": "R3 Sage",
-    "type": "Body",
-    "rgb": "rgb(236,227,220)",
-    "hex": "#69dda9",
-    "hsb": "hsb(43,96,98)"
   },
   {
     "make": "Rivian",
@@ -509371,17 +508010,6 @@
       "s": 0.71,
       "b": 0.11
     }
-  },
-  {
-    "id": 164,
-    "make": "Rolls-Royce",
-    "model": "Cullinan",
-    "year": 2020,
-    "colorName": "Cullinan Silver",
-    "type": "Body",
-    "rgb": "rgb(174,178,13)",
-    "hex": "#1af488",
-    "hsb": "hsb(185,63,100)"
   },
   {
     "make": "Rolls-Royce",
@@ -520937,17 +519565,6 @@
     }
   },
   {
-    "id": 83,
-    "make": "Skoda",
-    "model": "Elroq",
-    "year": 2024,
-    "colorName": "Elroq Grey",
-    "type": "Body",
-    "rgb": "rgb(135,176,54)",
-    "hex": "#0dbd0c",
-    "hsb": "hsb(336,74,86)"
-  },
-  {
     "make": "Skoda",
     "colorName": "Energy Blue",
     "colorType": "Metal Flake",
@@ -520963,17 +519580,6 @@
       "s": 1,
       "b": 0.99
     }
-  },
-  {
-    "id": 82,
-    "make": "Skoda",
-    "model": "Enyaq",
-    "year": 2020,
-    "colorName": "Enyaq iV Green",
-    "type": "Body",
-    "rgb": "rgb(85,214,157)",
-    "hex": "#1603d6",
-    "hsb": "hsb(142,40,38)"
   },
   {
     "make": "Skoda",
@@ -527904,7 +526510,7 @@
     "year": null,
     "color1": {
       "h": 0.46,
-      "s": 1.005,
+      "s": 1,
       "b": 0.2
     },
     "color2": {
@@ -528740,7 +527346,7 @@
     "year": null,
     "color1": {
       "h": 0.51,
-      "s": 1.005,
+      "s": 1,
       "b": 0.15
     },
     "color2": {
@@ -530553,23 +529159,6 @@
       "b": 0.22
     },
     "original_hex": "#233837"
-  },
-  {
-    "make": "Subaru",
-    "colorName": "Subaru Frost Arctic Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.57,
-      "s": 0.37,
-      "b": null
-    },
-    "color2": {
-      "h": 0.58,
-      "s": 0.27,
-      "b": 0.65
-    }
   },
   {
     "make": "Subaru",
@@ -532998,7 +531587,7 @@
     "year": null,
     "color1": {
       "h": 0.49,
-      "s": 1.005,
+      "s": 1,
       "b": 0.58
     },
     "color2": {
@@ -534258,7 +532847,7 @@
     "year": null,
     "color1": {
       "h": 0.51,
-      "s": 1.005,
+      "s": 1,
       "b": 0.25
     },
     "color2": {
@@ -534890,7 +533479,7 @@
     "color1": {
       "h": 0.13,
       "s": 0.645,
-      "b": 1.005
+      "b": 1
     },
     "color2": {
       "h": 0.13,
@@ -535692,50 +534281,6 @@
     }
   },
   {
-    "id": 2,
-    "make": "Tesla",
-    "model": "",
-    "year": 2024,
-    "colorName": "Cyber Black",
-    "type": "Body",
-    "rgb": "rgb(148,250,83)",
-    "hex": "#3b47a4",
-    "hsb": "hsb(85,40,71)"
-  },
-  {
-    "id": 4,
-    "make": "Tesla",
-    "model": "",
-    "year": 2024,
-    "colorName": "Cyber Blue",
-    "type": "Body",
-    "rgb": "rgb(76,136,182)",
-    "hex": "#69c42f",
-    "hsb": "hsb(263,86,90)"
-  },
-  {
-    "id": 3,
-    "make": "Tesla",
-    "model": "",
-    "year": 2024,
-    "colorName": "Cyber Red",
-    "type": "Body",
-    "rgb": "rgb(210,202,85)",
-    "hex": "#3a9e40",
-    "hsb": "hsb(267,52,60)"
-  },
-  {
-    "id": 1,
-    "make": "Tesla",
-    "model": "",
-    "year": 2024,
-    "colorName": "Cyber White",
-    "type": "Body",
-    "rgb": "rgb(211,136,51)",
-    "hex": "#26415a",
-    "hsb": "hsb(138,64,71)"
-  },
-  {
     "make": "Tesla",
     "colorName": "Deep Blue Metallic",
     "colorType": "Metal Flake",
@@ -535891,17 +534436,6 @@
     }
   },
   {
-    "id": 28,
-    "make": "Tesla",
-    "model": "Model 3",
-    "year": 2024,
-    "colorName": "Model 3 Midnight Silver",
-    "type": "Body",
-    "rgb": "rgb(139,100,177)",
-    "hex": "#6a737c",
-    "hsb": "hsb(320,74,76)"
-  },
-  {
     "make": "Tesla",
     "colorName": "Monterey Blue Metallic",
     "colorType": "Metal Flake",
@@ -535993,17 +534527,6 @@
       "b": 0.92
     },
     "comment": "R For Model 3 and Model Y Discontinued in 2023 only Model S and X replaced with Ultra Red and Stealth Grey"
-  },
-  {
-    "id": 32,
-    "make": "Tesla",
-    "model": "Roadster",
-    "year": 2025,
-    "colorName": "Roadster Signature Red",
-    "type": "Body",
-    "rgb": "rgb(210,213,50)",
-    "hex": "#398317",
-    "hsb": "hsb(345,77,60)"
   },
   {
     "make": "Tesla",
@@ -557850,17 +556373,6 @@
     }
   },
   {
-    "id": 241,
-    "make": "Toyota",
-    "model": "Crown",
-    "year": 2022,
-    "colorName": "Crown Blue",
-    "type": "Body",
-    "rgb": "rgb(52,170,53)",
-    "hex": "#29618b",
-    "hsb": "hsb(230,99,74)"
-  },
-  {
     "make": "Toyota",
     "colorName": "Crystal Black Silica (210)",
     "colorType": "Gloss",
@@ -557902,7 +556414,7 @@
     "year": null,
     "color1": {
       "h": 0.54,
-      "s": 1.005,
+      "s": 1,
       "b": 0.65
     },
     "color2": {
@@ -558666,17 +557178,6 @@
       "s": 0.575,
       "b": 0.67
     }
-  },
-  {
-    "id": 238,
-    "make": "Toyota",
-    "model": "GR Yaris",
-    "year": 2020,
-    "colorName": "GR Yaris Red",
-    "type": "Body",
-    "rgb": "rgb(85,158,3)",
-    "hex": "#50d66d",
-    "hsb": "hsb(152,86,68)"
   },
   {
     "make": "Toyota",
@@ -560327,17 +558828,6 @@
       "s": 0.08,
       "b": 0.53
     }
-  },
-  {
-    "id": 16,
-    "make": "Toyota",
-    "model": "",
-    "year": 2024,
-    "colorName": "Moon Dust",
-    "type": "Body",
-    "rgb": "rgb(193,23,246)",
-    "hex": "#9f56c2",
-    "hsb": "hsb(266,99,35)"
   },
   {
     "make": "Toyota",
@@ -562836,7 +561326,7 @@
     "year": null,
     "color1": {
       "h": 0.48,
-      "s": 1.005,
+      "s": 1,
       "b": 0.35
     },
     "color2": {
@@ -567650,27 +566140,6 @@
   },
   {
     "make": "Toyota",
-    "model": "",
-    "year": null,
-    "colorName": "Toyota Pink Sapphire Metallic (3T4)",
-    "colorType": "Metal Flake",
-    "color1": [
-      "0.89 L",
-      "0.56 L",
-      "0.51 L"
-    ],
-    "color2": [
-      "0.89 L",
-      "0.66 L",
-      "0.76 L"
-    ],
-    "comment": "Eastwood OEM Select; Toyota 3T4; Pink Sapphire",
-    "r1": "#AA4A8A",
-    "r2": "#AA4A8A",
-    "cat": "Red"
-  },
-  {
-    "make": "Toyota",
     "colorName": "Toyota Platinum",
     "colorType": "Normal",
     "model": "1A0",
@@ -570251,17 +568720,6 @@
       "s": 0.28,
       "b": 0.69
     }
-  },
-  {
-    "id": 53,
-    "make": "Toyota",
-    "model": "bZ4X",
-    "year": 2022,
-    "colorName": "bZ4X Pulse Red",
-    "type": "Body",
-    "rgb": "rgb(229,243,20)",
-    "hex": "#4ec396",
-    "hsb": "hsb(168,80,33)"
   },
   {
     "make": "Trabant",
@@ -591365,17 +589823,6 @@
     }
   },
   {
-    "id": 67,
-    "make": "Volvo",
-    "model": "ES90",
-    "year": 2025,
-    "colorName": "ES90 Dawn Blue",
-    "type": "Body",
-    "rgb": "rgb(117,83,113)",
-    "hex": "#defae8",
-    "hsb": "hsb(251,94,37)"
-  },
-  {
     "make": "Volvo",
     "colorName": "Electric Silver Metallic",
     "colorType": "Metal Flake",
@@ -593702,23 +592149,6 @@
       "b": 0.735
     },
     "original_hex": "#A2BBBB"
-  },
-  {
-    "make": "Volvo",
-    "colorName": "Volvo Frost Grey Blue",
-    "colorType": "Two-Tone Matte",
-    "model": "",
-    "year": null,
-    "color1": {
-      "h": 0.56,
-      "s": 0.37,
-      "b": null
-    },
-    "color2": {
-      "h": 0.58,
-      "s": 0.26,
-      "b": 0.63
-    }
   },
   {
     "make": "Volvo",
@@ -596724,17 +595154,6 @@
       "s": 0.62,
       "b": 0.91
     }
-  },
-  {
-    "id": 119,
-    "make": "Zeekr",
-    "model": "001",
-    "year": 2021,
-    "colorName": "001 Silver",
-    "type": "Body",
-    "rgb": "rgb(132,151,193)",
-    "hex": "#3e1937",
-    "hsb": "hsb(236,90,45)"
   },
   {
     "make": "Zenvo",

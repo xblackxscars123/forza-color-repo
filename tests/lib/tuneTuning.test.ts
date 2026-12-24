@@ -4,7 +4,7 @@
  * 2. The exported tune engine (getTuneTypeRecommendations) emits only values
  *    within documented FH6 in-game slider ranges — for every tune type.
  */
-import { getTuneTypeRecommendations, mapTuneType } from '@/lib/utils/tune-engine'
+import { getTuneTypeRecommendations, mapTuneType, calcTune } from '@/lib/utils/tune-engine'
 import { TUNE_LIMITS, clampValue, clampTuneRecord } from '@/lib/utils/tuneLimits'
 
 type Range = readonly [number, number]
@@ -127,5 +127,51 @@ describe('mapTuneType resolves FH5-style names', () => {
     expect(mapTuneType('Buggy / Truck')).toBe('Rally')
     expect(mapTuneType('General')).toBe('Race')
     expect(mapTuneType('')).toBe('General')
+  })
+})
+
+describe('car-specific ARB override (FH5 DB)', () => {
+  const baseTune = {
+    tuneId: 'drift',
+    driveType: 'rwd',
+    surface: 'tarmac',
+    inputDevice: 'wheel',
+    weight: 1400,
+    weightDist: 52,
+    redlineRpm: 7000,
+    peakTorqueRpm: 4500,
+    maxTorque: 400,
+    topspeed: 250,
+    gears: 6,
+    tireWF: '225/40R19',
+    tireWR: '245/35R19',
+    compound: 'Race Slick',
+    hasAero: false,
+    aeroF: 0,
+    aeroR: 0,
+    dragCd: 0.35,
+    pi: 1200,
+    carClass: 3,
+    units: { weight: 'kg', speed: 'kph', pressure: 'psi', springs: 'hz' },
+    feelBalance: 50,
+    feelAggression: 50,
+    stockFd: 3.5,
+    stockGears: [3, 2.2, 1.7, 1.4, 1.2, 1],
+    includeGearing: true,
+    dragDist: 1.6,
+    wheelbase: 2.6,
+  }
+
+  const arbFor = (make: string, model: string, year: number): number[] => {
+    const tune = calcTune({ ...baseTune, make, model, year } as any)
+    return tune['Antiroll Bars'].values.map((v: any) => Number(v.value))
+  }
+
+  it('two different FH5 DB cars produce different ARB values', () => {
+    const abarth124 = arbFor('Abarth', '124 Spider', 2017)
+    const abarth695 = arbFor('Abarth', '695 Biposto', 2016)
+    expect(abarth124).not.toEqual(abarth695)
+    expect(abarth124).toEqual([35.6, 30.4])
+    expect(abarth695).toEqual([42, 24])
   })
 })

@@ -4,9 +4,6 @@ import ErrorBoundary from '@/components/error/ErrorBoundary'
 import AccessibilityController from '@/components/system/AccessibilityController'
 import SprayPaintLoader from '@/components/animations/SprayPaintLoader'
 import { ServiceWorkerRegistrar } from '@/lib/utils/swRegistration'
-import dynamic from 'next/dynamic'
-
-const TutorialPopup = dynamic(() => import('@/components/tutorial/TutorialPopup'), { ssr: false })
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://forza-color-repo.vercel.app'),
@@ -184,7 +181,6 @@ export default function RootLayout({ children }) {
         <Analytics />
         <SpeedInsights />
         <SprayPaintLoader />
-        <TutorialPopup />
       </body>
     </html>
   )

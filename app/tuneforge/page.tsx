@@ -1,4 +1,4 @@
-// @ts-nocheck
+﻿// @ts-nocheck
 'use client'
 
 import React, { useState, useEffect, useCallback, useRef, Component, useMemo, Suspense } from "react"
@@ -21,15 +21,19 @@ import { fetchCarData, findCar } from "../../lib/utils/carDataCache"
 import { useSearchParams } from "next/navigation"
 import { PaintLabScreen, PaintLabErrorBoundary } from "./PaintLab"
 import { getThemeStyle } from "../../lib/utils/themeStyles"
+import TokyoBackground from "../../components/backgrounds/TokyoBackground"
+import { getSecureAssetUrl } from "../../lib/utils/assetProtection"
 import GearRatioCalculator, { type GearRatioState } from "./components/GearRatioCalculator"
 import GearLadderChart from "./components/GearLadderChart"
 import ShiftPointVisualizer from "./components/ShiftPointVisualizer"
 import BalanceReadout from "./components/BalanceReadout"
 import ShareCodeModal from "./components/ShareCodeModal"
 import { decodeShareCode } from "../../lib/utils/shareCode"
+import CoTunerPanel from "./components/CoTunerPanel"
 import TirePresetSelector from "./components/TirePresetSelector"
 import DifferentialVisualizer from "./components/DifferentialVisualizer"
-import SuspensionTravelChart from "./components/SuspensionTravelChart"
+import SuspensionDiagnosticPanel from "./components/SuspensionDiagnosticPanel"
+import TuneCheckPanel from "./components/TuneCheckPanel"
 import ShortcutHelp from "./components/ShortcutHelp"
 import useTuneShortcuts from "../../hooks/useTuneShortcuts"
 import {
@@ -2976,6 +2980,30 @@ function OutputScreen({appState, setAppState, tunePages, setTunePages, onBack, o
     });
   }, [appState]);
 
+  // Apply live telemetry gearing suggestion to appState and regenerate tune pages
+  const applyGearing = useCallback((fd: number, ratios: number[]) => {
+    setAppState((prev) => {
+      const next = { ...prev, customFinalDrive: fd, customGearRatios: ratios }
+      const newTune = clampTunePages(calcTune({ ...next, feelBalance, feelAggression: feelAggress }))
+      setTunePages((p) => {
+        const merged = { _summary: p._summary || newTune._summary, _priorNote: p._priorNote || newTune._priorNote }
+        Object.keys(newTune).forEach((pg) => {
+          if (pg.startsWith('_')) return
+          merged[pg] = {
+            ...newTune[pg],
+            values: (newTune[pg]?.values || []).map((row, i) => ({
+              ...row,
+              note: p[pg]?.values?.[i]?.note || row.note,
+            })),
+            tip: p[pg]?.tip || newTune[pg]?.tip,
+          }
+        })
+        return merged
+      })
+      return next
+    })
+  }, [appState, feelBalance, feelAggress])
+
   useEffect(()=>{recalc(feelBalance,feelAggress);},[feelBalance,feelAggress,arbMode]);
 
   // Sprint 3.9 -- window-level keyboard shortcuts. Tabs are driven by TUNE_PAGES,
@@ -3862,6 +3890,28 @@ MODE: FULL REGENERATE — Design an entirely new optimal tune from first princip
             {tunePage==="Springs"&&(
               <div style={{marginBottom:12}}>
                 <SuspensionTravelChart appState={appState} tunePages={tunePages} />
+                <div style={{marginTop:12}}>
+                  <SuspensionDiagnosticPanel />
+                </div>
+                <div style={{marginTop:12}}>
+                  <CoTunerPanel
+                    appState={appState}
+                    onApplyGearing={applyGearing}
+                    onApplySuggestion={(key, delta) => {
+                      if (key === 'feelBalance') {
+                        const v = Math.max(0, Math.min(100, feelBalance + delta))
+                        setFeelBalance(v)
+                        recalc(v, feelAggress)
+                      } else if (key === 'feelAggression') {
+                        const v = Math.max(0, Math.min(100, feelAggress + delta))
+                        setFeelAggress(v)
+                        recalc(feelBalance, v)
+                      }
+                    }} />
+                </div>
+                <div style={{marginTop:12}}>
+                  <TuneCheckPanel />
+                </div>
               </div>
             )}
 
@@ -4321,6 +4371,8 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
   const [peakTorqueRpm, setPeakTorqueRpm] = useState(appState.peakTorqueRpm || 4500)
   const [maxTorque, setMaxTorque] = useState(appState.maxTorque || 400)
   const [topspeed, setTopspeed] = useState(appState.topspeed || 180)
+  const [induction, setInduction] = useState(appState.induction || "Naturally Aspirated")
+  const [diffType, setDiffType] = useState(appState.diffType || "Stock")
   const [gears, setGears] = useState(appState.gears || 6)
   const [tireWF, setTireWF] = useState(appState.tireWF || "275/35R19")
   const [tireWR, setTireWR] = useState(appState.tireWR || "275/35R19")
@@ -4332,6 +4384,50 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
   const [feelBalance, setFeelBalance] = useState(appState.feelBalance || 50)
   const [feelAggression, setFeelAggression] = useState(appState.feelAggression || 50)
   const [showAdvanced, setShowAdvanced] = useState(false)
+
+  // ── TUNE PRESETS BY SURFACE/CLASS ─────────────────────────────────────────────
+  const [tunePreset, setTunePreset] = useState("None")
+  const PRESETS: Record<string, Record<string, any>> = {
+    "None": {},
+    "Tarmac / Sport": {
+      surface: "Tarmac", compound: "Sport", hasAero: true, aeroF: 200, aeroR: 200,
+      dragCd: 0.3, feelBalance: 50, feelAggression: 50,
+    },
+    "Tarmac / Race": {
+      surface: "Tarmac", compound: "Race Slick", hasAero: true, aeroF: 350, aeroR: 350,
+      dragCd: 0.28, feelBalance: 55, feelAggression: 65,
+    },
+    "Dirt / Rally": {
+      surface: "Dirt", compound: "Rally", hasAero: false, aeroF: 0, aeroR: 0,
+      dragCd: 0.45, feelBalance: 45, feelAggression: 55,
+    },
+    "Snow / Winter": {
+      surface: "Snow", compound: "Snow", hasAero: false, aeroF: 0, aeroR: 0,
+      dragCd: 0.5, feelBalance: 40, feelAggression: 45,
+    },
+    "Drag Strip": {
+      surface: "Tarmac", compound: "Drag", hasAero: true, aeroF: 500, aeroR: 100,
+      dragCd: 0.35, feelBalance: 60, feelAggression: 70,
+    },
+    "Drift": {
+      surface: "Tarmac", compound: "Drift", hasAero: true, aeroF: 150, aeroR: 150,
+      dragCd: 0.4, feelBalance: 50, feelAggression: 60,
+    },
+  }
+
+  const applyPreset = (key: string) => {
+    const p = PRESETS[key]
+    if (!p) return
+    setTunePreset(key)
+    if (p.surface !== undefined) setSurface(p.surface)
+    if (p.compound !== undefined) setCompound(p.compound)
+    if (p.hasAero !== undefined) setHasAero(p.hasAero)
+    if (p.aeroF !== undefined) setAeroF(p.aeroF)
+    if (p.aeroR !== undefined) setAeroR(p.aeroR)
+    if (p.dragCd !== undefined) setDragCd(p.dragCd)
+    if (p.feelBalance !== undefined) setFeelBalance(p.feelBalance)
+    if (p.feelAggression !== undefined) setFeelAggression(p.feelAggression)
+  }
 
   // Real 902-car database (loaded once, shared with the garage gallery). When
   // available it supplies the make/model pickers and pre-fills car values.
@@ -4448,20 +4544,22 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
   const handleGenerate = () => {
     if (!makeQuery || !modelQuery) return
     const found = findDbCar(makeQuery, modelQuery)
-    const finalState = {
-      ...appState,
-      make: makeQuery,
-      model: modelQuery,
-      year: found ? String(found.year) : year,
-      pi: found ? found.pi : pi,
-      driveType: found ? found.drive : drive,
-      carClass: found ? found.cls : "N/A",
-      tuneId: tune,
-      units: localUnits,
-      inputDevice: localDevice,
-      surface,
-      gameVersion,
-      weight: found && found.weightKg ? Math.round(found.weightKg * 2.2046) : weight,
+      const finalState = {
+        ...appState,
+        make: makeQuery,
+        model: modelQuery,
+        year: found ? String(found.year) : year,
+         pi: pi,
+        driveType: found ? found.drive : drive,
+        carClass: found ? found.cls : "N/A",
+        tuneId: tune,
+        units: localUnits,
+        inputDevice: localDevice,
+        surface,
+        gameVersion,
+        induction,
+        diffType,
+        weight: found && found.weightKg ? Math.round(found.weightKg * 2.2046) : weight,
       weightDist: found ? Math.round(found.frontPct || (found.drive === "FWD" ? 63 : found.drive === "RWD" ? 47 : 53)) : weightDist,
       redlineRpm,
       peakTorqueRpm,
@@ -4604,6 +4702,10 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
               />
             </div>
             
+            <Sel label="Game Version" opts={["FH5","FH6"]} val={gameVersion} set={setGameVersion} hint="Affects physics ranges" />
+
+            <div style={{ height: 8 }} />
+
             {/* Make Input */}
             <div style={{ marginBottom: 16, position: "relative" }}>
               <span style={S.label}>Make</span>
@@ -4715,6 +4817,10 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
 
         <Seg label="Drive Type" opts={["FWD", "RWD", "AWD"]} val={drive} set={(v) => updateField("driveType", v)} />
 
+        <Seg label="Induction" opts={["Naturally Aspirated", "Turbo", "Supercharged", "Twin Turbo", "Hybrid", "Electric"]} val={induction} set={setInduction} />
+
+        <Seg label="Differential" opts={["Open", "Limited Slip", "Locked", "Stock"]} val={diffType} set={setDiffType} />
+
         <ModeGrid value={tune} onChange={(v) => updateField("tuneId", v)} />
 
         <button
@@ -4759,8 +4865,9 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
             </div>
 
             <Sel label="Surface" opts={["Tarmac","Dirt","Snow","Mixed"]} val={surface} set={setSurface} />
-            <Sel label="Game Version" opts={["FH5","FH6"]} val={gameVersion} set={setGameVersion} hint="Affects physics ranges" />
             <Sel label="Compound" opts={["Stock","Street","Sport","Race Semi-Slick","Race Slick","Rally","Off-Road","Drift","Snow","Drag"]} val={compound} set={setCompound} />
+            <Sel label="Tune Preset" opts={Object.keys(PRESETS)} val={tunePreset} set={setTunePreset} hint="Applies surface/class preset values" />
+            <button onClick={() => applyPreset(tunePreset)} style={{ padding: "6px 12px", background: "#141820", border: "1px solid #2a2f36", borderRadius: 6, color: "#e8eaed", fontSize: 11, cursor: "pointer" }}>Apply Preset</button>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <NumIn label="Redline RPM" value={redlineRpm} onChange={setRedlineRpm} min={2000} max={12000} step={100} unit="rpm" />
@@ -4768,33 +4875,30 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
-              <NumIn label="Max Torque" value={maxTorque} onChange={setMaxTorque} min={50} max={2000} step={5} unit={localUnits.weight === "lbs" ? "lb-ft" : "Nm"} />
-              <NumIn label="Top Speed" value={topspeed} onChange={setTopspeed} min={50} max={350} step={5} unit={localUnits.speed} />
-              <NumIn label="Gears" value={gears} onChange={setGears} min={2} max={10} step={1} unit="" />
-            </div>
+               <NumIn label="Max Torque" value={maxTorque} onChange={setMaxTorque} min={50} max={2000} step={5} unit={localUnits.weight === "lbs" ? "lb-ft" : "Nm"} />
+               <NumIn label="Top Speed" value={topspeed} onChange={setTopspeed} min={50} max={350} step={5} unit={localUnits.speed} />
+               <div>
+                 <span style={S.label}>Gears</span>
+                 <select value={gears} onChange={e => setGears(Number(e.target.value))} style={{ ...S.input, width: "100%" }}>
+                   {[2,3,4,5,6,7,8,9,10].map(g => <option key={g} value={g}>{g}</option>)}
+                 </select>
+               </div>
+             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-              <div>
-                <span style={S.label}>Front Tire</span>
-                <input
-                  type="text"
-                  value={tireWF}
-                  onChange={e => setTireWF(e.target.value)}
-                  placeholder="e.g. 275/35R19"
-                  style={{ ...S.input, width: "100%" }}
-                />
-              </div>
-              <div>
-                <span style={S.label}>Rear Tire</span>
-                <input
-                  type="text"
-                  value={tireWR}
-                  onChange={e => setTireWR(e.target.value)}
-                  placeholder="e.g. 275/35R19"
-                  style={{ ...S.input, width: "100%" }}
-                />
-              </div>
-            </div>
+             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+               <div>
+                 <span style={S.label}>Front Tire</span>
+                 <select value={tireWF} onChange={e => setTireWF(e.target.value)} style={{ ...S.input, width: "100%" }}>
+                   {["185/65R15","195/55R16","205/55R16","215/45R17","225/45R17","225/40R18","235/40R18","245/40R18","255/35R19","265/35R19","275/35R19","285/30R20","295/30R20","305/30R20","315/30R20","325/30R20","345/30R20"].map(t => <option key={t} value={t}>{t}</option>)}
+                 </select>
+               </div>
+               <div>
+                 <span style={S.label}>Rear Tire</span>
+                 <select value={tireWR} onChange={e => setTireWR(e.target.value)} style={{ ...S.input, width: "100%" }}>
+                   {["185/65R15","195/55R16","205/55R16","215/45R17","225/45R17","225/40R18","235/40R18","245/40R18","255/35R19","265/35R19","275/35R19","285/30R20","295/30R20","305/30R20","315/30R20","325/30R20","345/30R20"].map(t => <option key={t} value={t}>{t}</option>)}
+                 </select>
+               </div>
+             </div>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
               <span style={{ ...S.label, marginBottom: 0 }}>Has Aero</span>
@@ -4817,14 +4921,8 @@ function InputScreen({ appState, setAppState, onGenerate, onLoadTune }) {
 
             {hasAero && (
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <Sel label="Front Downforce" opts={["Min","Balanced","High","Max"]} val={aeroF === 100 ? "Min" : aeroF === 200 ? "Balanced" : aeroF === 350 ? "High" : aeroF === 500 ? "Max" : "Balanced"} set={(v) => {
-                  const map = {"Min":100,"Balanced":200,"High":350,"Max":500};
-                  setAeroF(map[v] ?? aeroF);
-                }} />
-                <Sel label="Rear Downforce" opts={["Min","Balanced","High","Max"]} val={aeroR === 100 ? "Min" : aeroR === 200 ? "Balanced" : aeroR === 350 ? "High" : aeroR === 500 ? "Max" : "Balanced"} set={(v) => {
-                  const map = {"Min":100,"Balanced":200,"High":350,"Max":500};
-                  setAeroR(map[v] ?? aeroR);
-                }} />
+                <NumIn label="Front Downforce" value={aeroF} onChange={setAeroF} min={0} max={2000} step={5} unit="kg" />
+                <NumIn label="Rear Downforce" value={aeroR} onChange={setAeroR} min={0} max={2000} step={5} unit="kg" />
               </div>
             )}
 
@@ -5433,6 +5531,8 @@ export default function App() {
         stockFd: null,
         stockGears: null,
         includeGearing: true,
+        customFinalDrive: null,
+        customGearRatios: null,
         dragDist: "quarter",
         arbMode: "standard",
         gameVersion: "FH6",
@@ -5480,7 +5580,8 @@ export default function App() {
     <div
       style={{
         height: "100vh",
-        background: `linear-gradient(135deg, ${C.bg} 0%, #0d1117 100%)`,
+        position: "relative",
+        background: `radial-gradient(ellipse at top, rgba(10, 14, 23, 0.85) 0%, #0a0e17 100%)`,
         color: C.text,
         fontFamily: C.fBody,
         display: "flex",
@@ -5488,22 +5589,23 @@ export default function App() {
         overflow: "hidden",
       }}
     >
+      <TokyoBackground isDarkMode={true} getSecureAssetUrl={getSecureAssetUrl} />
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@300;400;500&family=Share+Tech+Mono&display=swap" />
       <style dangerouslySetInnerHTML={{ __html: getThemeStyle(isDarkMode) }}></style>
       
       {/* Modern Header with Glass Effect */}
       <div
         style={{
-          background: `linear-gradient(180deg, ${C.surface} 0%, rgba(20,24,29,0.95) 100%)`,
+          background: `linear-gradient(180deg, rgba(10, 14, 23, 0.92) 0%, rgba(10, 14, 23, 0.88) 100%)`,
           backdropFilter: 'blur(20px)',
-          borderBottom: `1px solid ${C.border}`,
+          borderBottom: `1px solid rgba(148, 163, 184, 0.2)`,
           padding: `calc(env(safe-area-inset-top, 0px) + 12px) 20px 12px`,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           flexShrink: 0,
           zIndex: 100,
-          boxShadow: '0 4px 20px rgba(0,0,0,0.3)'
+          boxShadow: '0 4px 20px rgba(0,0,0,0.4)'
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>

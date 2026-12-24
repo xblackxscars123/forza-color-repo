@@ -1,4 +1,4 @@
-// TuneForge canonical physics engine.
+﻿// TuneForge canonical physics engine.
 // Port of tunelab-main's PHYSICS constants + calcTune (App.jsx:28-677).
 // Replaces the divergent FH6Calculator / buildTune engine so both repos
 // produce identical tunes.
@@ -7,6 +7,8 @@
 // root-level ts-node scripts (test-fh6-calculator.ts), which load this file as an
 // ES module; tsconfig enables allowImportingTsExtensions for exactly this.
 import { psiToBar } from './pressureUnits.ts'
+import fh5TuningMapRaw from './fh5TuningMapData.js'
+const fh5TuningMap: Record<string, any> = fh5TuningMapRaw as unknown as Record<string, any>
 
 // ─── PHYSICS CONSTANTS ────────────────────────────────────────────────────────
 // FH5-baseline spring frequencies — FH6 rewards SOFTER springs than physics predicts.
@@ -15,6 +17,16 @@ import { psiToBar } from './pressureUnits.ts'
 // Base Hz formula (ForzaTune-derived, recalibrated from telemetry): 7.35e-7 × (PI-100)² + 2.65
 // freqMult scales that base per mode: front / rear multipliers.
 export const PHYSICS = {
+  // SUSP.OS calibrated constants (empirically validated via SimHub telemetry)
+  dampingCalibration: 0.00135,
+  tireLoadSens: 0.15,
+  tireMechScale: 0.08,
+  mechBalGain: 1.8,
+  mechBalTarget: 0.65,
+  widthGripExp: 0.4,
+  diffBiasScale: 0.14,
+  brakeBiasScale: 0.20,
+  arbRsScale: 240,
   freqMult: {
     Race: { f: 1.1, r: 1.01 },
     Touge: { f: 1.08, r: 0.99 },
@@ -152,8 +164,31 @@ export function calcTune(s: any) {
     stockFd,
     stockGears,
     includeGearing,
+    customFinalDrive,
+    customGearRatios,
     dragDist,
+    wheelbase,
+    mechBalanceTarget,
+    flatRide,
   } = s
+
+  // Try to load FH5 production database baseline if car info available
+  let fh5Baseline: any = null
+  if (s.make && s.model && s.year) {
+    const key = `${s.make} ${s.model} ${s.year}`.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    if (fh5TuningMap && fh5TuningMap[key]) {
+      fh5Baseline = fh5TuningMap[key].tuning_specs
+    } else if (fh5TuningMap) {
+      // Try partial match
+      for (const k of Object.keys(fh5TuningMap)) {
+        if (k.includes(s.make.toLowerCase().replace(/[^a-z0-9]/g, '-')) && 
+            k.includes(s.model.toLowerCase().replace(/[^a-z0-9]/g, '-').substring(0, 8))) {
+          fh5Baseline = fh5TuningMap[k].tuning_specs
+          break
+        }
+      }
+    }
+  }
 
   const wKg = units.weight === 'lbs' ? weight / 2.205 : weight
   const speedKmh = units.speed === 'mph' ? topspeed * 1.609 : topspeed
@@ -196,6 +231,23 @@ export function calcTune(s: any) {
     (PHYSICS.freqMult as Record<string, { f: number; r: number }>)[tuneId] ||
     PHYSICS.freqMult.General
   const freq = { f: baseFreq * mod.f, r: baseFreq * mod.r }
+
+  // ── FLAT-RIDE REAR FREQUENCY (SUSP.OS)
+  // Derive rear Hz from front Hz + wheelbase + target speed so both axles
+  // settle at the same time over a bump. Lower target speed → softer rear.
+  // Only applied when wheelbase is provided and flatRide is enabled.
+  if (flatRide && wheelbase && wheelbase > 0) {
+    const targetSpeedMs = (topspeed > 0 ? topspeed : 200) / 3.6
+    const ratio = (freq.f * wheelbase) / (2 * targetSpeedMs)
+    if (ratio < 0.9) {
+      freq.r = freq.f * Math.sqrt(1 - ratio * ratio * 0.3)
+    }
+  }
+
+  // ── MECH BALANCE ARB SOLVING (SUSP.OS)
+  // Solve rear/front ARB split to hit a mech balance target (0.55-0.65).
+  // Only applied when mechBalanceTarget is provided and > 0.
+  const mbTarget = mechBalanceTarget && mechBalanceTarget > 0 ? mechBalanceTarget : 0
 
   const dampMod = PHYSICS.horizonDampMult * (1.0 + (feelAggression - 50) / 200)
 
@@ -316,6 +368,11 @@ export function calcTune(s: any) {
       rARB = 25 + Math.round(pwr2wtNorm * 10)
     }
   }
+  // Use FH5 production database ARB values for this car when available
+  if (fh5Baseline?.arb_front !== null && fh5Baseline?.arb_front !== undefined) {
+    fARB = +fh5Baseline.arb_front
+    rARB = +fh5Baseline.arb_rear
+  }
   const arbFeel = (feelAggression - 50) / 10
   fARB = +Math.max(1, Math.min(65, fARB - arbFeel)).toFixed(1)
   rARB = +Math.max(1, Math.min(65, rARB + arbFeel)).toFixed(1)
@@ -329,6 +386,16 @@ export function calcTune(s: any) {
     fARB = +Math.max(1, Math.min(65, fARB + aeroImbalance * 2)).toFixed(1)
   }
 
+  // ── MECH BALANCE ARB ADJUSTMENT (SUSP.OS)
+  // Shift ARB split to hit mech balance target. Positive = rear stiffer.
+  if (mbTarget > 0) {
+    const currentBalance = (fARB + rARB) > 0 ? rARB / (fARB + rARB) : 0.5
+    const balanceDelta = (mbTarget - currentBalance) * PHYSICS.mechBalGain
+    const arbShift = balanceDelta * PHYSICS.arbRsScale / 100
+    fARB = +Math.max(1, Math.min(65, fARB - arbShift)).toFixed(1)
+    rARB = +Math.max(1, Math.min(65, rARB + arbShift)).toFixed(1)
+  }
+
   // ── ALIGNMENT
   let fCamber = isDrag
     ? 0.0
@@ -337,7 +404,7 @@ export function calcTune(s: any) {
       : isRain
         ? -0.8
         : isDrift
-          ? -2.5
+          ? +(-2.5 - (frontPct - 0.5) * 2).toFixed(1)
           : isRally
             ? -1.0
             : -1.5
@@ -348,7 +415,7 @@ export function calcTune(s: any) {
       : isRain
         ? -0.5
         : isDrift
-          ? -1.2
+          ? +(-1.2 + (frontPct - 0.5) * 1.5).toFixed(1)
           : isRally
             ? -0.8
             : -1.0
@@ -499,6 +566,19 @@ export function calcTune(s: any) {
   const hasRPM = effectiveRedline > 0 && effectivePeakRpm > 0 && effectiveTopspeed > 0
   let gearingData = null
   if (includeGearing && (hasRPM || isDrag)) {
+    // Honor user-applied custom gearing (e.g. from live telemetry optimization)
+    if (customFinalDrive && customGearRatios && customGearRatios.length > 0) {
+      const fd = Math.max(1.0, Math.min(6.0, +customFinalDrive.toFixed(2)))
+      const ratios = customGearRatios
+        .map((r: number) => Math.max(0.4, Math.min(6.0, +r.toFixed(2))))
+        .filter((r: number, i: number, arr: number[]) => i === 0 || r < arr[i - 1] * 0.99)
+      gearingData = {
+        finalDrive: fd,
+        ratios,
+        gearsWereReduced: false,
+        requestedGears: ratios.length,
+      }
+    } else {
     const [tw, ta, tr] = (tireWR || '275/35R19').split(/[\/R]/).map(Number)
     const sidewall_mm = tw * (ta / 100)
     const wheel_radius_mm = (tr * 25.4) / 2 + sidewall_mm
@@ -585,6 +665,7 @@ export function calcTune(s: any) {
       if (step1 > 0.3) ratios[1] = +(ratios[0] * 0.7).toFixed(2)
     }
     gearingData = { finalDrive, ratios, gearsWereReduced, requestedGears: activeGears }
+    }
   }
 
   const pStr = (v: number) => (pUnit === 'bar' ? `${v} bar` : `${v} psi`)
@@ -611,7 +692,7 @@ export function calcTune(s: any) {
   const gearingValues = gearingData
     ? [
         { key: 'Final Drive', value: String(gearingData.finalDrive) },
-        ...gearingData.ratios.map((r, i) => ({
+        ...gearingData.ratios.map((r: number, i: number) => ({
           key: `${i + 1}${['st', 'nd', 'rd'][i] || 'th'} Gear`,
           value: String(r),
         })),
@@ -661,18 +742,26 @@ export function calcTune(s: any) {
       values: [
         { key: 'Front Spring', value: sStr(fSpring) },
         { key: 'Rear Spring', value: sStr(rSpring) },
-        {
-          key: 'Front Ride Height',
-          value:
-            units.weight === 'kg' ? `${fRide.toFixed(1)} cm` : `${(fRide / 2.54).toFixed(1)} in`,
-        },
-        {
-          key: 'Rear Ride Height',
-          value:
-            units.weight === 'kg' ? `${rRide.toFixed(1)} cm` : `${(rRide / 2.54).toFixed(1)} in`,
-        },
-      ],
-      tip: isRally
+     {
+       key: 'Front Ride Height',
+       value:
+         units.weight === 'kg' ? `${fRide.toFixed(1)} cm` : `${(fRide / 2.54).toFixed(1)} in`,
+     },
+     {
+       key: 'Rear Ride Height',
+       value:
+         units.weight === 'kg' ? `${rRide.toFixed(1)} cm` : `${(rRide / 2.54).toFixed(1)} in`,
+     },
+     {
+       key: 'Front Spring Deflection',
+       value: `${(9.81 / Math.pow(2 * Math.PI * freq.f, 2) * 1000).toFixed(1)} mm`,
+     },
+     {
+       key: 'Rear Spring Deflection',
+       value: `${(9.81 / Math.pow(2 * Math.PI * freq.r, 2) * 1000).toFixed(1)} mm`,
+     },
+   ],
+   tip: isRally
         ? 'Prioritise ground clearance over aero -- ride height matters more than spring stiffness on dirt.'
         : 'Front equal to or slightly lower than rear for high-speed stability.',
     },
@@ -783,8 +872,8 @@ const SLOT_MAP: Array<[RegExp, string]> = [
   [/front toe/i, 'toe-front'],
   [/rear toe/i, 'toe-rear'],
   [/caster/i, 'caster'],
-  [/front spring/i, 'spring-rate-front'],
-  [/rear spring/i, 'spring-rate-rear'],
+  [/^front spring$/i, 'spring-rate-front'],
+  [/^rear spring$/i, 'spring-rate-rear'],
   [/front ride height/i, 'ride-height-front'],
   [/rear ride height/i, 'ride-height-rear'],
   [/front arb/i, 'anti-roll-bar-front'],

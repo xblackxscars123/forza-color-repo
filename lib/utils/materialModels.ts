@@ -390,8 +390,9 @@ export function normalizeToModelId(type?: string): string {
   if (t.includes('polished')) return 'polished'
   if (t.includes('brushed')) return 'brushed'
   if (t.includes('metallic')) return 'metallic'
-  if (t.includes('gloss')) return 'gloss'
+  if (t.includes('metal')) return 'metallic'
   if (t.includes('semigloss')) return 'semigloss'
+  if (t.includes('gloss')) return 'gloss'
   if (t.includes('matte')) return 'matte'
 
   return 'solid'

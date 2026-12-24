@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { Car } from '@/types/car'
 import { countryFlags } from '@/lib/utils/countryFlags'
+import { garageHaystack, searchCars } from '@/lib/utils/carSearch'
 import Breadcrumbs from '@/components/layout/Breadcrumbs'
 import GamingErrorBoundary from '@/components/error/GamingErrorBoundary'
 import { useTheme } from '@/hooks/useTheme'
@@ -136,10 +137,9 @@ export default function GaragePage() {
   const types = useMemo(() => [...new Set(cars.map(c => c.type))].sort(), [cars])
 
   const filtered = useMemo(() => {
-    const q = search.toLowerCase()
-    return cars
+    const searched = searchCars(cars, search, garageHaystack)
+    return searched
       .filter(c => {
-        if (q && !c.manufacturer.toLowerCase().includes(q) && !c.model.toLowerCase().includes(q)) return false
         if (filterManufacturer && c.manufacturer !== filterManufacturer) return false
         if (filterPIClass && c.pi.class !== filterPIClass) return false
         if (filterType && c.type !== filterType) return false
