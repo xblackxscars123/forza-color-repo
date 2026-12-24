@@ -3,6 +3,7 @@ import './wrench-scrollbar.css'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
 import AccessibilityController from '@/components/system/AccessibilityController'
 import SprayPaintLoader from '@/components/animations/SprayPaintLoader'
+import ChristmasOverlay from '@/components/ChristmasOverlay'
 import { ServiceWorkerRegistrar } from '@/lib/utils/swRegistration'
 
 export const metadata = {
@@ -181,6 +182,7 @@ export default function RootLayout({ children }) {
         <Analytics />
         <SpeedInsights />
         <SprayPaintLoader />
+        <ChristmasOverlay />
       </body>
     </html>
   )
